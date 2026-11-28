@@ -1,0 +1,26 @@
+---
+// Графік функції y = x² — парабола на сітці (x від −m до m): точки з пунктиром до осей, за потреби пряма
+// y = kx + b або горизонтальна пряма y = c для графічного розв'язування рівнянь.
+// Той самий малюнок — у тренажерах (src/trenazhery/parabola.ts).
+//   <Parabola formula="y = x²" vershyna tochky={[{ x: 2, y: 4, pidpys: '(2; 4)', punktyr: true }]} />
+//   <Parabola priama={{ k: -2, b: 3, pidpys: 'y = 3 − 2x' }} yMin={-2} />
+//   <Parabola horyzontal={{ c: 4, pidpys: 'y = 4' }} />
+import { parabola, type ParabolaOpts } from '../trenazhery/parabola.ts';
+
+interface Props extends ParabolaOpts {
+  pidpys?: string;
+}
+const { pidpys, ...opts } = Astro.props;
+const svg = parabola(opts);
+---
+
+<figure class="ill not-content prb">
+  <div class="ill-scroll" set:html={svg} />
+  {pidpys && <p class="ill-caption" set:html={pidpys} />}
+</figure>
+
+<style>
+  .prb :global(svg) {
+    margin-inline: auto;
+  }
+</style>
