@@ -1,0 +1,57 @@
+---
+// Числові множини одна в одній: N ⊂ Z ⊂ Q ⊂ R. Кожна множина — рамка свого кольору з назвою і прикладами;
+// у кожній смузі лише ті числа, що належать цій множині, але не меншій (у смузі R — ірраціональні).
+// `vydilyty` — число з прикладів, яке обведено кружечком (наприклад, «√16 = 4» у смузі N).
+//   <ChysloviMnozhyny />
+//   <ChysloviMnozhyny pryklady={{ N: ['1', '7', '√16'], Z: ['0', '−3'], Q: ['½', '−0,7', '0,(3)'], I: ['√2', 'π'] }} />
+interface Props {
+  pryklady?: { N?: string[]; Z?: string[]; Q?: string[]; I?: string[] };
+  vydilyty?: string;
+  pidpys?: string;
+}
+const { pryklady = {}, vydilyty, pidpys } = Astro.props;
+const smuhy = [
+  { lit: 'R', nazva: 'дійсні', dodatok: 'ірраціональні:', kolir: 'var(--ill-4)', chysla: pryklady.I ?? ['√2', 'π', '−√5', '0,1010010001…'] },
+  { lit: 'Q', nazva: 'раціональні', dodatok: 'дроби:', kolir: 'var(--ill-3)', chysla: pryklady.Q ?? ['½', '−0,7', '0,(3)', '3,14'] },
+  { lit: 'Z', nazva: 'цілі', dodatok: '', kolir: 'var(--ill-2)', chysla: pryklady.Z ?? ['0', '−3', '−12'] },
+  { lit: 'N', nazva: 'натуральні', dodatok: '', kolir: 'var(--ill-1)', chysla: pryklady.N ?? ['1', '5', '19', '√16'] },
+];
+const W = 340;
+const vidstup = 11; // на скільки кожна рамка вужча з кожного боку
+const smuha = 46; // висота смуги з назвою і прикладами
+const H = smuha * smuhy.length + vidstup * (smuhy.length - 1) + 6;
+// Рамка i: зверху — смуги старших множин, знизу і з боків — відступ i · vidstup.
+const ramky = smuhy.map((s, i) => ({ ...s, x: 2 + i * vidstup, y: 2 + i * smuha, w: W - 4 - 2 * i * vidstup, h: H - 4 - i * (smuha + vidstup) }));
+const opys = `Числові множини одна в одній: натуральні N всередині цілих Z, цілі всередині раціональних Q, раціональні всередині дійсних R. ${smuhy.map((s) => `${s.lit}: ${s.chysla.join(', ')}`).join('; ')}.`;
+---
+
+<figure class="ill not-content chm">
+  <div class="ill-scroll">
+    <svg viewBox={`0 0 ${W} ${H}`} width={W} height={H} role="img" aria-label={opys}>
+      {
+        ramky.map((r) => (
+          <g>
+            <rect x={r.x} y={r.y} width={r.w} height={r.h} rx="12" fill={r.kolir} fill-opacity="0.1" stroke={r.kolir} stroke-width="2" />
+            <text x={r.x + 10} y={r.y + 18} font-size="14" font-weight="700" fill={r.kolir}>
+              {r.lit} <tspan font-weight="400" fill="var(--ill-ink)">— {r.nazva}</tspan>
+            </text>
+            <text x={r.x + 10} y={r.y + 38} font-size="14" fill="var(--ill-ink)">
+              {r.dodatok && <tspan fill="var(--ill-muted)">{r.dodatok} </tspan>}
+              {r.chysla.map((c, j) => (
+                <tspan font-weight={c === vydilyty ? 700 : 400} fill={c === vydilyty ? r.kolir : 'var(--ill-ink)'} dx={j === 0 ? 0 : 12}>{c}</tspan>
+              ))}
+            </text>
+          </g>
+        ))
+      }
+    </svg>
+  </div>
+  {pidpys && <p class="ill-caption" set:html={pidpys} />}
+</figure>
+
+<style>
+  .chm svg {
+    display: block;
+    margin-inline: auto;
+  }
+</style>
