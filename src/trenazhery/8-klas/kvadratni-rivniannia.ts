@@ -3,21 +3,7 @@
 // рівняння, що зводяться до неповних; параметр; задачі про площу і квадрат числа.
 import { ch, des, mnozh, type Henerator, type Vypadok, type TrenZavdannia } from '../dopomoha.ts';
 import { tvd, tz } from '../alhebra.ts';
-
-type Chlen = [number, 0 | 1 | 2];
-
-/** Ліва частина для формули: [[5, 2], [-2, 1], [-7, 0]] → «5x^2 - 2x - 7»; нульові члени пропускаємо. */
-function liva(chleny: Chlen[]) {
-  let s = '';
-  for (const [k, st] of chleny) {
-    if (k === 0) continue;
-    const m = Math.abs(k);
-    const zn = k < 0 ? (s === '' ? '-' : ' - ') : s === '' ? '' : ' + ';
-    s += zn + (st === 0 ? `${m}` : `${m === 1 ? '' : m}${st === 2 ? 'x^2' : 'x'}`);
-  }
-  return s;
-}
-const rivn = (a: number, b: number, c: number) => `${liva([[a, 2], [b, 1], [c, 0]])} = 0`;
+import { liva, rivn, type Chlen } from '../kvadratni.ts';
 
 /** Підстановка числа в текст: «2 · 3 · 3 − 5 · 3 + 1». */
 function pidstanovka(a: number, b: number, c: number, t: number) {
