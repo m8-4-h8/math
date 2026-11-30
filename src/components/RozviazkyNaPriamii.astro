@@ -1,0 +1,124 @@
+---
+// Розв'язки нерівності зі змінною на координатній прямій (9 клас). Перевірені числа — кружечки над прямою: зелений ✓
+// (розв'язок) чи червоний ✗ (не розв'язок). Множина всіх розв'язків — зафарбована смуга: промінь, відрізок чи вся
+// пряма; межа, що входить у розв'язки, — зафарбований кружечок, що не входить — порожній. `krim` — «виколоті» точки
+// (розв'язки — усі числа, крім них), `nemaie` — розв'язків немає (смуги немає). Під малюнком — запис розв'язків.
+//   <RozviazkyNaPriamii tochky={[{ x: 4, tak: false }, { x: 5, tak: false }, { x: 8, tak: true }]} promizhok={{ vid: 5 }} />
+//   <RozviazkyNaPriamii promizhok={{ vid: -2, do_: 3, do_vkl: true }} />
+//   <RozviazkyNaPriamii krim={[1]} />
+interface Props {
+  tochky?: { x: number; tak: boolean }[];
+  promizhok?: { vid?: number; do_?: number; vid_vkl?: boolean; do_vkl?: boolean };
+  krim?: number[]; // розв'язки — усі числа, крім цих
+  usi?: boolean; // розв'язки — усі числа
+  nemaie?: boolean; // розв'язків немає
+  zminna?: string;
+  min?: number;
+  max?: number;
+  bez_zapysu?: boolean; // без підпису розв'язків під малюнком
+  pidpys?: string;
+}
+const { tochky = [], promizhok, krim = [], usi = false, nemaie = false, zminna = 'x', bez_zapysu = false, pidpys } = Astro.props;
+
+const okr = (v: number) => Math.round(v * 1e6) / 1e6;
+const fmt = (v: number) => {
+  const s = String(Math.abs(okr(v))).replace('.', ',');
+  return okr(v) < 0 ? `−${s}` : s;
+};
+const vazhlyvi = [0, ...tochky.map((t) => t.x), ...krim, ...(promizhok ? [promizhok.vid, promizhok.do_].filter((v): v is number => v !== undefined) : [])];
+let min = Astro.props.min ?? Math.floor(Math.min(...vazhlyvi)) - 2;
+let max = Astro.props.max ?? Math.ceil(Math.max(...vazhlyvi)) + 2;
+if (max - min < 6) [min, max] = [min - 1, max + 1];
+const syrui = (max - min) / 16;
+const stepin = 10 ** Math.floor(Math.log10(syrui));
+const krok = Math.max(1, [1, 2, 5, 10].map((m) => m * stepin).find((k) => k >= syrui)!);
+const podilky: number[] = [];
+for (let v = Math.ceil(min / krok) * krok; v <= max + 1e-9; v += krok) podilky.push(okr(v));
+
+const W = 360;
+const [xL, xR] = [18, W - 18];
+const yL = 70;
+const H = 112;
+const X = (v: number) => xL + ((v - min) / (max - min)) * (xR - xL);
+
+// Смуга розв'язків.
+const smuha = nemaie
+  ? null
+  : promizhok
+    ? { x1: promizhok.vid === undefined ? xL - 10 : X(promizhok.vid), x2: promizhok.do_ === undefined ? xR + 10 : X(promizhok.do_) }
+    : usi || krim.length
+      ? { x1: xL - 10, x2: xR + 10 }
+      : null;
+const mezhi: { x: number; vkl: boolean }[] = promizhok
+  ? [
+      ...(promizhok.vid !== undefined ? [{ x: promizhok.vid, vkl: !!promizhok.vid_vkl }] : []),
+      ...(promizhok.do_ !== undefined ? [{ x: promizhok.do_, vkl: !!promizhok.do_vkl }] : []),
+    ]
+  : krim.map((x) => ({ x, vkl: false }));
+
+let zapys = '';
+if (nemaie) zapys = "розв'язків немає";
+else if (promizhok) {
+  const { vid, do_, vid_vkl, do_vkl } = promizhok;
+  if (vid !== undefined && do_ !== undefined) zapys = `${fmt(vid)} ${vid_vkl ? '≤' : '<'} ${zminna} ${do_vkl ? '≤' : '<'} ${fmt(do_)}`;
+  else if (vid !== undefined) zapys = `${zminna} ${vid_vkl ? '≥' : '>'} ${fmt(vid)}`;
+  else if (do_ !== undefined) zapys = `${zminna} ${do_vkl ? '≤' : '<'} ${fmt(do_)}`;
+} else if (krim.length) zapys = `будь-яке число, крім ${krim.map(fmt).join(' і ')}`;
+else if (usi) zapys = 'будь-яке число';
+const opys = `Координатна пряма${tochky.length ? `; перевірені числа: ${tochky.map((t) => `${fmt(t.x)} — ${t.tak ? "розв'язок" : "не розв'язок"}`).join(', ')}` : ''}${
+  zapys ? `; розв'язки: ${zapys}` : ''
+}`;
+---
+
+<figure class="ill not-content rnpr">
+  <div class="ill-scroll">
+    <svg viewBox={`0 0 ${W} ${H}`} width={W} height={H} role="img" aria-label={opys}>
+      {smuha && <rect x={Math.max(smuha.x1, xL - 10)} y={yL - 7} width={Math.min(smuha.x2, xR + 10) - Math.max(smuha.x1, xL - 10)} height="14" rx="3" fill="var(--ill-1)" fill-opacity="0.25" />}
+      <line x1={xL - 12} y1={yL} x2={W - 4} y2={yL} stroke="var(--ill-ink)" stroke-width="2" />
+      <path d={`M ${W - 4} ${yL} l -9 -5 v 10 z`} fill="var(--ill-ink)" />
+      {
+        podilky.map((v) => (
+          <g>
+            <line x1={X(v)} y1={yL - (v === 0 ? 8 : 4)} x2={X(v)} y2={yL + (v === 0 ? 8 : 4)} stroke="var(--ill-ink)" stroke-width={v === 0 ? 2.4 : 1.2} />
+            <text x={X(v)} y={yL + 24} text-anchor="middle" font-size="11" font-weight={v === 0 ? 700 : 400} fill="var(--ill-muted)">
+              {fmt(v)}
+            </text>
+          </g>
+        ))
+      }
+      {
+        mezhi.map((m) => (
+          <circle cx={X(m.x)} cy={yL} r="6" fill={m.vkl ? 'var(--ill-1)' : 'var(--ill-paper)'} stroke="var(--ill-1)" stroke-width="2.6" />
+        ))
+      }
+      {
+        tochky.map((t) => (
+          <g>
+            <line x1={X(t.x)} y1={yL - 10} x2={X(t.x)} y2={yL - 24} stroke={t.tak ? 'var(--ill-3)' : 'var(--ill-4)'} stroke-width="1.5" />
+            <circle cx={X(t.x)} cy={yL - 33} r="10" fill={t.tak ? 'var(--ill-3)' : 'var(--ill-4)'} />
+            <text x={X(t.x)} y={yL - 28.5} text-anchor="middle" font-size="13" font-weight="700" fill="var(--ill-paper)">
+              {t.tak ? '✓' : '✗'}
+            </text>
+            <text x={X(t.x)} y={yL - 50} text-anchor="middle" font-size="11" font-weight="700" fill={t.tak ? 'var(--ill-3)' : 'var(--ill-4)'}>
+              {fmt(t.x)}
+            </text>
+          </g>
+        ))
+      }
+    </svg>
+  </div>
+  {
+    !bez_zapysu && zapys && (
+      <p class="ill-caption">
+        Розв'язки: <b>{zapys}</b>
+      </p>
+    )
+  }
+  {pidpys && <p class="ill-caption" set:html={pidpys} />}
+</figure>
+
+<style>
+  .rnpr svg {
+    margin-inline: auto;
+  }
+</style>
