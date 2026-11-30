@@ -1,0 +1,88 @@
+---
+// Модель текстової задачі на площу: прямокутник, сторони якого підписані виразами з x («x», «x + 6»), а всередині —
+// що відомо про площу. З `ramka` — рамка (доріжка) сталої ширини навколо фото чи клумби: внутрішній прямокутник
+// зі своїми сторонами і ширина рамки «x» з усіх боків. Підписи — будь-який текст, тож малюнок не видає відповідь.
+// Малюнок схематичний: пропорції задає `proportsiia` (довжина : ширина), а не числа з умови.
+//   <ModelPloshchi dovzhyna="x + 6" shyryna="x" ploshcha="432 місця" />
+//   <ModelPloshchi dovzhyna="15 + 2x" shyryna="10 + 2x" ramka={{ dovzhyna: '15', shyryna: '10', tovshchyna: 'x' }} ploshcha="фото" />
+interface Props {
+  dovzhyna: string; // підпис горизонтальної сторони
+  shyryna: string; // підпис вертикальної сторони
+  ploshcha?: string; // напис усередині: «S = 40 м²», «432 місця»
+  proportsiia?: number; // довжина : ширина на малюнку (за замовчуванням 1,6)
+  ramka?: { dovzhyna: string; shyryna: string; tovshchyna: string };
+  pidpys?: string;
+}
+const { dovzhyna, shyryna, ploshcha, proportsiia = 1.6, ramka, pidpys } = Astro.props;
+
+// Приблизна ширина напису курсивом 14 px.
+const dovzh = (s: string) => s.length * 7.6;
+const h = proportsiia >= 1.6 ? 150 : 170;
+const w = Math.min(280, Math.max(150, h * proportsiia));
+const livo = Math.max(40, dovzh(shyryna) + 30);
+const verkh = 14;
+const pravo = 16;
+const nyz = 40;
+const W = livo + w + pravo;
+const H = verkh + h + nyz;
+const x0 = livo;
+const y0 = verkh;
+const t = ramka ? 26 : 0; // ширина рамки на малюнку
+const [ix, iy, iw, ih] = [x0 + t, y0 + t, w - 2 * t, h - 2 * t];
+
+// Розмірна лінія з рисками на кінцях.
+const rozmir = (x1: number, y1: number, x2: number, y2: number) => {
+  const vert = x1 === x2;
+  const r = 5;
+  const ryska = (x: number, y: number) => (vert ? `M ${x - r} ${y} H ${x + r}` : `M ${x} ${y - r} V ${y + r}`);
+  return `M ${x1} ${y1} L ${x2} ${y2} ${ryska(x1, y1)} ${ryska(x2, y2)}`;
+};
+const opys = ramka
+  ? `Схема: прямокутник зі сторонами ${dovzhyna} і ${shyryna}, усередині прямокутник зі сторонами ${ramka.dovzhyna} і ${ramka.shyryna}, між ними рамка шириною ${ramka.tovshchyna}`
+  : `Схема: прямокутник зі сторонами ${dovzhyna} і ${shyryna}${ploshcha ? `, усередині: ${ploshcha}` : ''}`;
+---
+
+<figure class="ill not-content mpl">
+  <div class="ill-scroll">
+    <svg viewBox={`0 0 ${W} ${H}`} width={W} height={H} role="img" aria-label={opys}>
+      <rect x={x0} y={y0} width={w} height={h} fill={ramka ? 'var(--ill-3)' : 'var(--ill-1)'} fill-opacity={ramka ? 0.22 : 0.15} />
+      {ramka && <rect x={ix} y={iy} width={iw} height={ih} fill="var(--ill-paper)" />}
+      {ramka && <rect x={ix} y={iy} width={iw} height={ih} fill="var(--ill-2)" fill-opacity="0.18" stroke="var(--ill-2)" stroke-width="2" />}
+      <rect x={x0} y={y0} width={w} height={h} fill="none" stroke="var(--ill-ink)" stroke-width="2.5" />
+      <path d={rozmir(x0, y0 + h + 14, x0 + w, y0 + h + 14)} stroke="var(--ill-1)" stroke-width="1.6" fill="none" />
+      <path d={rozmir(x0 - 14, y0, x0 - 14, y0 + h)} stroke="var(--ill-1)" stroke-width="1.6" fill="none" />
+      <g font-size="14" font-style="italic" font-weight="600" fill="var(--ill-1)">
+        <text x={x0 + w / 2} y={y0 + h + 32} text-anchor="middle">{dovzhyna}</text>
+        <text x={x0 - 20} y={y0 + h / 2} text-anchor="end" dominant-baseline="central">{shyryna}</text>
+      </g>
+      {
+        ramka && (
+          <g font-size="13" font-style="italic" font-weight="600">
+            <text x={ix + iw / 2} y={iy + 17} text-anchor="middle" fill="var(--ill-2)">{ramka.dovzhyna}</text>
+            <text x={ix + iw - 8} y={iy + ih / 2} text-anchor="end" dominant-baseline="central" fill="var(--ill-2)">
+              {ramka.shyryna}
+            </text>
+            <path d={rozmir(x0 + w * 0.25, y0, x0 + w * 0.25, iy)} stroke="var(--ill-3)" stroke-width="1.6" fill="none" />
+            <text x={x0 + w * 0.25 + 9} y={y0 + t / 2} dominant-baseline="central" fill="var(--ill-3)">{ramka.tovshchyna}</text>
+            <path d={rozmir(ix + iw, y0 + h * 0.75, x0 + w, y0 + h * 0.75)} stroke="var(--ill-3)" stroke-width="1.6" fill="none" />
+            <text x={ix + iw + t / 2} y={y0 + h * 0.75 - 12} text-anchor="middle" fill="var(--ill-3)">{ramka.tovshchyna}</text>
+          </g>
+        )
+      }
+      {
+        ploshcha && (
+          <text x={x0 + w / 2} y={y0 + h / 2 + (ramka ? 6 : 0)} text-anchor="middle" dominant-baseline="central" font-size="15" font-weight="700" fill="var(--ill-ink)">
+            {ploshcha}
+          </text>
+        )
+      }
+    </svg>
+  </div>
+  {pidpys && <p class="ill-caption" set:html={pidpys} />}
+</figure>
+
+<style>
+  .mpl svg {
+    margin-inline: auto;
+  }
+</style>
