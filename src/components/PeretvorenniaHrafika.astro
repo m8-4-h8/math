@@ -1,0 +1,89 @@
+---
+// Перетворення графіка (9 клас): пунктиром — графік y = f(x), суцільною лінією — новий графік
+// y = ±k·f(x − m) + n (або y = |f(x)| з `modul`). Стрілки показують, куди переходять точки графіка f з абсцисами
+// `tochky`. Під малюнком — легенда з двома формулами.
+//   <PeretvorenniaHrafika f={(x) => x * x} fNazva="y = x²" gNazva="y = (x − 2)²" m={2} tochky={[-1, 0, 1]} />
+//   <PeretvorenniaHrafika f={(x) => Math.sqrt(x)} fNazva="y = √x" gNazva="y = −√x" minus tochky={[1, 4]} />
+//   <PeretvorenniaHrafika f={(x) => 0.5 * x - 2} fNazva="y = 0,5x − 2" gNazva="y = |0,5x − 2|" modul tochky={[0, 2]} />
+import { masshtab, shmatky, sitka, tochkySvg, tsyfry, type Vikno } from '../trenazhery/sitka.ts';
+
+interface Props {
+  f: (x: number) => number;
+  fNazva: string;
+  gNazva: string;
+  m?: number; // зсув праворуч (від'ємне — ліворуч)
+  n?: number; // зсув угору (від'ємне — униз)
+  k?: number; // розтяг від осі x (0 < k < 1 — стиск)
+  minus?: boolean; // відображення відносно осі x
+  modul?: boolean; // y = |f(x)|
+  tochky?: number[];
+  xMin?: number;
+  xMax?: number;
+  yMin?: number;
+  yMax?: number;
+  pidpys?: string;
+}
+const { f, fNazva, gNazva, m = 0, n = 0, k = 1, minus = false, modul = false, tochky = [], pidpys } = Astro.props;
+const v: Vikno = { xMin: Astro.props.xMin ?? -5, xMax: Astro.props.xMax ?? 5, yMin: Astro.props.yMin ?? -3, yMax: Astro.props.yMax ?? 6 };
+const g = (x: number) => (modul ? Math.abs(f(x)) : (minus ? -1 : 1) * k * f(x - m) + n);
+const kudy = (x: number): [number, number] => (modul ? [x, Math.abs(f(x))] : [x + m, (minus ? -1 : 1) * k * f(x) + n]);
+const { W, H, X, Y } = masshtab(v);
+const r1 = (t: number) => t.toFixed(1);
+const [x1, x2] = [v.xMin - 0.5, v.xMax + 0.5];
+
+let svg = sitka(v);
+for (const pts of shmatky(f, x1, x2, v))
+  svg += `<polyline points="${tochkySvg(pts, X, Y)}" fill="none" stroke="var(--ill-muted)" stroke-width="2.4" stroke-dasharray="7 5" stroke-linecap="round"/>`;
+for (const pts of shmatky(g, x1, x2, v))
+  svg += `<polyline points="${tochkySvg(pts, X, Y)}" fill="none" stroke="var(--ill-1)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`;
+for (const x of tochky) {
+  const y = f(x);
+  const [gx, gy] = kudy(x);
+  if (!Number.isFinite(y) || (gx === x && gy === y)) continue;
+  const [ax, ay, bx, by] = [X(x), Y(y), X(gx), Y(gy)];
+  const d = Math.hypot(bx - ax, by - ay);
+  // Стрілка коротша на 7 px з обох боків, щоб не закривати точки.
+  const [ux, uy] = [(bx - ax) / d, (by - ay) / d];
+  const [sx, sy, ex, ey] = [ax + 7 * ux, ay + 7 * uy, bx - 7 * ux, by - 7 * uy];
+  const kut = Math.atan2(ey - sy, ex - sx);
+  const vistria = `M ${r1(ex)} ${r1(ey)} L ${r1(ex - 9 * Math.cos(kut - 0.45))} ${r1(ey - 9 * Math.sin(kut - 0.45))} L ${r1(ex - 9 * Math.cos(kut + 0.45))} ${r1(ey - 9 * Math.sin(kut + 0.45))} Z`;
+  if (d > 16) svg += `<line x1="${r1(sx)}" y1="${r1(sy)}" x2="${r1(ex)}" y2="${r1(ey)}" stroke="var(--ill-2)" stroke-width="2.2"/><path d="${vistria}" fill="var(--ill-2)"/>`;
+  svg += `<circle cx="${r1(ax)}" cy="${r1(ay)}" r="4" fill="var(--ill-muted)"/><circle cx="${r1(bx)}" cy="${r1(by)}" r="4.5" fill="var(--ill-1)"/>`;
+}
+svg += tsyfry(v);
+const opys = `Пунктиром графік ${fNazva}, суцільною лінією графік ${gNazva}; стрілки показують, куди переходять точки`;
+---
+
+<figure class="ill not-content prh">
+  <div class="ill-scroll">
+    <svg viewBox={`0 0 ${r1(W)} ${r1(H)}`} width={r1(W)} height={r1(H)} role="img" aria-label={opys} set:html={svg} />
+  </div>
+  <p class="ill-caption prh-lehenda">
+    <span><svg width="26" height="8" aria-hidden="true"><line x1="1" y1="4" x2="25" y2="4" stroke="var(--ill-muted)" stroke-width="2.4" stroke-dasharray="6 4" /></svg> {fNazva}</span>
+    <span><svg width="26" height="8" aria-hidden="true"><line x1="1" y1="4" x2="25" y2="4" stroke="var(--ill-1)" stroke-width="3" /></svg> <b class="prh-g">{gNazva}</b></span>
+  </p>
+  {pidpys && <p class="ill-caption" set:html={pidpys} />}
+</figure>
+
+<style>
+  .prh svg {
+    margin-inline: auto;
+  }
+  .prh-lehenda {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.3rem 1.2rem;
+  }
+  .prh-lehenda span {
+    white-space: nowrap;
+  }
+  .prh-lehenda svg {
+    display: inline;
+    vertical-align: middle;
+    margin: 0;
+  }
+  .prh-g {
+    color: var(--ill-1);
+  }
+</style>
