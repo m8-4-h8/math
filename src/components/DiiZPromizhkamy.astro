@@ -3,9 +3,12 @@
 // (синій), посередині — B (помаранчевий), унизу — результат (зелений): проміжок, одна точка, порожня множина або
 // два окремі шматки. Пунктири від кінців A і B ведуть до нижньої прямої. Кінець, що входить, — зафарбований
 // кружечок, що не входить — порожній. Під малюнком — запис дії і що вона означає.
+// `systema` — те саме для системи нерівностей: рядки підписано нерівностями (`nerivnosti` або «x > 3» з проміжку),
+// унизу — розв'язки системи.
 //   <DiiZPromizhkamy a={{ vid: -2, do_: 4, vid_vkl: true }} b={{ vid: 0, do_: 6, vid_vkl: true, do_vkl: true }} dia="∩" />
 //   <DiiZPromizhkamy a={{ vid: 14, do_: 18, vid_vkl: true, do_vkl: true }} b={{ vid: 16, do_: 20, vid_vkl: true, do_vkl: true }} dia="∪" nazvy={['Петро', 'Оля']} />
-import { obiednannia, peretyn, tekstMnozhyny, tekstPromizku, chysloP, type Promizhok } from '../trenazhery/promizhky.ts';
+//   <DiiZPromizhkamy systema a={{ do_: 7.5, do_vkl: true }} b={{ vid: 3 }} nerivnosti={['12x ≤ 90, тобто x ≤ 7,5', 'x > 3']} />
+import { obiednannia, peretyn, tekstMnozhyny, tekstPromizku, chysloP, nerivnistTekst, type Promizhok } from '../trenazhery/promizhky.ts';
 
 interface Kraii {
   vid?: number;
@@ -16,13 +19,16 @@ interface Kraii {
 interface Props {
   a: Kraii;
   b: Kraii;
-  dia: '∩' | '∪';
+  dia?: '∩' | '∪'; // без dia — перетин
   nazvy?: [string, string]; // підписи рядків замість «A» і «B»
+  systema?: boolean; // система нерівностей: перетин, рядки підписано нерівностями
+  nerivnosti?: [string, string]; // підписи рядків системи замість «x > 3»
   min?: number;
   max?: number;
   pidpys?: string;
 }
-const { dia, nazvy = ['A', 'B'], pidpys } = Astro.props;
+const { systema = false, nazvy = ['A', 'B'], nerivnosti, pidpys } = Astro.props;
+const dia = systema ? '∩' : (Astro.props.dia ?? '∩');
 const zKraiiv = (k: Kraii): Promizhok => ({ vid: k.vid ?? null, do_: k.do_ ?? null, vidVkl: !!k.vid_vkl && k.vid !== undefined, doVkl: !!k.do_vkl && k.do_ !== undefined });
 const A = zKraiiv(Astro.props.a);
 const B = zKraiiv(Astro.props.b);
@@ -50,14 +56,23 @@ const kruzhechky = (p: Promizhok) => [
   ...(p.vid !== null ? [{ v: p.vid, vkl: p.vidVkl }] : []),
   ...(p.do_ !== null ? [{ v: p.do_, vkl: p.doVkl }] : []),
 ];
+const pidpysRiadka = (i: 0 | 1, p: Promizhok) => (systema ? (nerivnosti?.[i] ?? nerivnistTekst(p)) : `${nazvy[i]} = ${tekstPromizku(p)}`);
 const riadky = [
-  { y: yA, p: A, kolir: 'var(--ill-1)', nazva: `${nazvy[0]} = ${tekstPromizku(A)}` },
-  { y: yB, p: B, kolir: 'var(--ill-2)', nazva: `${nazvy[1]} = ${tekstPromizku(B)}` },
+  { y: yA, p: A, kolir: 'var(--ill-1)', nazva: pidpysRiadka(0, A) },
+  { y: yB, p: B, kolir: 'var(--ill-2)', nazva: pidpysRiadka(1, B) },
 ];
 const rezPromizhky = rez.vyd === 'promizok' ? [rez.p] : rez.vyd === 'dva' ? [rez.p, rez.q] : [];
-const rezNazva = `${nazvy[0]} ${dia} ${nazvy[1]}`;
-const zapys = rez.vyd === 'dva' ? `${tekstMnozhyny(rez)}` : `${tekstPromizku(A)} ${dia} ${tekstPromizku(B)} = ${tekstMnozhyny(rez)}`;
-const opys = `Три координатні прямі: ${nazvy[0]} = ${tekstPromizku(A)}, ${nazvy[1]} = ${tekstPromizku(B)}; внизу ${dia === '∩' ? 'перетин' : "об'єднання"}`;
+const rezNazva = systema ? 'розв\'язки системи' : `${nazvy[0]} ${dia} ${nazvy[1]}`;
+const zapys = systema
+  ? rez.vyd === 'porozhnia'
+    ? 'Система розв\'язків не має'
+    : `Розв'язки системи: ${rez.vyd === 'tochka' ? `x = ${chysloP(rez.v)}` : tekstMnozhyny(rez)}`
+  : rez.vyd === 'dva'
+    ? `${tekstMnozhyny(rez)}`
+    : `${tekstPromizku(A)} ${dia} ${tekstPromizku(B)} = ${tekstMnozhyny(rez)}`;
+const opys = systema
+  ? `Три координатні прямі: розв'язки нерівностей ${riadky[0].nazva} і ${riadky[1].nazva}; внизу — їхня спільна частина`
+  : `Три координатні прямі: ${nazvy[0]} = ${tekstPromizku(A)}, ${nazvy[1]} = ${tekstPromizku(B)}; внизу ${dia === '∩' ? 'перетин' : "об'єднання"}`;
 ---
 
 <figure class="ill not-content dzp">
@@ -90,6 +105,8 @@ const opys = `Три координатні прямі: ${nazvy[0]} = ${tekstPro
             {kruzhechky(r.p).map((k) => (
               <g>
                 <circle cx={X(k.v)} cy={r.y} r="5.5" fill={k.vkl ? r.kolir : 'var(--ill-paper)'} stroke={r.kolir} stroke-width="2.4" />
+                {/* Підкладка: пунктир не проходить крізь кому «7,5». */}
+                <rect x={X(k.v) - chysloP(k.v).length * 3.4 - 2} y={r.y + 11} width={chysloP(k.v).length * 6.8 + 4} height="13" fill="var(--ill-paper)" />
                 <text x={X(k.v)} y={r.y + 21} text-anchor="middle" font-size="11.5" font-weight="700" fill={r.kolir} stroke="var(--ill-paper)" stroke-width="4" paint-order="stroke">
                   {chysloP(k.v)}
                 </text>
@@ -131,9 +148,11 @@ const opys = `Три координатні прямі: ${nazvy[0]} = ${tekstPro
   </p>
   <p class="ill-caption">
     {
-      dia === '∩'
-        ? 'Перетин — числа, що належать обом проміжкам одночасно.'
-        : "Об'єднання — числа, що належать хоча б одному з проміжків."
+      systema
+        ? "Розв'язки системи — числа, що задовольняють обидві нерівності одночасно, тобто перетин."
+        : dia === '∩'
+          ? 'Перетин — числа, що належать обом проміжкам одночасно.'
+          : "Об'єднання — числа, що належать хоча б одному з проміжків."
     }
   </p>
   {pidpys && <p class="ill-caption" set:html={pidpys} />}
