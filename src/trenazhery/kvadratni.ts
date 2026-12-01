@@ -1,6 +1,8 @@
 // Спільні помічники для тренажерів про квадратні рівняння (8 клас, § 20–22): запис рівняння ax² + bx + c = 0 для
-// формули, дискримінант і корені з кроками. Файл не є генератором: генератори лежать у `<N>-klas/`.
+// формули, дискримінант і корені з кроками; розв'язки квадратної нерівності (9 клас, § 12).
+// Файл не є генератором: генератори лежать у `<N>-klas/`.
 import { tvidpovidDrib } from './dopomoha.ts';
+import { chysloP, nalezhyt, tekstMnozhyny, type Mnozhyna } from './promizhky.ts';
 import { tz, vd } from './alhebra.ts';
 
 export type Chlen = [number, 0 | 1 | 2];
@@ -33,4 +35,48 @@ export function koreniTeX(a: number, b: number, D: number) {
   const z = 2 * a;
   const kor = (znak: 1 | -1) => tvidpovidDrib(-b + znak * s, z, false);
   return `$\\sqrt{D} = ${s}$, $x_1 = \\frac{${tz(-b)} - ${s}}{${tz(z)}} = ${kor(-1)}$, $x_2 = \\frac{${tz(-b)} + ${s}}{${tz(z)}} = ${kor(1)}$`;
+}
+
+// ——— Квадратна нерівність (9 клас, § 12) ———
+
+export type ZnakNerivnosti = '>' | '<' | '>=' | '<=';
+export const ZNAK_TEX: Record<ZnakNerivnosti, string> = { '>': '>', '<': '<', '>=': '\\ge', '<=': '\\le' };
+export const ZNAK_TEKST: Record<ZnakNerivnosti, string> = { '>': '>', '<': '<', '>=': '≥', '<=': '≤' };
+
+/**
+ * Розв'язки нерівності a·(x − x1)(x − x2) ∨ 0 (два корені), a·(x − x0)² ∨ 0 (один) або тричлена без коренів.
+ * `koreni` — нулі тричлена за зростанням; важить лише знак `a`.
+ */
+export function rozviazkyNerivnosti(a: number, koreni: number[], znak: ZnakNerivnosti): Mnozhyna {
+  // «Зовні» — там, де тричлен має знак a; туди потрапляємо, коли знак нерівності збігається зі знаком a.
+  const zovni = (a > 0) === (znak[0] === '>');
+  const strohyi = znak.length === 1;
+  const vsia: Mnozhyna = { vyd: 'promizok', p: { vid: null, do_: null, vidVkl: false, doVkl: false } };
+  if (koreni.length === 2) {
+    const [x1, x2] = koreni;
+    return zovni
+      ? { vyd: 'dva', p: { vid: null, do_: x1, vidVkl: false, doVkl: !strohyi }, q: { vid: x2, do_: null, vidVkl: !strohyi, doVkl: false } }
+      : { vyd: 'promizok', p: { vid: x1, do_: x2, vidVkl: !strohyi, doVkl: !strohyi } };
+  }
+  if (koreni.length === 1) {
+    const [x0] = koreni;
+    if (zovni) return strohyi ? { vyd: 'dva', p: { vid: null, do_: x0, vidVkl: false, doVkl: false }, q: { vid: x0, do_: null, vidVkl: false, doVkl: false } } : vsia;
+    return strohyi ? { vyd: 'porozhnia' } : { vyd: 'tochka', v: x0 };
+  }
+  return zovni ? vsia : { vyd: 'porozhnia' };
+}
+
+/** Відповідь словами, як у підручнику: «(−4; 1)», «(−∞; −4) ∪ (1; +∞)», «x = 3», «розв'язків немає». */
+export function tekstRozviazkiv(m: Mnozhyna, tex = false) {
+  if (m.vyd === 'porozhnia') return "розв'язків немає";
+  if (m.vyd === 'tochka') return tex ? `x = ${chysloP(m.v, true)}` : `x = ${chysloP(m.v)}`;
+  return tekstMnozhyny(m, tex);
+}
+
+/** Чи є число розв'язком (для перевірки «чи належить»). */
+export function nalezhytMnozhyni(m: Mnozhyna, v: number) {
+  if (m.vyd === 'porozhnia') return false;
+  if (m.vyd === 'tochka') return m.v === v;
+  if (m.vyd === 'promizok') return nalezhyt(m.p, v);
+  return nalezhyt(m.p, v) || nalezhyt(m.q, v);
 }
