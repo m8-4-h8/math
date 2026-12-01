@@ -6,6 +6,10 @@
 //   <RozviazkyNaPriamii tochky={[{ x: 4, tak: false }, { x: 5, tak: false }, { x: 8, tak: true }]} promizhok={{ vid: 5 }} />
 //   <RozviazkyNaPriamii promizhok={{ vid: -2, do_: 3, do_vkl: true }} />
 //   <RozviazkyNaPriamii krim={[1]} />
+// `promizkom` — дописати в підпис запис проміжком: «x > 5, тобто (5; +∞)».
+//   <RozviazkyNaPriamii promizhok={{ vid: -4, do_: 1, vid_vkl: true }} promizkom />
+import { tekstPromizku } from '../trenazhery/promizhky.ts';
+
 interface Props {
   tochky?: { x: number; tak: boolean }[];
   promizhok?: { vid?: number; do_?: number; vid_vkl?: boolean; do_vkl?: boolean };
@@ -16,9 +20,10 @@ interface Props {
   min?: number;
   max?: number;
   bez_zapysu?: boolean; // без підпису розв'язків під малюнком
+  promizkom?: boolean; // дописати запис проміжком
   pidpys?: string;
 }
-const { tochky = [], promizhok, krim = [], usi = false, nemaie = false, zminna = 'x', bez_zapysu = false, pidpys } = Astro.props;
+const { tochky = [], promizhok, krim = [], usi = false, nemaie = false, zminna = 'x', bez_zapysu = false, promizkom = false, pidpys } = Astro.props;
 
 const okr = (v: number) => Math.round(v * 1e6) / 1e6;
 const fmt = (v: number) => {
@@ -65,6 +70,17 @@ else if (promizhok) {
   else if (do_ !== undefined) zapys = `${zminna} ${do_vkl ? '≤' : '<'} ${fmt(do_)}`;
 } else if (krim.length) zapys = `будь-яке число, крім ${krim.map(fmt).join(' і ')}`;
 else if (usi) zapys = 'будь-яке число';
+if (promizkom) {
+  const kinets = (v: number, vkl: boolean) => ({ vid: v, do_: v, vidVkl: vkl, doVkl: vkl });
+  if (nemaie) zapys += ', тобто ∅';
+  else if (promizhok)
+    zapys += `, тобто ${tekstPromizku({ vid: promizhok.vid ?? null, do_: promizhok.do_ ?? null, vidVkl: !!promizhok.vid_vkl, doVkl: !!promizhok.do_vkl })}`;
+  else if (usi && !krim.length) zapys += ', тобто (−∞; +∞)';
+  else if (krim.length === 1) {
+    const k = kinets(krim[0], false);
+    zapys += `, тобто ${tekstPromizku({ ...k, vid: null })} ∪ ${tekstPromizku({ ...k, do_: null })}`;
+  }
+}
 const opys = `Координатна пряма${tochky.length ? `; перевірені числа: ${tochky.map((t) => `${fmt(t.x)} — ${t.tak ? "розв'язок" : "не розв'язок"}`).join(', ')}` : ''}${
   zapys ? `; розв'язки: ${zapys}` : ''
 }`;
