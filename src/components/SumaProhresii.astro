@@ -1,0 +1,62 @@
+---
+// Сума арифметичної прогресії «як у Гаусса» (9 клас, § 17): члени — сині стовпчики-драбинка, над ними та сама драбинка
+// навпаки (помаранчева). Разом вони складають прямокутник: n стовпчиків заввишки a₁ + aₙ, тож сума — половина
+// прямокутника. Члени — додатні цілі, не більше 10 штук.
+//   <SumaProhresii chleny={[3, 5, 7, 9, 11]} />
+interface Props {
+  chleny: number[];
+  pidpys?: string;
+}
+const { chleny, pidpys } = Astro.props;
+const n = chleny.length;
+if (n < 2 || n > 10 || chleny.some((v) => v <= 0)) throw new Error('SumaProhresii: від 2 до 10 додатних членів');
+
+const r1 = (v: number) => v.toFixed(1);
+const vysota = chleny[0] + chleny[n - 1];
+const u = 190 / vysota; // пікселів на одиницю
+const SH = 36;
+const GAP = 8;
+const [L, T, B] = [12, 12, 28];
+const R = 96; // праворуч — дужка з підписом
+const W = L + n * SH + (n - 1) * GAP + R;
+const H = T + vysota * u + B;
+const Y0 = T + vysota * u; // основа
+const x = (i: number) => L + i * (SH + GAP);
+
+let svg = '';
+const pidpysVSmuzi = (xc: number, yVerkh: number, h: number, t: number, kolir: string) =>
+  h >= 18 ? `<text x="${r1(xc)}" y="${r1(yVerkh + h / 2 + 5)}" text-anchor="middle" font-size="13" font-weight="700" fill="${kolir}">${t}</text>` : '';
+chleny.forEach((v, i) => {
+  const nyz = v * u;
+  const verkh = chleny[n - 1 - i] * u;
+  // Синя драбинка знизу.
+  svg += `<rect x="${r1(x(i))}" y="${r1(Y0 - nyz)}" width="${SH}" height="${r1(nyz)}" rx="3" fill="var(--ill-1)" fill-opacity="0.22" stroke="var(--ill-1)" stroke-width="2"/>`;
+  svg += pidpysVSmuzi(x(i) + SH / 2, Y0 - nyz, nyz, String(v), 'var(--ill-1)');
+  // Помаранчева — та сама драбинка навпаки, зверху.
+  svg += `<rect x="${r1(x(i))}" y="${r1(Y0 - nyz - verkh)}" width="${SH}" height="${r1(verkh)}" rx="3" fill="var(--ill-2)" fill-opacity="0.16" stroke="var(--ill-2)" stroke-width="2" stroke-dasharray="6 4"/>`;
+  svg += pidpysVSmuzi(x(i) + SH / 2, Y0 - nyz - verkh, verkh, String(chleny[n - 1 - i]), 'var(--ill-2)');
+});
+// Основа і підпис кількості стовпчиків.
+const xKinets = x(n - 1) + SH;
+svg += `<line x1="${L - 4}" y1="${r1(Y0)}" x2="${r1(xKinets + 4)}" y2="${r1(Y0)}" stroke="var(--ill-line)" stroke-width="2"/>`;
+svg += `<text x="${r1((L + xKinets) / 2)}" y="${r1(Y0 + 20)}" text-anchor="middle" font-size="13" fill="var(--ill-muted)">${n} ${n <= 4 ? 'стовпчики' : 'стовпчиків'}</text>`;
+// Дужка праворуч: висота кожного стовпчика — a₁ + aₙ.
+const xd = xKinets + 10;
+svg += `<path d="M ${r1(xd)} ${r1(T)} L ${r1(xd + 7)} ${r1(T)} L ${r1(xd + 7)} ${r1(Y0)} L ${r1(xd)} ${r1(Y0)}" fill="none" stroke="var(--ill-3)" stroke-width="2" stroke-linejoin="round"/>`;
+svg += `<text x="${r1(xd + 14)}" y="${r1((T + Y0) / 2 - 4)}" font-size="13" font-weight="700" fill="var(--ill-3)">${chleny[0]} + ${chleny[n - 1]}</text>`;
+svg += `<text x="${r1(xd + 14)}" y="${r1((T + Y0) / 2 + 13)}" font-size="13" font-weight="700" fill="var(--ill-3)">= ${vysota}</text>`;
+const opys = `Члени ${chleny.join('; ')} — сині стовпчики, над ними ті самі члени у зворотному порядку. Разом — прямокутник із ${n} стовпчиків заввишки ${chleny[0]} + ${chleny[n - 1]}.`;
+---
+
+<figure class="ill not-content spr">
+  <div class="ill-scroll">
+    <svg viewBox={`0 0 ${r1(W)} ${r1(H)}`} width={r1(W)} height={r1(H)} role="img" aria-label={opys} set:html={svg} />
+  </div>
+  {pidpys && <p class="ill-caption" set:html={pidpys} />}
+</figure>
+
+<style>
+  .spr svg {
+    margin-inline: auto;
+  }
+</style>

@@ -1,0 +1,102 @@
+---
+// Числова послідовність стрічкою (9 клас, § 15–17): угорі номер члена n (сірим), під ним клітинка зі значенням aₙ.
+// Номер і значення — різні речі, тому вони в різних рядках. Невідомий член (null) — помаранчевий «?»,
+// пропуск «…» — без клітинки. `krok` — дуги між сусідніми членами з підписом («+3»): одна для всіх або масив
+// (порожній рядок — без дуги). `duzhka` — дужка під дугами від члена `vid` до члена `po` (номери з 1, як у `vydilyty`).
+//   <Poslidovnist chleny={[1, 3, 5, 7, 9, null]} />
+//   <Poslidovnist chleny={[4, 7, 10, 13, 16, null]} krok="+3" duzhka={{ vid: 1, po: 6, pidpys: '5 кроків по 3' }} />
+//   <Poslidovnist chleny={[12, 14, 16, '…', null]} nomery={[1, 2, 3, '…', 10]} krok="+2" />
+interface Props {
+  chleny: (number | string | null)[];
+  nomery?: (number | string)[];
+  bukva?: string;
+  krok?: string | string[];
+  duzhka?: { vid: number; po: number; pidpys: string };
+  vydilyty?: number[];
+  pidpys?: string;
+  opys?: string;
+}
+const { chleny, nomery = chleny.map((_, i) => i + 1), bukva = 'a', krok, duzhka, vydilyty = [], pidpys, opys } = Astro.props;
+if (nomery.length !== chleny.length) throw new Error('Poslidovnist: nomery і chleny різної довжини');
+
+const r1 = (v: number) => v.toFixed(1);
+const zapys = (v: number | string | null) =>
+  v === null ? '?' : typeof v === 'number' ? (v < 0 ? '−' : '') + String(Math.abs(v)).replace('.', ',') : v;
+const teksty = chleny.map(zapys);
+const propusk = (i: number) => chleny[i] === '…';
+
+const HW = 40; // стовпчик із підписами «n» і «aₙ»
+const w = Math.max(42, 16 + 9.5 * Math.max(...teksty.map((t) => t.length)));
+const GAP = 14;
+const yN = 20; // рядок номерів
+const yK = 32; // верх клітинки
+const KH = 40;
+const cx = (i: number) => HW + 6 + i * (w + GAP) + w / 2;
+
+// Дуги під клітинками.
+const kroky = chleny.slice(0, -1).map((_, i) => {
+  const t = Array.isArray(krok) ? (krok[i] ?? '') : (krok ?? '');
+  return propusk(i) || propusk(i + 1) ? '' : t;
+});
+const yD = yK + KH + 4;
+const DH = 18;
+const ieDuhy = kroky.some((k) => k);
+const yDuzhka = yD + (ieDuhy ? DH + 22 : 8);
+const H = duzhka ? yDuzhka + 30 : ieDuhy ? yD + DH + 22 : yK + KH + 8;
+const W = cx(chleny.length - 1) + w / 2 + 6;
+
+let svg = '';
+// Підписи рядків.
+svg += `<text x="${HW / 2}" y="${yN}" text-anchor="middle" font-size="14" font-style="italic" fill="var(--ill-muted)">n</text>`;
+svg += `<text x="${HW / 2}" y="${yK + KH / 2 + 5}" text-anchor="middle" font-size="16" font-weight="700" font-style="italic" fill="var(--ill-ink)">${bukva}<tspan font-size="11" dy="4">n</tspan></text>`;
+chleny.forEach((v, i) => {
+  const x = cx(i);
+  svg += `<text x="${r1(x)}" y="${yN}" text-anchor="middle" font-size="14" fill="var(--ill-muted)">${nomery[i]}</text>`;
+  if (propusk(i)) {
+    svg += `<text x="${r1(x)}" y="${yK + KH / 2 + 6}" text-anchor="middle" font-size="18" fill="var(--ill-muted)">…</text>`;
+    return;
+  }
+  const nevidomyi = v === null;
+  const kolir = nevidomyi || vydilyty.includes(i + 1) ? 'var(--ill-2)' : 'var(--ill-1)';
+  svg += `<rect x="${r1(x - w / 2)}" y="${yK}" width="${r1(w)}" height="${KH}" rx="8" fill="${kolir}" fill-opacity="${nevidomyi ? 0.06 : 0.14}" stroke="${kolir}" stroke-width="2"${nevidomyi ? ' stroke-dasharray="6 4"' : ''}/>`;
+  svg += `<text x="${r1(x)}" y="${yK + KH / 2 + 6}" text-anchor="middle" font-size="17" font-weight="700" fill="${nevidomyi ? 'var(--ill-2)' : 'var(--ill-ink)'}">${teksty[i]}</text>`;
+});
+kroky.forEach((k, i) => {
+  if (!k) return;
+  const x1 = cx(i) + 4;
+  const x2 = cx(i + 1) - 4;
+  const c = (x1 + x2) / 2;
+  svg += `<path d="M ${r1(x1)} ${yD} Q ${r1(c)} ${yD + 2 * DH} ${r1(x2)} ${yD}" fill="none" stroke="var(--ill-2)" stroke-width="2" stroke-linecap="round"/>`;
+  // Наконечник: дотична в кінці — від контрольної точки до кінця.
+  const [dx, dy] = [x2 - c, yD - (yD + 2 * DH)];
+  const l = Math.hypot(dx, dy);
+  const [ux, uy] = [dx / l, dy / l];
+  const [bx, by] = [x2 - ux * 8, yD - uy * 8];
+  svg += `<path d="M ${r1(x2)} ${yD} L ${r1(bx - uy * 4)} ${r1(by + ux * 4)} L ${r1(bx + uy * 4)} ${r1(by - ux * 4)} Z" fill="var(--ill-2)"/>`;
+  svg += `<text x="${r1(c)}" y="${yD + DH + 18}" text-anchor="middle" font-size="14" font-weight="700" fill="var(--ill-2)">${k}</text>`;
+});
+if (duzhka) {
+  const x1 = cx(duzhka.vid - 1);
+  const x2 = cx(duzhka.po - 1);
+  svg += `<path d="M ${r1(x1)} ${yDuzhka} L ${r1(x1)} ${yDuzhka + 7} L ${r1(x2)} ${yDuzhka + 7} L ${r1(x2)} ${yDuzhka}" fill="none" stroke="var(--ill-3)" stroke-width="2" stroke-linejoin="round"/>`;
+  svg += `<text x="${r1((x1 + x2) / 2)}" y="${yDuzhka + 25}" text-anchor="middle" font-size="14" font-weight="700" fill="var(--ill-3)">${duzhka.pidpys}</text>`;
+}
+const opysAvto =
+  `Послідовність: ` +
+  chleny
+    .map((v, i) => (propusk(i) ? '…' : `${bukva}${nomery[i]} = ${v === null ? 'невідомо' : teksty[i]}`))
+    .join(', ');
+---
+
+<figure class="ill not-content psl">
+  <div class="ill-scroll">
+    <svg viewBox={`0 0 ${r1(W)} ${H}`} width={r1(W)} height={H} role="img" aria-label={opys ?? opysAvto} set:html={svg} />
+  </div>
+  {pidpys && <p class="ill-caption" set:html={pidpys} />}
+</figure>
+
+<style>
+  .psl svg {
+    margin-inline: auto;
+  }
+</style>
