@@ -1,0 +1,55 @@
+---
+// Метод клітинок для правила добутку (9 клас, § 22): кожне місце (розряд числа, посада, стілець) — клітинка, у ній —
+// скільки варіантів лишилося для цього місця. Між клітинками «·», у кінці — добуток. Під клітинкою можна дати
+// пояснення («без 0», «крім уже взятої»). Від 1 до 6 місць.
+//   <MistsiaVyboru mistsia={[{ nazva: 'сотні', kilkist: 4 }, { nazva: 'десятки', kilkist: 3 }, { nazva: 'одиниці', kilkist: 2 }]} />
+interface Mistse {
+  nazva: string;
+  kilkist: number;
+  prymitka?: string;
+}
+interface Props {
+  mistsia: Mistse[];
+  pidpys?: string;
+}
+const { mistsia, pidpys } = Astro.props;
+if (mistsia.length < 1 || mistsia.length > 6) throw new Error('MistsiaVyboru: від 1 до 6 місць');
+
+const r1 = (v: number) => v.toFixed(1);
+const dobutok = mistsia.reduce((s, m) => s * m.kilkist, 1);
+const KW = 58;
+const GAP = 22;
+const yK = 24;
+const KH = 46;
+const ePrymitky = mistsia.some((m) => m.prymitka);
+const H = yK + KH + (ePrymitky ? 30 : 10);
+const xK = (i: number) => 8 + i * (KW + GAP);
+const xRez = xK(mistsia.length) - GAP + 12;
+const W = xRez + 16 + 11 * String(dobutok).length + 22;
+
+let svg = '';
+mistsia.forEach((m, i) => {
+  const x = xK(i);
+  svg += `<text x="${r1(x + KW / 2)}" y="16" text-anchor="middle" font-size="12" fill="var(--ill-muted)">${m.nazva}</text>`;
+  svg += `<rect x="${x}" y="${yK}" width="${KW}" height="${KH}" rx="8" fill="var(--ill-1)" fill-opacity="0.14" stroke="var(--ill-1)" stroke-width="2"/>`;
+  svg += `<text x="${r1(x + KW / 2)}" y="${yK + KH / 2 + 8}" text-anchor="middle" font-size="22" font-weight="700" fill="var(--ill-ink)">${m.kilkist}</text>`;
+  if (m.prymitka) svg += `<text x="${r1(x + KW / 2)}" y="${yK + KH + 18}" text-anchor="middle" font-size="11" fill="var(--ill-2)">${m.prymitka}</text>`;
+  if (i < mistsia.length - 1) svg += `<text x="${r1(x + KW + GAP / 2)}" y="${yK + KH / 2 + 7}" text-anchor="middle" font-size="20" font-weight="700" fill="var(--ill-ink)">·</text>`;
+});
+svg += `<text x="${r1(xRez)}" y="${yK + KH / 2 + 7}" font-size="20" font-weight="700" fill="var(--ill-3)">= ${dobutok}</text>`;
+
+const opys = `Місця: ${mistsia.map((m) => `${m.nazva} — ${m.kilkist}`).join(', ')}. Кількість варіантів — добуток: ${mistsia.map((m) => m.kilkist).join(' · ')} = ${dobutok}.`;
+---
+
+<figure class="ill not-content mv">
+  <div class="ill-scroll">
+    <svg viewBox={`0 0 ${r1(W)} ${H}`} width={r1(W)} height={H} role="img" aria-label={opys} set:html={svg} />
+  </div>
+  {pidpys && <p class="ill-caption" set:html={pidpys} />}
+</figure>
+
+<style>
+  .mv svg {
+    margin-inline: auto;
+  }
+</style>
