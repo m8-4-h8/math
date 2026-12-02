@@ -1,0 +1,26 @@
+---
+// Графік функції y = √x — гілка параболи з початку координат: точки з пунктиром до осей; за потреби пунктиром
+// права гілка y = x² і пряма y = x (симетрія), пряма y = kx + b або y = c для графічного розв'язування рівнянь.
+// Той самий малюнок — у тренажерах (src/trenazhery/hrafik-korenia.ts).
+//   <HrafikKorenia formula="y = √x" tochky={[{ x: 4, y: 2, pidpys: '(4; 2)', punktyr: true }]} />
+//   <HrafikKorenia xMax={5} yMax={5} parabola formula="y = √x" />
+//   <HrafikKorenia priama={{ k: -1, b: 6, pidpys: 'y = 6 − x' }} yMax={6} xMax={7} />
+import { hrafikKorenia, type HrafikKoreniaOpts } from '../trenazhery/hrafik-korenia.ts';
+
+interface Props extends HrafikKoreniaOpts {
+  pidpys?: string;
+}
+const { pidpys, ...opts } = Astro.props;
+const svg = hrafikKorenia(opts);
+---
+
+<figure class="ill not-content hk">
+  <div class="ill-scroll" set:html={svg} />
+  {pidpys && <p class="ill-caption" set:html={pidpys} />}
+</figure>
+
+<style>
+  .hk :global(svg) {
+    margin-inline: auto;
+  }
+</style>

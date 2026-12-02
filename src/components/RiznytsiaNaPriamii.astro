@@ -1,0 +1,119 @@
+---
+// Порівняння двох чисел через різницю (9 клас): на координатній прямій точки a і b і стрілка від b до a — це різниця
+// a − b. Стрілка праворуч (зелена) — різниця додатна, і a > b; ліворуч (червона) — від'ємна, і a < b. Під малюнком —
+// обчислення різниці і висновок. Числа можуть бути десятковими: якщо точки близько, пряма «наближається» до них
+// (тоді нуля на малюнку немає), поділки добираються самі.
+//   <RiznytsiaNaPriamii a={2} b={-3} />
+//   <RiznytsiaNaPriamii a={-1.2} b={-1.25} nazvy={['a', 'b']} />
+interface Props {
+  a: number;
+  b: number;
+  nazvy?: [string, string]; // як назвати точки: «a», «b»; без них біля точок лише числа
+  bez_vysnovku?: boolean; // під малюнком лише різниця, без «отже, …»
+  pidpys?: string;
+}
+const { a, b, nazvy, bez_vysnovku = false, pidpys } = Astro.props;
+
+const okr = (v: number) => Math.round(v * 1e6) / 1e6;
+const fmt = (v: number) => {
+  const s = String(Math.abs(okr(v))).replace('.', ',');
+  return okr(v) < 0 ? `−${s}` : s;
+};
+const dz = (v: number) => (okr(v) < 0 ? `(${fmt(v)})` : fmt(v));
+const r = okr(a - b);
+
+// Межі прямої: з нулем, якщо точки не надто близько одна до одної, інакше — лише околиця точок.
+const lo0 = Math.min(a, b, 0);
+const hi0 = Math.max(a, b, 0);
+const zNulem = Math.abs(r) >= (hi0 - lo0) * 0.25;
+let lo = zNulem ? lo0 : Math.min(a, b);
+let hi = zNulem ? hi0 : Math.max(a, b);
+if (hi === lo) [lo, hi] = [lo - 1, hi + 1];
+const zapas = (hi - lo) * 0.18;
+lo -= zapas;
+hi += zapas;
+// Крок поділок: 1, 2 або 5 · 10ᵏ, щоб поділок було не більше 12.
+const syrui = (hi - lo) / 12;
+const stepin = 10 ** Math.floor(Math.log10(syrui));
+const krok = [1, 2, 5, 10].map((m) => m * stepin).find((k) => k >= syrui)!;
+const podilky: number[] = [];
+for (let v = Math.ceil(lo / krok) * krok; v <= hi + 1e-9; v += krok) podilky.push(okr(v));
+
+const W = 360;
+const [xL, xR] = [24, W - 24];
+const yL = 78;
+const H = 128;
+const X = (v: number) => xL + ((v - lo) / (hi - lo)) * (xR - xL);
+const [xa, xb] = [X(a), X(b)];
+const kolir = r > 0 ? 'var(--ill-3)' : r < 0 ? 'var(--ill-4)' : 'var(--ill-ink)';
+const [A, B] = nazvy ?? [fmt(a), fmt(b)];
+// Підписи точок під прямою; якщо точки близько — розводимо їх у різні боки.
+const blyzko = Math.abs(xa - xb) < 70;
+const yakir = (x: number, insha: number) => (!blyzko ? 'middle' : x < insha ? 'end' : x > insha ? 'start' : 'middle');
+const pidpysTochky = (nazva: string, v: number) => (nazvy ? `${nazva} = ${fmt(v)}` : fmt(v));
+const znak = r > 0 ? '>' : r < 0 ? '<' : '=';
+const opys = `Координатна пряма: точки ${pidpysTochky(A, a)} і ${pidpysTochky(B, b)}; стрілка від ${B} до ${A} ${
+  r > 0 ? 'йде праворуч' : r < 0 ? 'йде ліворуч' : 'нульова'
+}, її довжина ${fmt(Math.abs(r))}`;
+const duha = `M ${xb} ${yL - 7} Q ${(xa + xb) / 2} ${yL - 58} ${xa} ${yL - 7}`;
+---
+
+<figure class="ill not-content rnp">
+  <div class="ill-scroll">
+    <svg viewBox={`0 0 ${W} ${H}`} width={W} height={H} role="img" aria-label={opys}>
+      <line x1={xL - 14} y1={yL} x2={W - 4} y2={yL} stroke="var(--ill-ink)" stroke-width="2" />
+      <path d={`M ${W - 4} ${yL} l -9 -5 v 10 z`} fill="var(--ill-ink)" />
+      {
+        podilky.map((v) => (
+          <g>
+            <line x1={X(v)} y1={yL - (v === 0 ? 8 : 4)} x2={X(v)} y2={yL + (v === 0 ? 8 : 4)} stroke="var(--ill-ink)" stroke-width={v === 0 ? 2.5 : 1.2} />
+            {v === 0 && (
+              <text x={X(v)} y={yL + 42} text-anchor="middle" font-size="12" font-weight="700" fill="var(--ill-muted)">
+                0
+              </text>
+            )}
+          </g>
+        ))
+      }
+      {
+        r !== 0 && (
+          <g>
+            <path d={duha} fill="none" stroke={kolir} stroke-width="2.5" />
+            <path d={`M ${xa} ${yL - 7} l ${r > 0 ? -10 : 10} -6 l ${r > 0 ? 2 : -2} 10 z`} fill={kolir} />
+            <text x={(xa + xb) / 2} y={yL - 40} text-anchor="middle" font-size="13" font-weight="700" fill={kolir}>
+              {nazvy ? `${A} − ${B} = ${fmt(r)}` : `${r > 0 ? '+' : '−'}${fmt(Math.abs(r))}`}
+            </text>
+          </g>
+        )
+      }
+      <circle cx={xb} cy={yL} r="5.5" fill="var(--ill-1)" />
+      <circle cx={xa} cy={yL} r="5.5" fill="var(--ill-2)" />
+      <g font-size="13" font-weight="700">
+        <text x={xa} y={yL + 24} text-anchor={yakir(xa, xb)} fill="var(--ill-2)">{pidpysTochky(A, a)}</text>
+        <text x={xb} y={yL + 24} text-anchor={yakir(xb, xa)} fill="var(--ill-1)">{pidpysTochky(B, b)}</text>
+      </g>
+    </svg>
+  </div>
+  <p class="ill-caption">
+    <b>
+      {nazvy ? `${A} − ${B} = ` : ''}{fmt(a)} − {dz(b)} = {fmt(r)}{r !== 0 ? ` ${znak} 0` : ''}
+    </b>
+    {
+      !bez_vysnovku && (
+        <span>
+          {r > 0 ? ': різниця додатна, стрілка йде праворуч' : r < 0 ? ": різниця від'ємна, стрілка йде ліворуч" : ': точки збігаються'}, отже,{' '}
+          <b>
+            {A} {znak} {B}
+          </b>
+        </span>
+      )
+    }
+  </p>
+  {pidpys && <p class="ill-caption" set:html={pidpys} />}
+</figure>
+
+<style>
+  .rnp svg {
+    margin-inline: auto;
+  }
+</style>

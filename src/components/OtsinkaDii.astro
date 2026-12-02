@@ -1,0 +1,109 @@
+---
+// Оцінка суми, різниці, добутку чи частки двох чисел, відомих лише наближено (9 клас): три координатні прямі з
+// однією шкалою — проміжок для a, проміжок для b і проміжок для результату. Межі, з яких отримано найменший результат,
+// обведено помаранчевим, найбільший — синім. Для різниці й частки вони «навхрест»: найменше a − b = найменше a мінус
+// найбільше b. Під малюнком — обчислення обох меж. Для добутку й частки межі мають бути додатними.
+//   <OtsinkaDii a={[10, 12]} b={[2, 5]} dia="−" />
+//   <OtsinkaDii a={[3, 4]} b={[1, 2]} dia="+" nazvy={['a', 'b']} />
+interface Props {
+  a: [number, number]; // a1 < a < a2
+  b: [number, number];
+  dia: '+' | '−' | '·' | ':';
+  nazvy?: [string, string];
+  pidpys?: string;
+}
+const { a, b, dia, nazvy = ['a', 'b'], pidpys } = Astro.props;
+
+const okr = (v: number) => Math.round(v * 1e6) / 1e6;
+const fmt = (v: number) => {
+  const s = String(Math.abs(okr(v))).replace('.', ',');
+  return okr(v) < 0 ? `−${s}` : s;
+};
+const dz = (v: number) => (okr(v) < 0 ? `(${fmt(v)})` : fmt(v));
+const [A, B] = nazvy;
+const f = (x: number, y: number) => okr(dia === '+' ? x + y : dia === '−' ? x - y : dia === '·' ? x * y : x / y);
+// Для + і · беремо межі «однойменні», для − і : — навхрест.
+const navkhrest = dia === '−' || dia === ':';
+const [bMin, bMax] = navkhrest ? [b[1], b[0]] : [b[0], b[1]];
+const [lo, hi] = [f(a[0], bMin), f(a[1], bMax)];
+const vyraz = dia === ':' ? `${A} : ${B}` : `${A} ${dia} ${B}`;
+
+let min = Math.min(0, a[0], b[0], lo);
+let max = Math.max(a[1], b[1], hi, 0);
+const zapas = (max - min) * 0.06;
+min -= zapas;
+max += zapas;
+const syrui = (max - min) / 14;
+const stepin = 10 ** Math.floor(Math.log10(syrui));
+const krok = [1, 2, 5, 10].map((m) => m * stepin).find((k) => k >= syrui)!;
+const podilky: number[] = [];
+for (let v = Math.ceil(min / krok) * krok; v <= max + 1e-9; v += krok) podilky.push(okr(v));
+
+const W = 360;
+const [xL, xR] = [62, W - 14];
+const X = (v: number) => xL + ((v - min) / (max - min)) * (xR - xL);
+const riadky = [
+  { y: 44, nazva: A, p: a, kolirLo: 'var(--ill-2)', kolirHi: 'var(--ill-1)' },
+  { y: 112, nazva: B, p: b, kolirLo: navkhrest ? 'var(--ill-1)' : 'var(--ill-2)', kolirHi: navkhrest ? 'var(--ill-2)' : 'var(--ill-1)' },
+  { y: 190, nazva: vyraz, p: [lo, hi] as [number, number], kolirLo: 'var(--ill-2)', kolirHi: 'var(--ill-1)' },
+];
+const H = 226;
+const opys = `Три координатні прямі: ${fmt(a[0])} < ${A} < ${fmt(a[1])}, ${fmt(b[0])} < ${B} < ${fmt(b[1])}, ${fmt(lo)} < ${vyraz} < ${fmt(hi)}`;
+const blyzko = (r: (typeof riadky)[number]) => X(r.p[1]) - X(r.p[0]) < 46;
+---
+
+<figure class="ill not-content otd">
+  <div class="ill-scroll">
+    <svg viewBox={`0 0 ${W} ${H}`} width={W} height={H} role="img" aria-label={opys}>
+      <line x1={xL} y1={160} x2={xR} y2={160} stroke="var(--ill-line)" stroke-width="1.5" stroke-dasharray="3 4" />
+      {
+        riadky.map((r) => (
+          <g>
+            <text x={8} y={r.y + 5} font-size="14" font-weight="700" font-style="italic" fill="var(--ill-ink)">
+              {r.nazva}
+            </text>
+            <line x1={xL} y1={r.y} x2={W - 4} y2={r.y} stroke="var(--ill-ink)" stroke-width="1.6" />
+            <path d={`M ${W - 4} ${r.y} l -8 -4 v 8 z`} fill="var(--ill-ink)" />
+            {podilky.map((v) => (
+              <line x1={X(v)} y1={r.y - (v === 0 ? 7 : 3)} x2={X(v)} y2={r.y + (v === 0 ? 7 : 3)} stroke="var(--ill-ink)" stroke-width={v === 0 ? 2.2 : 1} />
+            ))}
+            {podilky.includes(0) && (
+              <text x={X(0)} y={r.y - 11} text-anchor="middle" font-size="10" font-weight="700" fill="var(--ill-muted)">
+                0
+              </text>
+            )}
+            <rect x={X(r.p[0])} y={r.y - 6} width={X(r.p[1]) - X(r.p[0])} height="12" rx="3" fill="var(--ill-3)" fill-opacity="0.3" />
+            <circle cx={X(r.p[0])} cy={r.y} r="5" fill="var(--ill-paper)" stroke={r.kolirLo} stroke-width="2.6" />
+            <circle cx={X(r.p[1])} cy={r.y} r="5" fill="var(--ill-paper)" stroke={r.kolirHi} stroke-width="2.6" />
+            <g font-size="12" font-weight="700">
+              <text x={X(r.p[0])} y={r.y + 22} text-anchor={blyzko(r) ? 'end' : 'middle'} fill={r.kolirLo}>
+                {fmt(r.p[0])}
+              </text>
+              <text x={X(r.p[1])} y={r.y + 22} text-anchor={blyzko(r) ? 'start' : 'middle'} fill={r.kolirHi}>
+                {fmt(r.p[1])}
+              </text>
+            </g>
+          </g>
+        ))
+      }
+    </svg>
+  </div>
+  <p class="ill-caption">
+    <b class="c2">
+      найменше: {fmt(a[0])} {dia} {dz(bMin)} = {fmt(lo)}
+    </b>
+    {' '}(найменше {A} {dia} {navkhrest ? 'найбільше' : 'найменше'} {B}),{' '}
+    <b class="c1">
+      найбільше: {fmt(a[1])} {dia} {dz(bMax)} = {fmt(hi)}
+    </b>
+    {' '}(найбільше {A} {dia} {navkhrest ? 'найменше' : 'найбільше'} {B}).{' '}
+    Отже, <b>{fmt(lo)} &lt; {vyraz} &lt; {fmt(hi)}</b>
+  </p>
+  {pidpys && <p class="ill-caption" set:html={pidpys} />}
+</figure>
+
+<style>
+  .otd svg {
+    margin-inline: auto;
+  }
+</style>

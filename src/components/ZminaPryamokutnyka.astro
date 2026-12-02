@@ -1,0 +1,68 @@
+---
+// Модель задачі «прямокутник змінили» (9 клас, § 14): синій прямокутник зі сторонами x і y і помаранчевий
+// пунктирний — після зміни сторін на `da` і `db` (спільний лівий нижній кут). `a`, `b` — лише пропорції малюнка,
+// чисел на ньому немає. Під малюнком — рівняння (`rivniannia`), якщо їх передали.
+//   <ZminaPryamokutnyka a={10} b={6} da={-1} db={2} rivniannia={['xy = 60', '(x − 1)(y + 2) = 72']} />
+interface Props {
+  a: number;
+  b: number;
+  da: number;
+  db: number;
+  nazvy?: [string, string];
+  rivniannia?: string[];
+  pidpys?: string;
+}
+const { a, b, da, db, nazvy = ['x', 'y'], rivniannia = [], pidpys } = Astro.props;
+const r1 = (v: number) => v.toFixed(1);
+const [a2, b2] = [a + da, b + db];
+const [mx, my] = [Math.max(a, a2), Math.max(b, b2)];
+// Поля: ліворуч і внизу — підписи старих сторін, праворуч і вгорі — нових.
+const [L, R, T, B] = [34, 62, 30, 30];
+const k = Math.min((300 - L - R) / mx, 200 / my);
+const W = L + mx * k + R;
+const H = T + my * k + B;
+const X = (x: number) => L + x * k;
+const Y = (y: number) => T + (my - y) * k;
+const zmina = (n: string, d: number) => (d ? `${n} ${d < 0 ? '−' : '+'} ${Math.abs(d)}` : n);
+const TLO = 'stroke="var(--ill-paper)" stroke-width="4" paint-order="stroke"';
+let svg = '';
+svg += `<rect x="${r1(X(0))}" y="${r1(Y(b))}" width="${r1(a * k)}" height="${r1(b * k)}" fill="var(--ill-1)" fill-opacity="0.18" stroke="var(--ill-1)" stroke-width="2.5"/>`;
+svg += `<rect x="${r1(X(0))}" y="${r1(Y(b2))}" width="${r1(a2 * k)}" height="${r1(b2 * k)}" fill="var(--ill-2)" fill-opacity="0.1" stroke="var(--ill-2)" stroke-width="2.5" stroke-dasharray="8 5"/>`;
+// Старі сторони: знизу і ліворуч, синім.
+svg += `<text x="${r1(X(a / 2))}" y="${r1(Y(0) + 20)}" text-anchor="middle" font-size="15" font-weight="700" font-style="italic" fill="var(--ill-1)">${nazvy[0]}</text>`;
+svg += `<text x="${r1(X(0) - 8)}" y="${r1(Y(b / 2) + 5)}" text-anchor="end" font-size="15" font-weight="700" font-style="italic" fill="var(--ill-1)">${nazvy[1]}</text>`;
+// Нові сторони: над обома прямокутниками і праворуч від них, помаранчевим.
+svg += `<text x="${r1(X(a2 / 2))}" y="${r1(Y(my) - 9)}" text-anchor="middle" font-size="15" font-weight="700" font-style="italic" fill="var(--ill-2)" ${TLO}>${zmina(nazvy[0], da)}</text>`;
+svg += `<text x="${r1(X(mx) + 8)}" y="${r1(Y(b2 / 2) + 5)}" font-size="15" font-weight="700" font-style="italic" fill="var(--ill-2)" ${TLO}>${zmina(nazvy[1], db)}</text>`;
+const opys = `Прямокутник зі сторонами ${nazvy[0]} і ${nazvy[1]} і прямокутник після зміни сторін: ${zmina(nazvy[0], da)} і ${zmina(nazvy[1], db)}`;
+---
+
+<figure class="ill not-content zpr">
+  <div class="ill-scroll">
+    <svg viewBox={`0 0 ${r1(W)} ${r1(H)}`} width={r1(W)} height={r1(H)} role="img" aria-label={opys} set:html={svg} />
+  </div>
+  {
+    rivniannia.length > 0 && (
+      <p class="ill-caption zpr-r">
+        {rivniannia.map((r, n) => <span style={`color: ${n ? 'var(--ill-2)' : 'var(--ill-1)'}`}>{r}</span>)}
+      </p>
+    )
+  }
+  {pidpys && <p class="ill-caption" set:html={pidpys} />}
+</figure>
+
+<style>
+  .zpr svg {
+    margin-inline: auto;
+  }
+  .zpr-r {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.25rem 1.5rem;
+    font-weight: 700;
+  }
+  .zpr-r span {
+    white-space: nowrap;
+  }
+</style>

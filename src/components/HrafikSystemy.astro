@@ -1,0 +1,56 @@
+---
+// Графічне розв'язування системи рівнянь (9 клас, § 13): графіки рівнянь на одній сітці — перше синім, друге
+// помаранчевим — і спільні точки червоними кружечками з координатами. Криві: пряма ax + by = c
+// ({ vyd: 'priama', a, b, c }) або y = kx + m ({ vyd: 'liniina', k, m }), парабола y = ax² + bx + c
+// ({ vyd: 'parabola', a, b, c }), коло x² + y² = r2 ({ vyd: 'kolo', r2 }), гіпербола xy = k ({ vyd: 'hiperbola', k }).
+// Під малюнком — рівняння кольорами графіків і спільні точки (без них з `bez_vidpovidi`).
+//   <HrafikSystemy kryvi={[{ vyd: 'kolo', r2: 25 }, { vyd: 'liniina', k: 1, m: 1 }]} />
+// Точки й малюнок для тренажерів — src/trenazhery/kryvi.ts.
+import { hrafikSystemySvg, paraTekst, spilniTochky, zapysTekst, type Kryva } from '../trenazhery/kryvi.ts';
+
+interface Props {
+  kryvi: Kryva[];
+  xMin?: number;
+  xMax?: number;
+  yMin?: number;
+  yMax?: number;
+  bez_vidpovidi?: boolean;
+  pidpys?: string;
+}
+const { kryvi, xMin = -6, xMax = 6, yMin = -6, yMax = 6, bez_vidpovidi = false, pidpys } = Astro.props;
+const zapysy = kryvi.map(zapysTekst);
+const opys = `Графіки рівнянь ${zapysy.join(' і ')} в одній системі координат`;
+const svg = hrafikSystemySvg({ xMin, xMax, yMin, yMax }, kryvi, { tochky: !bez_vidpovidi, pidpysy: !bez_vidpovidi, opys });
+const spilni = kryvi.length >= 2 ? spilniTochky(kryvi[0], kryvi[1]) : [];
+const i = (s: string[]) => (s.length > 1 ? `${s.slice(0, -1).join(', ')} і ${s.at(-1)}` : s[0]);
+const KILKIST = ['розв\'язків немає', 'один розв\'язок', 'два розв\'язки', 'три розв\'язки', 'чотири розв\'язки'];
+const vidpovid = spilni.length
+  ? `${spilni.length > 1 ? 'Спільні точки' : 'Спільна точка'} ${i(spilni.map(paraTekst))} — система має ${KILKIST[spilni.length]}.`
+  : 'Спільних точок немає — система розв\'язків не має.';
+const KOLIORY = ['var(--ill-1)', 'var(--ill-2)', 'var(--ill-3)'];
+---
+
+<figure class="ill not-content hsy">
+  <div class="ill-scroll" set:html={svg} />
+  <p class="ill-caption hsy-r">
+    {zapysy.map((z, n) => <span style={`color: ${KOLIORY[n % 3]}`}>{z}</span>)}
+  </p>
+  {!bez_vidpovidi && <p class="ill-caption"><b>{vidpovid}</b></p>}
+  {pidpys && <p class="ill-caption" set:html={pidpys} />}
+</figure>
+
+<style>
+  .hsy :global(svg) {
+    margin-inline: auto;
+  }
+  .hsy-r {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.25rem 1.25rem;
+    font-weight: 700;
+  }
+  .hsy-r span {
+    white-space: nowrap;
+  }
+</style>

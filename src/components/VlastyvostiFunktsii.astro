@@ -1,0 +1,124 @@
+---
+// Властивості функції за графіком (9 клас). Графік f на відрізку [vid; do_] і одна з трьох властивостей:
+//   pokazaty="nuli"         — нулі (червоні точки на осі x) і перетин з віссю y (помаранчева точка);
+//   pokazaty="znak"         — над віссю x графік зелений (f(x) > 0), під віссю — червоний (f(x) < 0), такі самі смуги
+//                             на осі x;
+//   pokazaty="monotonnist"  — де графік іде вгору (зростає) — зелений зі стрілкою, де вниз (спадає) — помаранчевий.
+// Нулі й точки зламу компонент знаходить сам. Під малюнком — відповідь (без неї з `bez_vidpovidi`).
+//   <VlastyvostiFunktsii f={(x) => -((x + 3) * (x - 1)) / 3} vid={-5} do_={3} pokazaty="znak" />
+import { masshtab, nuli, shmatky, sitka, tochkySvg, tsyfry, zlamy, type Vikno } from '../trenazhery/sitka.ts';
+import { chysloP, tekstPromizku } from '../trenazhery/promizhky.ts';
+
+interface Props {
+  f: (x: number) => number;
+  formula?: string;
+  vid: number;
+  do_: number;
+  pokazaty: 'nuli' | 'znak' | 'monotonnist';
+  xMin?: number;
+  xMax?: number;
+  yMin?: number;
+  yMax?: number;
+  bez_vidpovidi?: boolean;
+  pidpys?: string;
+}
+const { f, formula, vid, do_, pokazaty, bez_vidpovidi = false, pidpys } = Astro.props;
+const ys: number[] = [];
+for (let i = 0; i <= 200; i++) ys.push(f(vid + ((do_ - vid) * i) / 200));
+const v: Vikno = {
+  xMin: Astro.props.xMin ?? Math.min(-1, Math.floor(vid) - 1),
+  xMax: Astro.props.xMax ?? Math.max(1, Math.ceil(do_) + 1),
+  yMin: Astro.props.yMin ?? Math.min(-1, Math.floor(Math.min(...ys)) - 1),
+  yMax: Astro.props.yMax ?? Math.max(1, Math.ceil(Math.max(...ys)) + 1),
+};
+const { W, H, X, Y } = masshtab(v);
+const r1 = (n: number) => n.toFixed(1);
+const ch = (n: number) => chysloP(Math.round(n * 100) / 100);
+
+const nl = nuli(f, vid, do_);
+const kraiNuli = nl.filter((x) => x > vid && x < do_);
+// Межі шматків: кінці відрізка і внутрішні нулі (для знака) або точки зламу (для зростання).
+const zl = zlamy(f, vid, do_);
+const mezhi = [vid, ...(pokazaty === 'monotonnist' ? zl : kraiNuli), do_];
+const shmatkyZnaku = mezhi.slice(1).map((b, i) => {
+  const a = mezhi[i];
+  const s = Math.sign(f((a + b) / 2));
+  return { a, b, s };
+});
+
+let svg = sitka(v);
+const kolirZnaku = (s: number) => (s > 0 ? 'var(--ill-3)' : 'var(--ill-4)');
+const kolirRuhu = (s: number) => (s > 0 ? 'var(--ill-3)' : 'var(--ill-2)');
+if (pokazaty === 'znak') {
+  for (const p of shmatkyZnaku)
+    svg += `<rect x="${r1(X(p.a))}" y="${r1(Y(0) - 6)}" width="${r1(X(p.b) - X(p.a))}" height="12" rx="3" fill="${kolirZnaku(p.s)}" fill-opacity="0.32"/>`;
+}
+const liniia = (a: number, b: number, kolir: string) =>
+  shmatky(f, a, b, v, 160)
+    .map((pts) => `<polyline points="${tochkySvg(pts, X, Y)}" fill="none" stroke="${kolir}" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>`)
+    .join('');
+if (pokazaty === 'nuli') svg += liniia(vid, do_, 'var(--ill-1)');
+else if (pokazaty === 'znak') for (const p of shmatkyZnaku) svg += liniia(p.a, p.b, kolirZnaku(p.s));
+else {
+  const shmatkyRuhu = mezhi.slice(1).map((b, i) => ({ a: mezhi[i], b, s: Math.sign(f(b) - f(mezhi[i])) }));
+  for (const p of shmatkyRuhu) {
+    svg += liniia(p.a, p.b, kolirRuhu(p.s));
+    // Стрілка вздовж шматка: від 30 % до 70 % його довжини, на 14 px від графіка (перпендикулярно, угору), щоб на
+    // крутих ділянках не лягала на лінію.
+    const [x1, x2] = [p.a + (p.b - p.a) * 0.3, p.a + (p.b - p.a) * 0.7];
+    const [px1, py1, px2, py2] = [X(x1), Y(f(x1)), X(x2), Y(f(x2))];
+    const dl = Math.hypot(px2 - px1, py2 - py1);
+    let [nx, ny] = [(py2 - py1) / dl, -(px2 - px1) / dl];
+    if (ny > 0) [nx, ny] = [-nx, -ny];
+    const [sx, sy, hx, hy] = [px1 + 14 * nx, py1 + 14 * ny, px2 + 14 * nx, py2 + 14 * ny];
+    const kut = Math.atan2(hy - sy, hx - sx);
+    const vistria = `M ${r1(hx)} ${r1(hy)} L ${r1(hx - 9 * Math.cos(kut - 0.45))} ${r1(hy - 9 * Math.sin(kut - 0.45))} L ${r1(hx - 9 * Math.cos(kut + 0.45))} ${r1(hy - 9 * Math.sin(kut + 0.45))} Z`;
+    svg += `<line x1="${r1(sx)}" y1="${r1(sy)}" x2="${r1(hx)}" y2="${r1(hy)}" stroke="${kolirRuhu(p.s)}" stroke-width="2"/><path d="${vistria}" fill="${kolirRuhu(p.s)}"/>`;
+  }
+  for (const x of zl) svg += `<line x1="${r1(X(x))}" y1="${r1(Y(f(x)))}" x2="${r1(X(x))}" y2="${r1(Y(0))}" stroke="var(--ill-muted)" stroke-width="1.4" stroke-dasharray="4 3"/>`;
+}
+// Кінці відрізка — зафарбовані точки.
+for (const x of [vid, do_]) svg += `<circle cx="${r1(X(x))}" cy="${r1(Y(f(x)))}" r="4" fill="var(--ill-ink)"/>`;
+if (pokazaty !== 'monotonnist')
+  for (const x of nl) svg += `<circle cx="${r1(X(x))}" cy="${r1(Y(0))}" r="5.5" fill="${pokazaty === 'nuli' ? 'var(--ill-4)' : 'var(--ill-paper)'}" stroke="var(--ill-4)" stroke-width="2.2"/>`;
+const f0 = vid <= 0 && do_ >= 0 ? f(0) : null;
+if (pokazaty === 'nuli' && f0 !== null) svg += `<circle cx="${r1(X(0))}" cy="${r1(Y(f0))}" r="5.5" fill="var(--ill-2)" stroke="var(--ill-paper)" stroke-width="1.5"/>`;
+svg += tsyfry(v);
+if (formula) svg += `<text x="8" y="18" font-size="14" font-weight="700" fill="var(--ill-1)" stroke="var(--ill-paper)" stroke-width="4" paint-order="stroke">${formula}</text>`;
+
+// Відповідь під малюнком.
+const promizhok = (a: number, b: number, aVkl: boolean, bVkl: boolean) => tekstPromizku({ vid: Math.round(a * 100) / 100, do_: Math.round(b * 100) / 100, vidVkl: aVkl, doVkl: bVkl });
+const i = (s: string[]) => (s.length > 1 ? `${s.slice(0, -1).join(', ')} і ${s.at(-1)}` : (s[0] ?? '—'));
+let vidpovid = '';
+if (pokazaty === 'nuli') {
+  vidpovid = `Нулі функції: ${nl.length ? i(nl.map(ch)) : 'немає'}.${f0 !== null ? ` Перетин з віссю y: (0; ${ch(f0)}).` : ''}`;
+} else if (pokazaty === 'znak') {
+  const plius = shmatkyZnaku.filter((p) => p.s > 0).map((p) => promizhok(p.a, p.b, p.a === vid && f(vid) !== 0, p.b === do_ && f(do_) !== 0));
+  const minus = shmatkyZnaku.filter((p) => p.s < 0).map((p) => promizhok(p.a, p.b, p.a === vid && f(vid) !== 0, p.b === do_ && f(do_) !== 0));
+  vidpovid = `f(x) > 0 на ${i(plius)}; f(x) < 0 на ${i(minus)}.`;
+} else {
+  const r = mezhi.slice(1).map((b, k) => ({ a: mezhi[k], b, s: Math.sign(f(b) - f(mezhi[k])) }));
+  const zrost = r.filter((p) => p.s > 0).map((p) => promizhok(p.a, p.b, true, true));
+  const spad = r.filter((p) => p.s < 0).map((p) => promizhok(p.a, p.b, true, true));
+  vidpovid = `Зростає на ${i(zrost)}; спадає на ${i(spad)}.`;
+}
+const opys = {
+  nuli: 'Графік функції; червоні точки на осі x — нулі функції, помаранчева точка на осі y — перетин з віссю y',
+  znak: 'Графік функції: над віссю x — зелений (значення додатні), під віссю — червоний (від’ємні)',
+  monotonnist: 'Графік функції: де він іде вгору — зелений зі стрілкою (функція зростає), де вниз — помаранчевий (спадає)',
+}[pokazaty];
+---
+
+<figure class="ill not-content vlf">
+  <div class="ill-scroll">
+    <svg viewBox={`0 0 ${r1(W)} ${r1(H)}`} width={r1(W)} height={r1(H)} role="img" aria-label={opys} set:html={svg} />
+  </div>
+  {!bez_vidpovidi && <p class="ill-caption"><b>{vidpovid}</b></p>}
+  {pidpys && <p class="ill-caption" set:html={pidpys} />}
+</figure>
+
+<style>
+  .vlf svg {
+    margin-inline: auto;
+  }
+</style>

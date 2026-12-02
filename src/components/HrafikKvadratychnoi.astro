@@ -1,0 +1,87 @@
+---
+// Графік квадратичної функції y = ax² + bx + c (9 клас): парабола на сітці, вершина (помаранчева точка з підписом),
+// вісь симетрії x = xв (пунктир), нулі (червоні точки на осі x), перетин з віссю y. `tochky` — абсциси точок, які
+// показати разом із симетричними їм відносно осі (зелені, з'єднані пунктиром — однакові ординати).
+// Під малюнком — формула (`formula`), напрям гілок, вершина, вісь і нулі (без них з `bez_vidpovidi`).
+//   <HrafikKvadratychnoi a={1} b={-4} c={-5} tochky={[0]} formula="y = x² − 4x − 5" />
+import { masshtab, shmatky, sitka, tochkySvg, tsyfry, type Vikno } from '../trenazhery/sitka.ts';
+import { chysloP } from '../trenazhery/promizhky.ts';
+
+interface Props {
+  a: number;
+  b: number;
+  c: number;
+  formula?: string;
+  tochky?: number[];
+  xMin?: number;
+  xMax?: number;
+  yMin?: number;
+  yMax?: number;
+  bez_vidpovidi?: boolean;
+  pidpys?: string;
+}
+const { a, b, c, formula, tochky = [], bez_vidpovidi = false, pidpys } = Astro.props;
+const f = (x: number) => a * x * x + b * x + c;
+const xv = -b / (2 * a);
+const yv = f(xv);
+const D = b * b - 4 * a * c;
+const nuli = D > 0 ? [(-b - Math.sqrt(D)) / (2 * a), (-b + Math.sqrt(D)) / (2 * a)].sort((p, q) => p - q) : D === 0 ? [xv] : [];
+const v: Vikno = {
+  xMin: Astro.props.xMin ?? Math.min(-1, Math.floor(xv) - 4),
+  xMax: Astro.props.xMax ?? Math.max(1, Math.ceil(xv) + 4),
+  yMin: Astro.props.yMin ?? (a > 0 ? Math.min(-1, Math.floor(yv) - 1) : Math.min(-1, Math.floor(f(xv + 3)))),
+  yMax: Astro.props.yMax ?? (a > 0 ? Math.max(1, Math.ceil(f(xv + 3))) : Math.max(1, Math.ceil(yv) + 1)),
+};
+const { W, H, X, Y } = masshtab(v);
+const r1 = (n: number) => n.toFixed(1);
+const ch = (n: number) => chysloP(Math.round(n * 100) / 100);
+const TLO = 'stroke="var(--ill-paper)" stroke-width="4" paint-order="stroke"';
+
+let svg = sitka(v);
+// Вісь симетрії.
+svg += `<line x1="${r1(X(xv))}" y1="${r1(Y(v.yMax + 0.6))}" x2="${r1(X(xv))}" y2="${r1(Y(v.yMin - 0.6))}" stroke="var(--ill-2)" stroke-width="1.6" stroke-dasharray="6 4"/>`;
+for (const pts of shmatky(f, v.xMin - 0.5, v.xMax + 0.5, v))
+  svg += `<polyline points="${tochkySvg(pts, X, Y)}" fill="none" stroke="var(--ill-1)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`;
+// Пари симетричних точок.
+for (const x of tochky) {
+  const x2 = 2 * xv - x;
+  const y = f(x);
+  if (x2 !== x) svg += `<line x1="${r1(X(x))}" y1="${r1(Y(y))}" x2="${r1(X(x2))}" y2="${r1(Y(y))}" stroke="var(--ill-3)" stroke-width="1.6" stroke-dasharray="3 3"/>`;
+  for (const xx of x2 === x ? [x] : [x, x2]) svg += `<circle cx="${r1(X(xx))}" cy="${r1(Y(y))}" r="4.5" fill="var(--ill-3)"/>`;
+}
+for (const x of nuli) svg += `<circle cx="${r1(X(x))}" cy="${r1(Y(0))}" r="5" fill="var(--ill-4)"/>`;
+if (v.xMin <= 0 && v.xMax >= 0 && xv !== 0 && !tochky.includes(0)) svg += `<circle cx="${r1(X(0))}" cy="${r1(Y(c))}" r="4" fill="var(--ill-ink)"/>`;
+svg += tsyfry(v);
+svg += `<circle cx="${r1(X(xv))}" cy="${r1(Y(yv))}" r="6" fill="var(--ill-2)" stroke="var(--ill-paper)" stroke-width="1.5"/>`;
+if (!bez_vidpovidi) {
+  // Підпис вершини — збоку від осі симетрії, далі від осі y (біля неї цифри шкали), якщо там вистачає місця.
+  const pidpysV = `(${ch(xv)}; ${ch(yv)})`;
+  const shyryna = 7.5 * pidpysV.length;
+  const pravoruch = (xv >= 0 && X(xv) + 9 + shyryna <= W) || X(xv) - 9 - shyryna < 0;
+  svg += `<text x="${r1(X(xv) + (pravoruch ? 9 : -9))}" y="${r1(Y(yv) + (a > 0 ? 16 : -8))}" text-anchor="${pravoruch ? 'start' : 'end'}" font-size="13" font-weight="700" fill="var(--ill-2)" ${TLO}>${pidpysV}</text>`;
+  svg += `<text x="${r1(X(xv) + 5)}" y="${r1(Y(v.yMax + 0.2))}" font-size="12" font-weight="700" fill="var(--ill-2)" ${TLO}>x = ${ch(xv)}</text>`;
+}
+const i = (s: string[]) => (s.length > 1 ? `${s.slice(0, -1).join(', ')} і ${s.at(-1)}` : s[0]);
+const vidpovid = `Гілки ${a > 0 ? 'вгору' : 'вниз'}, вершина (${ch(xv)}; ${ch(yv)}), вісь симетрії x = ${ch(xv)}, ${nuli.length ? `${nuli.length > 1 ? 'нулі' : 'нуль'} ${i(nuli.map(ch))}` : 'нулів немає'}.`;
+const opys = `Парабола${formula ? ` ${formula}` : ''}: помаранчева точка — вершина, пунктир — вісь симетрії, червоні точки — нулі функції`;
+---
+
+<figure class="ill not-content hkv">
+  <div class="ill-scroll">
+    <svg viewBox={`0 0 ${r1(W)} ${r1(H)}`} width={r1(W)} height={r1(H)} role="img" aria-label={opys} set:html={svg} />
+  </div>
+  {formula && <p class="ill-caption hkv-f">{formula}</p>}
+  {!bez_vidpovidi && <p class="ill-caption"><b>{vidpovid}</b></p>}
+  {pidpys && <p class="ill-caption" set:html={pidpys} />}
+</figure>
+
+<style>
+  .hkv svg {
+    margin-inline: auto;
+  }
+  .hkv-f {
+    color: var(--ill-1);
+    font-weight: 700;
+    white-space: nowrap;
+  }
+</style>
