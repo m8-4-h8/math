@@ -1,0 +1,76 @@
+---
+// Звідки формула суми геометричної прогресії (9 клас, § 20): угорі S = b₁ + b₂ + … + bₙ, під нею qS — ті самі
+// доданки, зсунуті на одну клітинку праворуч (кожен член, помножений на q, — це наступний член). Однакові доданки
+// стоять один під одним і при відніманні qS − S зникають (сірі, перекреслені); лишаються тільки b₁ (синій)
+// і bₙ₊₁ (помаранчевий). Унизу — qS − S = bₙ₊₁ − b₁ і сама сума. Знаменник q — ціле число від 2.
+//   <SumaZsuvom chleny={[1, 3, 9, 27]} q={3} />
+interface Props {
+  chleny: number[];
+  q: number;
+  pidpys?: string;
+}
+const { chleny, q, pidpys } = Astro.props;
+const n = chleny.length;
+if (n < 3 || n > 6 || !Number.isInteger(q) || q < 2) throw new Error('SumaZsuvom: від 3 до 6 членів, ціле q ≥ 2');
+chleny.forEach((v, i) => {
+  if (i && v !== chleny[i - 1] * q) throw new Error('SumaZsuvom: члени не утворюють прогресію зі знаменником q');
+});
+
+const r1 = (v: number) => v.toFixed(1);
+const nastupnyi = chleny[n - 1] * q;
+const usi = [...chleny, nastupnyi];
+const S = chleny.reduce((s, v) => s + v, 0);
+const w = Math.max(42, 14 + 9.5 * Math.max(...usi.map((v) => String(v).length)));
+const LW = 52;
+const PL = 20; // місце для «+»
+const KH = 38;
+const [y1, y2] = [8, 64];
+const yR = y2 + KH + 34;
+const W = LW + (n + 1) * w + n * PL + 4;
+const H = yR + 30;
+const cx = (i: number) => LW + i * (w + PL) + w / 2;
+
+let svg = '';
+const klitynka = (i: number, y: number, v: number, vyd: 'b1' | 'bn' | 'zhyknut') => {
+  const kolir = vyd === 'b1' ? 'var(--ill-1)' : vyd === 'bn' ? 'var(--ill-2)' : 'var(--ill-muted)';
+  const x = cx(i);
+  let s = `<rect x="${r1(x - w / 2)}" y="${y}" width="${r1(w)}" height="${KH}" rx="7" fill="${kolir}" fill-opacity="${vyd === 'zhyknut' ? 0.06 : 0.16}" stroke="${kolir}" stroke-width="2"${vyd === 'zhyknut' ? ' stroke-dasharray="5 4"' : ''}/>`;
+  s += `<text x="${r1(x)}" y="${y + KH / 2 + 6}" text-anchor="middle" font-size="16" font-weight="700" fill="${vyd === 'zhyknut' ? 'var(--ill-muted)' : 'var(--ill-ink)'}">${v}</text>`;
+  if (vyd === 'zhyknut') s += `<line x1="${r1(x - w / 2 + 6)}" y1="${y + KH - 7}" x2="${r1(x + w / 2 - 6)}" y2="${y + 7}" stroke="var(--ill-muted)" stroke-width="2"/>`;
+  return s;
+};
+const plius = (i: number, y: number) =>
+  `<text x="${r1(cx(i) + w / 2 + PL / 2)}" y="${y + KH / 2 + 6}" text-anchor="middle" font-size="16" fill="var(--ill-ink)">+</text>`;
+const mitka = (y: number, t: string) =>
+  `<text x="${LW - 8}" y="${y + KH / 2 + 6}" text-anchor="end" font-size="16" font-weight="700" font-style="italic" fill="var(--ill-ink)">${t}</text>`;
+
+svg += mitka(y1, 'S =');
+svg += mitka(y2, `${q}S =`);
+chleny.forEach((v, i) => {
+  svg += klitynka(i, y1, v, i === 0 ? 'b1' : 'zhyknut');
+  if (i < n - 1) svg += plius(i, y1);
+});
+usi.slice(1).forEach((v, j) => {
+  const i = j + 1;
+  svg += klitynka(i, y2, v, i === n ? 'bn' : 'zhyknut');
+  if (i < n) svg += plius(i, y2);
+});
+// Підсумок: qS − S = bₙ₊₁ − b₁.
+svg += `<line x1="${LW - 40}" y1="${y2 + KH + 12}" x2="${r1(W - 4)}" y2="${y2 + KH + 12}" stroke="var(--ill-line)" stroke-width="1.5"/>`;
+svg += `<text x="${r1(W / 2)}" y="${yR}" text-anchor="middle" font-size="16" font-weight="700" fill="var(--ill-ink)">${q}S − S = <tspan fill="var(--ill-2)">${nastupnyi}</tspan> − <tspan fill="var(--ill-1)">${chleny[0]}</tspan>, ${q === 2 ? '' : `${q - 1}S = ${nastupnyi - chleny[0]}, `}S = ${S}</text>`;
+
+const opys = `Сума ${chleny.join(' + ')} і під нею та сама сума, помножена на ${q}: ${usi.slice(1).join(' + ')}, зсунута на одну клітинку. Однакові доданки при відніманні зникають, лишаються ${nastupnyi} і ${chleny[0]}.`;
+---
+
+<figure class="ill not-content szv">
+  <div class="ill-scroll">
+    <svg viewBox={`0 0 ${r1(W)} ${r1(H)}`} width={r1(W)} height={r1(H)} role="img" aria-label={opys} set:html={svg} />
+  </div>
+  {pidpys && <p class="ill-caption" set:html={pidpys} />}
+</figure>
+
+<style>
+  .szv svg {
+    margin-inline: auto;
+  }
+</style>
