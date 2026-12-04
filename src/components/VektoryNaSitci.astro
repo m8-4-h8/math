@@ -2,9 +2,11 @@
 // Вектори на клітчастій сітці (9 клас, геометрія § 6–10): стрілки з назвами (стрілка над буквами), за бажанням —
 // осі координат, букви початку й кінця і «сходинка» x₂ − x₁ (синій), y₂ − y₁ (помаранчевий). `obchyslennia` — під
 // малюнком координати кожного вектора («кінець мінус початок») і його модуль. Координати точок — цілі числа.
+// Назва може бути виразом («a+b», «2a», «a−b»): стрілка — над кожною буквою. `punktyr` — допоміжна пунктирна копія
+// (без підпису, якщо nazva: ''), наприклад для правила паралелограма.
 //   <VektoryNaSitci vektory={[{ nazva: 'a', A: [0, 0], B: [3, 2] }, { nazva: 'b', A: [4, 1], B: [7, 3] }]} />
 //   <VektoryNaSitci osi obchyslennia vektory={[{ nazva: 'AB', A: [-2, -1], B: [2, 2], tochky: ['A', 'B'], kroky: true }]} />
-import { vektoryVmist, kolirVektora, type Vektor } from '../trenazhery/vektory.ts';
+import { vektoryVmist, kolirVektora, shmatkyNazvy, type Vektor } from '../trenazhery/vektory.ts';
 
 interface Props {
   vektory: Vektor[];
@@ -26,9 +28,11 @@ function korin(n: number) {
   if (z === 1) return `√${n} = ${f}`;
   return f === 1 ? `√${n}` : `√${n} = ${f}√${z}`;
 }
-const vek = (t: string) => `<span class="vek">${t}</span>`;
+/** Назва зі стрілкою над кожною буквою: «a+b» → a⃗ + b⃗. */
+const vek = (t: string) => shmatkyNazvy(t).map((sh) => (sh.vektor ? `<span class="vek">${sh.tekst}</span>` : sh.tekst)).join('');
 const kroky = obchyslennia
-  ? vektory.map((v, i) => {
+  ? vektory.flatMap((v, i) => {
+      if (!v.nazva || v.punktyr) return [];
       const [[x1, y1], [x2, y2]] = [v.A, v.B];
       const [dx, dy] = [x2 - x1, y2 - y1];
       const kolir = kolirVektora(v.kolir, i);
@@ -41,7 +45,7 @@ const kroky = obchyslennia
 const aria =
   opys ??
   `Клітчаста сітка${osi ? ' з осями координат' : ''}, вектори: ` +
-    vektory.map((v) => `${v.nazva} з точки (${fmt(v.A[0])}; ${fmt(v.A[1])}) у точку (${fmt(v.B[0])}; ${fmt(v.B[1])})`).join(', ') +
+    vektory.filter((v) => v.nazva).map((v) => `${v.nazva} з точки (${fmt(v.A[0])}; ${fmt(v.A[1])}) у точку (${fmt(v.B[0])}; ${fmt(v.B[1])})`).join(', ') +
     '.';
 ---
 
