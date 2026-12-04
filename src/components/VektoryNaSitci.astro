@@ -1,0 +1,83 @@
+---
+// Вектори на клітчастій сітці (9 клас, геометрія § 6–10): стрілки з назвами (стрілка над буквами), за бажанням —
+// осі координат, букви початку й кінця і «сходинка» x₂ − x₁ (синій), y₂ − y₁ (помаранчевий). `obchyslennia` — під
+// малюнком координати кожного вектора («кінець мінус початок») і його модуль. Координати точок — цілі числа.
+//   <VektoryNaSitci vektory={[{ nazva: 'a', A: [0, 0], B: [3, 2] }, { nazva: 'b', A: [4, 1], B: [7, 3] }]} />
+//   <VektoryNaSitci osi obchyslennia vektory={[{ nazva: 'AB', A: [-2, -1], B: [2, 2], tochky: ['A', 'B'], kroky: true }]} />
+import { vektoryVmist, kolirVektora, type Vektor } from '../trenazhery/vektory.ts';
+
+interface Props {
+  vektory: Vektor[];
+  osi?: boolean;
+  obchyslennia?: boolean;
+  opys?: string; // aria-label, якщо стандартний опис не підходить
+  pidpys?: string;
+}
+const { vektory, osi = false, obchyslennia = false, opys, pidpys } = Astro.props;
+const { s, W, H } = vektoryVmist(vektory, osi);
+const r1 = (v: number) => v.toFixed(1);
+const fmt = (v: number) => (v < 0 ? `−${-v}` : String(v));
+const dz = (v: number) => (v < 0 ? `(${fmt(v)})` : fmt(v));
+/** √52 = 2√13, √25 = 5. */
+function korin(n: number) {
+  let f = 1;
+  for (let d = 2; d * d <= n; d++) if (n % (d * d) === 0) f = d;
+  const z = n / (f * f);
+  if (z === 1) return `√${n} = ${f}`;
+  return f === 1 ? `√${n}` : `√${n} = ${f}√${z}`;
+}
+const vek = (t: string) => `<span class="vek">${t}</span>`;
+const kroky = obchyslennia
+  ? vektory.map((v, i) => {
+      const [[x1, y1], [x2, y2]] = [v.A, v.B];
+      const [dx, dy] = [x2 - x1, y2 - y1];
+      const kolir = kolirVektora(v.kolir, i);
+      return (
+        `<b style="color:${kolir}">${vek(v.nazva)}</b> = (${fmt(x2)} − ${dz(x1)}; ${fmt(y2)} − ${dz(y1)}) = <b>(${fmt(dx)}; ${fmt(dy)})</b>, ` +
+        `|${vek(v.nazva)}| = √(${dz(dx)}² + ${dz(dy)}²) = ${korin(dx * dx + dy * dy)}.`
+      );
+    })
+  : [];
+const aria =
+  opys ??
+  `Клітчаста сітка${osi ? ' з осями координат' : ''}, вектори: ` +
+    vektory.map((v) => `${v.nazva} з точки (${fmt(v.A[0])}; ${fmt(v.A[1])}) у точку (${fmt(v.B[0])}; ${fmt(v.B[1])})`).join(', ') +
+    '.';
+---
+
+<figure class="ill not-content vk">
+  <div class="ill-scroll">
+    <svg viewBox={`0 0 ${r1(W)} ${r1(H)}`} width={r1(W)} height={r1(H)} role="img" aria-label={aria} set:html={s} />
+  </div>
+  {kroky.length > 0 && <ol class="ill-steps">{kroky.map((t) => <li set:html={t} />)}</ol>}
+  {pidpys && <p class="ill-caption" set:html={pidpys} />}
+</figure>
+
+<style>
+  .vk svg {
+    margin-inline: auto;
+  }
+  .vk :global(.vek) {
+    display: inline-block;
+    position: relative;
+    padding-top: 0.35em;
+    line-height: 1;
+  }
+  .vk :global(.vek)::before {
+    content: '';
+    position: absolute;
+    top: 0.12em;
+    left: 0.05em;
+    right: 0.25em;
+    border-top: 1.5px solid currentColor;
+  }
+  .vk :global(.vek)::after {
+    content: '';
+    position: absolute;
+    top: -0.06em;
+    right: 0;
+    border: 0.2em solid transparent;
+    border-left: 0.35em solid currentColor;
+    border-right: 0;
+  }
+</style>
