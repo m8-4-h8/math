@@ -160,14 +160,20 @@ const RIVNI = [
   const odynytsi = (o?: string) => (o ? (o.startsWith('°') ? '' : ' ') + ekran(o) : '');
   const ekran = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
   function html(tekst: string) {
-    return tekst
-      .split(/(\$[^$]+\$)/)
-      .map((chastyna) =>
-        chastyna.length > 2 && chastyna.startsWith('$') && chastyna.endsWith('$') && katex
-          ? katex.renderToString(chastyna.slice(1, -1), { throwOnError: false })
-          : ekran(chastyna),
-      )
-      .join('');
+    const chastyny = tekst.split(/(\$[^$]+\$)/);
+    let rezultat = '';
+    for (let i = 0; i < chastyny.length; i++) {
+      const chastyna = chastyny[i];
+      if (!(chastyna.length > 2 && chastyna.startsWith('$') && chastyna.endsWith('$') && katex)) {
+        rezultat += ekran(chastyna);
+        continue;
+      }
+      rezultat += katex.renderToString(chastyna.slice(1, -1), { throwOnError: false });
+      // Кома чи крапка одразу після формули не переходить сама на новий рядок: формула KaTeX — окремий блок, і браузер
+      // може розірвати рядок перед розділовим знаком. Невидимий «з'єднувач слів» (U+2060) забороняє цей розрив.
+      if (/^[,.;:!?)]/.test(chastyny[i + 1] ?? '')) rezultat += '⁠';
+    }
+    return rezultat;
   }
   const tekstyZavdannia = (z: TrenZavdannia) =>
     [z.pytannia, z.vyraz, z.rozviazok, z.pidkazka, z.pokaz, ...(z.varianty || []).map(String)].filter(Boolean).join(' ');

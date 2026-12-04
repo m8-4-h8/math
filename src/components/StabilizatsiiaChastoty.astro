@@ -1,0 +1,69 @@
+---
+// Як відносна частота «вирівнюється» зі зростанням кількості дослідів (9 клас, § 23): по горизонталі — скільки дослідів
+// уже проведено (10, 20, 50, …), по вертикалі — відносна частота від 0 до 1. Точки з'єднано ламаною, біля кожної —
+// значення частоти; пунктир — ймовірність p, до якої частота наближається. Від 3 до 8 точок.
+//   <StabilizatsiiaChastoty doslidy={[10, 20, 50, 100, 200, 500, 1000]} podii={[7, 9, 28, 46, 104, 247, 503]} p={0.5} />
+interface Props {
+  doslidy: number[]; // скільки дослідів проведено до кожної точки (за зростанням)
+  podii: number[]; // скільки разів за цей час відбулася подія
+  p?: number;
+  pidpysP?: string;
+  pidpys?: string;
+}
+const { doslidy, podii, p, pidpysP, pidpys } = Astro.props;
+if (doslidy.length !== podii.length || doslidy.length < 3 || doslidy.length > 8)
+  throw new Error('StabilizatsiiaChastoty: від 3 до 8 точок, doslidy і podii однакової довжини');
+
+const r1 = (v: number) => v.toFixed(1);
+const kNum = (v: number) => String(Math.round(v * 1000) / 1000).replace('.', ',');
+const L = 34;
+const R = 14;
+const T = 30;
+const VH = 170; // висота шкали від 0 до 1
+const W = 344;
+const H = T + VH + 44;
+const OTS = 16; // відступ крайніх точок від осі й краю
+const krok = (W - L - R - 2 * OTS) / (doslidy.length - 1);
+const x = (i: number) => L + OTS + i * krok;
+const y = (v: number) => T + VH * (1 - v);
+const w = doslidy.map((n, i) => podii[i] / n);
+
+let svg = '';
+// Сітка й шкала.
+for (const v of [0, 0.25, 0.5, 0.75, 1]) {
+  svg += `<line x1="${L}" y1="${r1(y(v))}" x2="${W - R}" y2="${r1(y(v))}" stroke="var(--ill-grid)" stroke-width="1"/>`;
+  svg += `<text x="${L - 6}" y="${r1(y(v) + 4)}" text-anchor="end" font-size="11" fill="var(--ill-muted)">${kNum(v)}</text>`;
+}
+svg += `<line x1="${L}" y1="${T}" x2="${L}" y2="${r1(y(0))}" stroke="var(--ill-line)" stroke-width="1.5"/>`;
+// Пунктир p.
+if (p !== undefined) {
+  svg += `<line x1="${L}" y1="${r1(y(p))}" x2="${W - R}" y2="${r1(y(p))}" stroke="var(--ill-3)" stroke-width="2" stroke-dasharray="6 4"/>`;
+  // Легенда вгорі праворуч, щоб підпис не наліз на точки.
+  svg += `<line x1="${W - R - 92}" y1="12" x2="${W - R - 70}" y2="12" stroke="var(--ill-3)" stroke-width="2" stroke-dasharray="6 4"/>`;
+  svg += `<text x="${W - R}" y="16" text-anchor="end" font-size="12" font-weight="700" fill="var(--ill-3)">${pidpysP ?? `p = ${kNum(p)}`}</text>`;
+}
+// Ламана й точки.
+svg += `<polyline points="${w.map((v, i) => `${r1(x(i))},${r1(y(v))}`).join(' ')}" fill="none" stroke="var(--ill-1)" stroke-width="2"/>`;
+w.forEach((v, i) => {
+  svg += `<circle cx="${r1(x(i))}" cy="${r1(y(v))}" r="4" fill="var(--ill-1)"/>`;
+  const vgoru = p === undefined || v >= p;
+  svg += `<text x="${r1(x(i))}" y="${r1(y(v) + (vgoru ? -9 : 17))}" text-anchor="middle" font-size="11" font-weight="700" fill="var(--ill-ink)" stroke="var(--ill-paper)" stroke-width="3" paint-order="stroke">${kNum(v)}</text>`;
+  svg += `<text x="${r1(x(i))}" y="${r1(y(0) + 16)}" text-anchor="middle" font-size="11" fill="var(--ill-muted)">${doslidy[i]}</text>`;
+});
+svg += `<text x="${r1((L + W - R) / 2)}" y="${r1(y(0) + 34)}" text-anchor="middle" font-size="12" fill="var(--ill-muted)">кількість дослідів</text>`;
+
+const opys = `Відносна частота після ${doslidy.join(', ')} дослідів: ${w.map(kNum).join('; ')}.${p !== undefined ? ` Зі зростанням кількості дослідів вона коливається дедалі менше біля ${kNum(p)}.` : ''}`;
+---
+
+<figure class="ill not-content stch">
+  <div class="ill-scroll">
+    <svg viewBox={`0 0 ${W} ${H}`} width={W} height={H} role="img" aria-label={opys} set:html={svg} />
+  </div>
+  {pidpys && <p class="ill-caption" set:html={pidpys} />}
+</figure>
+
+<style>
+  .stch svg {
+    margin-inline: auto;
+  }
+</style>

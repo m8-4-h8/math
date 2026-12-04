@@ -1,0 +1,110 @@
+---
+// Одиничне півколо (9 клас, геометрія § 2): півколо радіуса 1 з центром у початку координат, кут α від променя OA
+// проти годинникової стрілки і точка B(x; y) на півколі. Синім — абсциса x = cos α (відрізок OC на осі x),
+// помаранчевим — ордината y = sin α (перпендикуляр BC). `symetrychnyi` — ще точка B₁ для кута 180° − α (зелена):
+// та сама висота (синус однаковий), абсциса протилежна (косинус змінює знак). Кут — від 0° до 180°.
+//   <OdynychnePivkolo kut={50} />
+//   <OdynychnePivkolo kut={120} hradusy />
+//   <OdynychnePivkolo kut={40} symetrychnyi />
+interface Props {
+  kut: number;
+  hradusy?: boolean; // підписувати кут числом («cos 120°»), а не буквою α
+  symetrychnyi?: boolean;
+  pidpys?: string;
+}
+const { kut, hradusy = false, symetrychnyi = false, pidpys } = Astro.props;
+if (kut < 0 || kut > 180) throw new Error('OdynychnePivkolo: кут від 0° до 180°');
+
+const r1 = (v: number) => v.toFixed(1);
+const rad = (g: number) => (g * Math.PI) / 180;
+const W = 344;
+const R = 118;
+const cx = W / 2;
+const cy = 158;
+const H = cy + 44;
+const nazva = hradusy ? `${kut}°` : 'α';
+const P = (g: number, r = R) => [cx + r * Math.cos(rad(g)), cy - r * Math.sin(rad(g))];
+const halo = 'stroke="var(--ill-paper)" stroke-width="4" paint-order="stroke"';
+const tekst = (x: number, y: number, t: string, kolir: string, yakir = 'middle', rozmir = 13) =>
+  `<text x="${r1(x)}" y="${r1(y)}" text-anchor="${yakir}" font-size="${rozmir}" font-weight="700" fill="${kolir}" ${halo}>${t}</text>`;
+
+let svg = '';
+// Осі зі стрілками.
+svg += `<line x1="10" y1="${cy}" x2="${W - 12}" y2="${cy}" stroke="var(--ill-ink)" stroke-width="1.6"/>`;
+svg += `<path d="M ${W - 6} ${cy} l -9 -4.5 v 9 z" fill="var(--ill-ink)"/>`;
+svg += `<line x1="${cx}" y1="${cy + 14}" x2="${cx}" y2="20" stroke="var(--ill-ink)" stroke-width="1.6"/>`;
+svg += `<path d="M ${cx} 12 l -4.5 9 h 9 z" fill="var(--ill-ink)"/>`;
+svg += `<text x="${W - 14}" y="${cy - 9}" font-size="14" font-style="italic" fill="var(--ill-ink)">x</text>`;
+svg += `<text x="${cx + 9}" y="22" font-size="14" font-style="italic" fill="var(--ill-ink)">y</text>`;
+// Одиничне півколо і поділки 1, −1.
+svg += `<path d="M ${cx + R} ${cy} A ${R} ${R} 0 0 0 ${cx - R} ${cy}" fill="none" stroke="var(--ill-line)" stroke-width="2"/>`;
+svg += `<text x="${cx + R}" y="${cy + 30}" text-anchor="middle" font-size="12" fill="var(--ill-muted)">1</text>`;
+svg += `<text x="${cx - R}" y="${cy + 30}" text-anchor="middle" font-size="12" fill="var(--ill-muted)">−1</text>`;
+svg += `<text x="${cx - 6}" y="${cy - R - 5}" text-anchor="end" font-size="12" fill="var(--ill-muted)">1</text>`;
+svg += `<text x="${cx - 7}" y="${cy + 16}" text-anchor="end" font-size="12" fill="var(--ill-muted)">O</text>`;
+svg += `<circle cx="${cx + R}" cy="${cy}" r="3.5" fill="var(--ill-ink)"/>`;
+svg += `<text x="${cx + R + 6}" y="${cy - 7}" font-size="13" font-weight="700" fill="var(--ill-ink)">A</text>`;
+
+/** Точка півкола для кута g: перпендикуляр, абсциса на осі, точка й підписи. */
+function tochka(g: number, kolirX: string, kolirY: string, imia: string, pidpysX: string, pidpysY: string, rozmir = 13) {
+  const [bx, by] = P(g);
+  const cos = Math.cos(rad(g));
+  let s = '';
+  s += `<line x1="${r1(cx)}" y1="${cy}" x2="${r1(bx)}" y2="${r1(by)}" stroke="var(--ill-ink)" stroke-width="2"/>`;
+  if (Math.abs(cos) > 0.02) s += `<line x1="${cx}" y1="${cy}" x2="${r1(bx)}" y2="${cy}" stroke="${kolirX}" stroke-width="5" stroke-linecap="round" opacity="0.9"/>`;
+  if (by < cy - 1) s += `<line x1="${r1(bx)}" y1="${r1(by)}" x2="${r1(bx)}" y2="${cy}" stroke="${kolirY}" stroke-width="3" stroke-dasharray="6 4"/>`;
+  s += `<circle cx="${r1(bx)}" cy="${r1(by)}" r="5" fill="${kolirY}"/>`;
+  // Назва точки — назовні від півкола.
+  const [nx, ny] = P(g, R + 16);
+  s += tekst(nx, ny + 5, imia, 'var(--ill-ink)', 'middle', 14);
+  // Підпис абсциси — під віссю, посередині OC (якщо відрізок досить довгий), інакше — біля точки C.
+  if (Math.abs(cos) > 0.02) s += tekst(cx + (bx - cx) / 2, cy + 17, pidpysX, kolirX, 'middle', rozmir);
+  // Підпис ординати — збоку від перпендикуляра, назовні від трикутника.
+  if (by < cy - 1) {
+    // Назовні від трикутника, а якщо там не вміщається — усередині.
+    const shyryna = pidpysY.length * rozmir * 0.56;
+    const zprava = cos >= 0 ? bx + 7 + shyryna <= W : bx - 7 - shyryna < 0;
+    s += tekst(bx + (zprava ? 7 : -7), (by + cy) / 2 + 4, pidpysY, kolirY, zprava ? 'start' : 'end', rozmir);
+  }
+  return s;
+}
+
+// Дуга кута α біля O і підпис.
+const duha = (g: number, r: number, kolir: string) => {
+  const [ax, ay] = P(0, r);
+  const [bx, by] = P(g, r);
+  return `<path d="M ${r1(ax)} ${r1(ay)} A ${r} ${r} 0 0 0 ${r1(bx)} ${r1(by)}" fill="none" stroke="${kolir}" stroke-width="1.8"/>`;
+};
+if (kut > 0) {
+  svg += duha(kut, 24, 'var(--ill-4)');
+  const [tx, ty] = P(kut / 2, kut > 120 ? 44 : 38);
+  svg += tekst(tx, ty + 5, nazva, 'var(--ill-4)');
+}
+
+if (symetrychnyi) {
+  const g1 = 180 - kut;
+  const n1 = hradusy ? `${g1}°` : '180°−α';
+  svg += tochka(g1, 'var(--ill-3)', 'var(--ill-3)', 'B₁', `cos(${n1})`, `sin(${n1})`, 12);
+}
+svg += tochka(kut, 'var(--ill-1)', 'var(--ill-2)', 'B', `x = cos ${nazva}`, `y = sin ${nazva}`);
+
+const cos = Math.cos(rad(kut));
+const opys =
+  `Одиничне півколо з центром O на координатній площині, A(1; 0). Кут AOB = ${nazva}. ` +
+  `Абсциса точки B — косинус кута, ордината — синус: B(cos ${nazva}; sin ${nazva}). ` +
+  (Math.abs(cos) < 1e-9 ? 'Точка B лежить на осі y, абсциса дорівнює 0.' : cos > 0 ? 'Точка B праворуч від осі y, косинус додатний.' : 'Точка B ліворуч від осі y, косинус від\'ємний.') +
+  (symetrychnyi ? ` Точка B₁ для кута 180° − ${nazva} на тій самій висоті, симетрична B відносно осі y.` : '');
+---
+
+<figure class="ill not-content op">
+  <div class="ill-scroll">
+    <svg viewBox={`0 0 ${W} ${H}`} width={W} height={H} role="img" aria-label={opys} set:html={svg} />
+  </div>
+  {pidpys && <p class="ill-caption" set:html={pidpys} />}
+</figure>
+
+<style>
+  .op svg {
+    margin-inline: auto;
+  }
+</style>

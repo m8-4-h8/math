@@ -1,0 +1,132 @@
+---
+// Кутовий коефіцієнт прямої (9 клас, геометрія § 5): пряма через точки A і B на координатній сітці і «сходинка» від A
+// до B: крок по горизонталі x₂ − x₁ (синій) і по вертикалі y₂ − y₁ (помаранчевий), k = (y₂ − y₁) : (x₂ − x₁).
+// Біля точки перетину з віссю x — кут α з додатним напрямком осі x (k = tg α). Під малюнком — кроки до рівняння
+// y = kx + l. Координати — цілі числа, абсциси точок різні.
+//   <KutovyiKoefitsiient A={[-1, -2]} B={[2, 4]} />
+//   <KutovyiKoefitsiient A={[2, -3]} B={[4, -5]} bezKrokiv />
+import { masshtab, sitka, tsyfry } from '../trenazhery/sitka.ts';
+
+interface Props {
+  A: [number, number];
+  B: [number, number];
+  nazvy?: [string, string];
+  bezKrokiv?: boolean;
+  pidpys?: string;
+}
+const { A, B, nazvy = ['A', 'B'], bezKrokiv = false, pidpys } = Astro.props;
+const [x1, y1] = A;
+const [x2, y2] = B;
+if (x1 === x2) throw new Error('KutovyiKoefitsiient: абсциси точок мають бути різні');
+const [nA, nB] = nazvy;
+const dx = x2 - x1;
+const dy = y2 - y1;
+const k = dy / dx;
+
+const r1 = (v: number) => v.toFixed(1);
+const fmt = (v: number) => (v < 0 ? `−${-v}` : String(v));
+const dz = (v: number) => (v < 0 ? `(${fmt(v)})` : fmt(v));
+const nsd = (a: number, b: number): number => (b === 0 ? Math.abs(a) : nsd(b, a % b));
+/** Нескоротний дріб n/d текстом: «−2/3», «4». */
+function drib(n: number, d: number) {
+  if (d < 0) [n, d] = [-n, -d];
+  const g = nsd(n, d) || 1;
+  [n, d] = [n / g, d / g];
+  return d === 1 ? fmt(n) : `${n < 0 ? '−' : ''}${Math.abs(n)}/${d}`;
+}
+// l = y₁ − k · x₁ = (y₁ · dx − dy · x₁) : dx
+const lCh = y1 * dx - dy * x1;
+const kT = drib(dy, dx);
+const lT = drib(lCh, dx);
+const kTsile = dy % dx === 0;
+const chlenX = k === 0 ? '' : k === 1 ? 'x' : k === -1 ? '−x' : kTsile ? `${kT}x` : `${kT} · x`;
+const chlenL = lCh === 0 ? '' : k === 0 ? lT : lCh * dx > 0 ? ` + ${lT}` : ` − ${drib(-lCh, dx)}`;
+const rivniannia = `y = ${chlenX}${chlenL || (k === 0 ? '0' : '')}`;
+
+// Точка перетину з віссю x — у вікні, лише якщо вона недалеко від точок.
+const xs = [0, x1, x2];
+let x0: number | null = dy !== 0 ? x1 - y1 / k : null;
+if (x0 !== null && (x0 < Math.min(...xs) - 3 || x0 > Math.max(...xs) + 3)) x0 = null;
+if (x0 !== null) xs.push(x0);
+const v = {
+  xMin: Math.floor(Math.min(...xs)) - 1,
+  xMax: Math.ceil(Math.max(...xs)) + 1,
+  yMin: Math.min(0, y1, y2) - 1,
+  yMax: Math.max(0, y1, y2) + 1,
+};
+const { kl, W, H, X, Y } = masshtab(v);
+const halo = 'stroke="var(--ill-paper)" stroke-width="4" paint-order="stroke"';
+const tekst = (x: number, y: number, t: string, kolir: string, yakir = 'middle', rozmir = 13) =>
+  `<text x="${r1(x)}" y="${r1(y)}" text-anchor="${yakir}" font-size="${rozmir}" font-weight="700" fill="${kolir}" ${halo}>${t}</text>`;
+/** Підпис точки ліворуч/праворуч і над/під нею — так, щоб не вилазив за малюнок. */
+function pidpysTochky(x: number, y: number, t: string, kolir: string, vlivo: boolean, vnyz: boolean) {
+  const shyryna = t.length * 7.2;
+  if (!vlivo && X(x) + 8 + shyryna > W) vlivo = true;
+  else if (vlivo && X(x) - 8 - shyryna < 0) vlivo = false;
+  if (!vnyz && Y(y) - 8 < 12) vnyz = true;
+  return tekst(vlivo ? X(x) - 8 : X(x) + 8, vnyz ? Y(y) + 18 : Y(y) - 8, t, kolir, vlivo ? 'end' : 'start');
+}
+
+let svg = sitka(v);
+// Пряма — у межах сітки.
+const [xL, xR, yN, yV] = [v.xMin - 0.5, v.xMax + 0.5, v.yMin - 0.5, v.yMax + 0.5];
+const f = (x: number) => y1 + k * (x - x1);
+let [lo, hi] = [xL, xR];
+if (k !== 0) {
+  const [xa, xb] = [x1 + (yN - y1) / k, x1 + (yV - y1) / k];
+  lo = Math.max(xL, Math.min(xa, xb));
+  hi = Math.min(xR, Math.max(xa, xb));
+}
+svg += `<line x1="${r1(X(lo))}" y1="${r1(Y(f(lo)))}" x2="${r1(X(hi))}" y2="${r1(Y(f(hi)))}" stroke="var(--ill-ink)" stroke-width="2.4"/>`;
+
+// «Сходинка» від A до B: спершу по горизонталі до K(x₂; y₁), потім по вертикалі.
+svg += `<line x1="${r1(X(x1))}" y1="${r1(Y(y1))}" x2="${r1(X(x2))}" y2="${r1(Y(y1))}" stroke="var(--ill-1)" stroke-width="3" stroke-dasharray="7 4"/>`;
+svg += tekst((X(x1) + X(x2)) / 2, Y(y1) + (dy > 0 ? 17 : -8), fmt(dx), 'var(--ill-1)');
+if (dy !== 0) {
+  svg += `<line x1="${r1(X(x2))}" y1="${r1(Y(y1))}" x2="${r1(X(x2))}" y2="${r1(Y(y2))}" stroke="var(--ill-2)" stroke-width="3" stroke-dasharray="7 4"/>`;
+  svg += tekst(X(x2) + (dx > 0 ? 7 : -7), (Y(y1) + Y(y2)) / 2 + 4, fmt(dy), 'var(--ill-2)', dx > 0 ? 'start' : 'end');
+}
+
+// Кут α між прямою і додатним напрямком осі x.
+if (x0 !== null) {
+  const alfa = k > 0 ? Math.atan(k) : Math.PI + Math.atan(k);
+  const rd = 20;
+  const [cx, cy] = [X(x0), Y(0)];
+  svg += `<path d="M ${r1(cx + rd)} ${r1(cy)} A ${rd} ${rd} 0 0 0 ${r1(cx + rd * Math.cos(alfa))} ${r1(cy - rd * Math.sin(alfa))}" fill="none" stroke="var(--ill-4)" stroke-width="2"/>`;
+  const rt = Math.max(30, kl + 6);
+  svg += tekst(cx + rt * Math.cos(alfa / 2), cy - rt * Math.sin(alfa / 2) + 5, 'α', 'var(--ill-4)', 'middle', 15);
+}
+
+svg += `<circle cx="${r1(X(x1))}" cy="${r1(Y(y1))}" r="5" fill="var(--ill-1)"/>`;
+svg += `<circle cx="${r1(X(x2))}" cy="${r1(Y(y2))}" r="5" fill="var(--ill-2)"/>`;
+// Підписи — не на продовженні прямої: A — з боку від B по вертикалі, B — з боку від A по горизонталі.
+svg += pidpysTochky(x1, y1, `${nA}(${fmt(x1)}; ${fmt(y1)})`, 'var(--ill-1)', x2 > x1, dy < 0);
+svg += pidpysTochky(x2, y2, `${nB}(${fmt(x2)}; ${fmt(y2)})`, 'var(--ill-2)', dy === 0 ? x2 < x1 : x2 > x1, dy < 0);
+svg += tsyfry(v);
+
+const kz = k < 0 ? `(${kT})` : kT;
+const kroky = [
+  `Від ${nA} до ${nB}: <b class="c1">x₂ − x₁ = ${fmt(x2)} − ${dz(x1)} = ${fmt(dx)}</b>, <b class="c2">y₂ − y₁ = ${fmt(y2)} − ${dz(y1)} = ${fmt(dy)}</b>.`,
+  `k = (y₂ − y₁) : (x₂ − x₁) = ${fmt(dy)} : ${dz(dx)} = ${kT}` +
+    (k > 0 ? ' &gt; 0: пряма йде вгору, кут <b class="c4">α</b> гострий.' : k < 0 ? ' &lt; 0: пряма йде вниз, кут <b class="c4">α</b> тупий.' : ': пряма паралельна осі x.'),
+  `l = y₁ − k · x₁ = ${fmt(y1)} − ${kz} · ${dz(x1)} = ${lT}. Рівняння прямої: <b>${rivniannia}</b>.`,
+];
+const opys =
+  `Пряма через точки ${nA}(${fmt(x1)}; ${fmt(y1)}) і ${nB}(${fmt(x2)}; ${fmt(y2)}) на координатній площині. ` +
+  `Від ${nA} до ${nB}: по горизонталі ${fmt(dx)}, по вертикалі ${fmt(dy)}.` +
+  (x0 !== null ? ` Кут α між прямою і додатним напрямком осі x ${k > 0 ? 'гострий' : 'тупий'}.` : '');
+---
+
+<figure class="ill not-content kk">
+  <div class="ill-scroll">
+    <svg viewBox={`0 0 ${r1(W)} ${r1(H)}`} width={r1(W)} height={r1(H)} role="img" aria-label={opys} set:html={svg} />
+  </div>
+  {!bezKrokiv && <ol class="ill-steps">{kroky.map((t) => <li set:html={t} />)}</ol>}
+  {pidpys && <p class="ill-caption" set:html={pidpys} />}
+</figure>
+
+<style>
+  .kk svg {
+    margin-inline: auto;
+  }
+</style>

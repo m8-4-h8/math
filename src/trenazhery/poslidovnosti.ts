@@ -46,3 +46,52 @@ export function pidstav(p: Mnohochlen, m: number) {
   if (tz(rez) !== lantsiuh[lantsiuh.length - 1]) lantsiuh.push(tz(rez));
   return lantsiuh.join(' = ');
 }
+
+const NADRIADNI: Record<string, string> = {
+  '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴', '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹',
+  n: 'ⁿ', k: 'ᵏ', '+': '⁺', '-': '⁻', '−': '⁻',
+};
+
+/** Показник степеня звичайним текстом: 5 → «⁵», «n−1» → «ⁿ⁻¹». */
+export const stp = (n: number | string) =>
+  String(n)
+    .replace(/\s/g, '')
+    .split('')
+    .map((c) => NADRIADNI[c] ?? c)
+    .join('');
+
+// ——— Дроби для геометричної прогресії (§ 18, 20): знаменник q буває 1/2, −1/3, 3/2 ———
+
+/** Раціональне число [чисельник, знаменник]: знаменник додатний, дріб нескоротний. */
+export type Drib = [number, number];
+
+const nsdD = (a: number, b: number): number => (b === 0 ? Math.abs(a) : nsdD(b, a % b));
+
+export function dr(c: number, z = 1): Drib {
+  const k = (nsdD(c, z) || 1) * (z < 0 ? -1 : 1);
+  return [c / k + 0, z / k];
+}
+export const dMnozh = (a: Drib, b: Drib) => dr(a[0] * b[0], a[1] * b[1]);
+export const dDil = (a: Drib, b: Drib) => dr(a[0] * b[1], a[1] * b[0]);
+export const dDod = (a: Drib, b: Drib) => dr(a[0] * b[1] + b[0] * a[1], a[1] * b[1]);
+export const dVidn = (a: Drib, b: Drib) => dDod(a, [-b[0], b[1]]);
+export const dStepin = (a: Drib, k: number) => dr(a[0] ** k, a[1] ** k);
+export const tsile = (a: Drib) => a[1] === 1;
+
+/** Для формули: −5 → «-5», 12345 → «12\ 345», −1/9 → «-\frac{1}{9}». */
+export function dTex(a: Drib) {
+  const s = String(Math.abs(a[0]));
+  const c = s.length <= 4 ? s : s.replace(/\B(?=(\d{3})+(?!\d))/g, '\\ ');
+  return (a[0] < 0 ? '-' : '') + (a[1] === 1 ? c : `\\frac{${c}}{${a[1]}}`);
+}
+/** Множник у добутку: від'ємне — у дужках. */
+export const dTexM = (a: Drib) => (a[0] < 0 ? `(${dTex(a)})` : dTex(a));
+/** Основа степеня: від'ємне або дріб — у дужках. */
+export const dTexS = (a: Drib) => (a[0] < 0 || a[1] !== 1 ? `(${dTex(a)})` : dTex(a));
+
+/** Звичайним текстом: −1/9 → «−1/9», 12345 → «12 345». */
+export function dTekst(a: Drib) {
+  const s = String(Math.abs(a[0]));
+  const c = s.length <= 4 ? s : s.replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+  return (a[0] < 0 ? '−' : '') + c + (a[1] === 1 ? '' : `/${a[1]}`);
+}

@@ -146,8 +146,15 @@ h1#_top {
 .katex-display > .katex > .katex-html {
   white-space: normal;
 }
-.katex-display > .katex > .katex-html > .base {
+.katex-display > .katex > .katex-html > .katex-base {
   margin-block: 0.2rem;
+}
+
+/* Starlight обмежує всі svg у тексті (max-width: 100%, height: auto). Стрілки KaTeX (\vec, \overrightarrow) —
+   теж svg, і в нульовій за шириною обгортці стрілка над буквою зникає. Повертаємо стилі KaTeX. */
+.sl-markdown-content .katex svg {
+  max-width: none;
+  height: inherit;
 }
 
 @media (max-width: 50rem) {

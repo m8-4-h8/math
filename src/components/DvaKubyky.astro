@@ -1,0 +1,62 @@
+---
+// Таблиця всіх 36 наслідків підкидання двох гральних кубиків (9 клас, § 24): стовпці — очки на першому кубику, рядки —
+// на другому, у клітинці — сума (або добуток) очок. Клітинки, що сприяють події, зафарбовано помаранчевим: їх і
+// рахуємо як m, а n = 36. `vydilyty` — які значення суми (добутку) зафарбувати; `odnakovi` — зафарбувати діагональ.
+//   <DvaKubyky vydilyty={[6]} />
+//   <DvaKubyky dija="dobutok" vydilyty={[12]} />
+interface Props {
+  dija?: 'suma' | 'dobutok';
+  vydilyty?: number[];
+  odnakovi?: boolean;
+  pidpys?: string;
+}
+const { dija = 'suma', vydilyty = [], odnakovi = false, pidpys } = Astro.props;
+
+const r1 = (v: number) => v.toFixed(1);
+const K = 38; // клітинка
+const x0 = 30;
+const y0 = 34;
+const W = x0 + 7 * K + 6;
+const H = y0 + 7 * K + 6;
+const znach = (a: number, b: number) => (dija === 'suma' ? a + b : a * b);
+const tak = (a: number, b: number) => vydilyty.includes(znach(a, b)) || (odnakovi && a === b);
+
+let svg = '';
+svg += `<text x="${r1(x0 + K * 4)}" y="14" text-anchor="middle" font-size="12" fill="var(--ill-1)" font-weight="700">перший кубик</text>`;
+svg += `<text x="12" y="${r1(y0 + K * 4)}" text-anchor="middle" font-size="12" fill="var(--ill-1)" font-weight="700" transform="rotate(-90 12 ${r1(y0 + K * 4)})">другий кубик</text>`;
+svg += `<rect x="${x0}" y="${y0}" width="${K}" height="${K}" fill="var(--ill-grid)" fill-opacity="0.5" stroke="var(--ill-line)"/>`;
+svg += `<text x="${r1(x0 + K / 2)}" y="${r1(y0 + K / 2 + 6)}" text-anchor="middle" font-size="17" font-weight="700" fill="var(--ill-ink)">${dija === 'suma' ? '+' : '·'}</text>`;
+let m = 0;
+for (let i = 1; i <= 6; i++) {
+  // заголовки
+  svg += `<rect x="${x0 + i * K}" y="${y0}" width="${K}" height="${K}" fill="var(--ill-1)" fill-opacity="0.16" stroke="var(--ill-line)"/>`;
+  svg += `<text x="${r1(x0 + i * K + K / 2)}" y="${r1(y0 + K / 2 + 5)}" text-anchor="middle" font-size="15" font-weight="700" fill="var(--ill-ink)">${i}</text>`;
+  svg += `<rect x="${x0}" y="${y0 + i * K}" width="${K}" height="${K}" fill="var(--ill-1)" fill-opacity="0.16" stroke="var(--ill-line)"/>`;
+  svg += `<text x="${r1(x0 + K / 2)}" y="${r1(y0 + i * K + K / 2 + 5)}" text-anchor="middle" font-size="15" font-weight="700" fill="var(--ill-ink)">${i}</text>`;
+}
+for (let b = 1; b <= 6; b++) {
+  for (let a = 1; a <= 6; a++) {
+    const t = tak(a, b);
+    if (t) m++;
+    const [x, y] = [x0 + a * K, y0 + b * K];
+    svg += `<rect x="${x}" y="${y}" width="${K}" height="${K}" fill="${t ? 'var(--ill-2)' : 'none'}" fill-opacity="${t ? 0.3 : 0}" stroke="var(--ill-line)"/>`;
+    svg += `<text x="${r1(x + K / 2)}" y="${r1(y + K / 2 + 5)}" text-anchor="middle" font-size="14" ${t ? 'font-weight="700" fill="var(--ill-ink)"' : 'fill="var(--ill-muted)"'}>${znach(a, b)}</text>`;
+  }
+}
+
+const klitynok = (n: number) => (n % 10 === 1 && n % 100 !== 11 ? 'клітинку' : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? 'клітинки' : 'клітинок');
+const opys = `Таблиця 6 на 6: ${dija === 'suma' ? 'суми' : 'добутки'} очок на двох кубиках, усього 36 клітинок.${m ? ` Зафарбовано ${m} ${klitynok(m)}${vydilyty.length ? ` зі значенням ${vydilyty.join(', ')}` : ''}${odnakovi ? ' на діагоналі, де очки однакові' : ''}.` : ''}`;
+---
+
+<figure class="ill not-content dk">
+  <div class="ill-scroll">
+    <svg viewBox={`0 0 ${W} ${H}`} width={W} height={H} role="img" aria-label={opys} set:html={svg} />
+  </div>
+  {pidpys && <p class="ill-caption" set:html={pidpys} />}
+</figure>
+
+<style>
+  .dk svg {
+    margin-inline: auto;
+  }
+</style>

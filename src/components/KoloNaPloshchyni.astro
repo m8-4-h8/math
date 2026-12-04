@@ -1,0 +1,104 @@
+---
+// Коло на координатній площині (9 клас, геометрія § 4): центр Q(a; b), радіус r і рівняння (x − a)² + (y − b)² = r².
+// `M` — точка кола: радіус QM і катети |x − a| (синій) та |y − b| (помаранчевий), звідки й рівняння (теорема Піфагора).
+// `tochky` — точки, які перевіряємо: на колі (зелені), усередині круга (рожеві), поза кругом (помаранчеві);
+// під малюнком — підстановка кожної в рівняння. Координати й радіус — цілі числа.
+//   <KoloNaPloshchyni Q={[1, -2]} r={5} M={[4, 2]} />
+//   <KoloNaPloshchyni Q={[0, 0]} r={5} tochky={[{ nazva: 'A', x: 3, y: 4 }, { nazva: 'B', x: 4, y: -1 }]} />
+import { masshtab, sitka, tsyfry } from '../trenazhery/sitka.ts';
+
+interface Tochka {
+  nazva: string;
+  x: number;
+  y: number;
+}
+interface Props {
+  Q: [number, number];
+  r: number;
+  M?: [number, number];
+  tochky?: Tochka[];
+  bezKrokiv?: boolean;
+  pidpys?: string;
+}
+const { Q, r, M, tochky = [], bezKrokiv = false, pidpys } = Astro.props;
+const [a, b] = Q;
+const r2 = r * r;
+
+const r1 = (v: number) => v.toFixed(1);
+const fmt = (v: number) => (v < 0 ? `−${-v}` : String(v));
+const dz = (v: number) => (v < 0 ? `(${fmt(v)})` : fmt(v));
+/** (x − 1)², (x + 2)², x² */
+const duzhka = (z: string, v: number) => (v === 0 ? `${z}²` : `(${z} ${v > 0 ? '−' : '+'} ${Math.abs(v)})²`);
+const rivniannia = `${duzhka('x', a)} + ${duzhka('y', b)} = ${r2}`;
+
+const v = {
+  xMin: Math.min(0, a - r) - 1,
+  xMax: Math.max(0, a + r) + 1,
+  yMin: Math.min(0, b - r) - 1,
+  yMax: Math.max(0, b + r) + 1,
+};
+const { kl, W, H, X, Y } = masshtab(v);
+const halo = 'stroke="var(--ill-paper)" stroke-width="4" paint-order="stroke"';
+const tekst = (x: number, y: number, t: string, kolir: string, yakir = 'middle', rozmir = 13) =>
+  `<text x="${r1(x)}" y="${r1(y)}" text-anchor="${yakir}" font-size="${rozmir}" font-weight="700" fill="${kolir}" ${halo}>${t}</text>`;
+/** Підпис точки праворуч (або ліворуч, якщо не вміщається) і над нею (або під нею біля верхнього краю). */
+function pidpysTochky(x: number, y: number, t: string, kolir: string, vlivo = false, vnyz = false) {
+  const shyryna = t.length * 7.2;
+  if (!vlivo && X(x) + 8 + shyryna > W) vlivo = true;
+  if (vlivo && X(x) - 8 - shyryna < 0) vlivo = false;
+  if (!vnyz && Y(y) - 8 < 12) vnyz = true;
+  return tekst(vlivo ? X(x) - 8 : X(x) + 8, vnyz ? Y(y) + 18 : Y(y) - 8, t, kolir, vlivo ? 'end' : 'start');
+}
+
+let svg = sitka(v);
+svg += `<circle cx="${r1(X(a))}" cy="${r1(Y(b))}" r="${r1(r * kl)}" fill="var(--ill-1)" fill-opacity="0.07" stroke="var(--ill-1)" stroke-width="2.6"/>`;
+
+const kroky: string[] = [`Рівняння кола: <b>${rivniannia}</b> — центр Q(${fmt(a)}; ${fmt(b)}), радіус ${r}.`];
+if (M) {
+  const [mx, my] = M;
+  const [dx, dy] = [Math.abs(mx - a), Math.abs(my - b)];
+  if (dx > 0 && dy > 0) {
+    svg += `<line x1="${r1(X(a))}" y1="${r1(Y(b))}" x2="${r1(X(mx))}" y2="${r1(Y(b))}" stroke="var(--ill-1)" stroke-width="3" stroke-dasharray="7 4"/>`;
+    svg += `<line x1="${r1(X(mx))}" y1="${r1(Y(b))}" x2="${r1(X(mx))}" y2="${r1(Y(my))}" stroke="var(--ill-2)" stroke-width="3" stroke-dasharray="7 4"/>`;
+    svg += tekst((X(a) + X(mx)) / 2, Y(b) + (my > b ? 17 : -8), String(dx), 'var(--ill-1)');
+    svg += tekst(X(mx) + (mx > a ? 7 : -7), (Y(b) + Y(my)) / 2 + 4, String(dy), 'var(--ill-2)', mx > a ? 'start' : 'end');
+  }
+  svg += `<line x1="${r1(X(a))}" y1="${r1(Y(b))}" x2="${r1(X(mx))}" y2="${r1(Y(my))}" stroke="var(--ill-ink)" stroke-width="2.4"/>`;
+  svg += `<circle cx="${r1(X(mx))}" cy="${r1(Y(my))}" r="5" fill="var(--ill-3)"/>`;
+  svg += pidpysTochky(mx, my, `M(${fmt(mx)}; ${fmt(my)})`, 'var(--ill-3)', mx < a, my < b);
+  kroky.push(
+    `Для точки кола M: QM = r, тож <b class="c1">(x − a)²</b> + <b class="c2">(y − b)²</b> = r². Тут <b class="c1">${dx}²</b> + <b class="c2">${dy}²</b> = ${dx * dx} + ${dy * dy} = ${dx * dx + dy * dy} = ${r}².`,
+  );
+}
+for (const t of tochky) {
+  const d2 = (t.x - a) ** 2 + (t.y - b) ** 2;
+  const de = d2 === r2 ? 'на колі' : d2 < r2 ? 'усередині круга' : 'поза кругом';
+  const kolir = d2 === r2 ? 'var(--ill-3)' : d2 < r2 ? 'var(--ill-4)' : 'var(--ill-2)';
+  svg += `<circle cx="${r1(X(t.x))}" cy="${r1(Y(t.y))}" r="5" fill="${kolir}"/>`;
+  svg += pidpysTochky(t.x, t.y, t.nazva, kolir, t.x < a, t.y < b);
+  const pidst = `${a === 0 ? `${dz(t.x)}²` : `(${fmt(t.x)} ${a > 0 ? '−' : '+'} ${Math.abs(a)})²`} + ${b === 0 ? `${dz(t.y)}²` : `(${fmt(t.y)} ${b > 0 ? '−' : '+'} ${Math.abs(b)})²`}`;
+  kroky.push(`${t.nazva}(${fmt(t.x)}; ${fmt(t.y)}): ${pidst} = ${d2}${d2 === r2 ? '' : ` ${d2 < r2 ? '&lt;' : '&gt;'} ${r2}`} — <b style="color:${kolir}">${de}</b>.`);
+}
+svg += `<circle cx="${r1(X(a))}" cy="${r1(Y(b))}" r="4.5" fill="var(--ill-ink)"/>`;
+svg += pidpysTochky(a, b, `Q(${fmt(a)}; ${fmt(b)})`, 'var(--ill-ink)', !!M && M[0] > a, !!M && M[1] > b);
+svg += tsyfry(v);
+
+const opys =
+  `Коло з центром Q(${fmt(a)}; ${fmt(b)}) і радіусом ${r} на координатній площині, рівняння ${rivniannia}.` +
+  (M ? ` Радіус до точки M(${fmt(M[0])}; ${fmt(M[1])}) — гіпотенуза прямокутного трикутника з катетами вздовж сітки.` : '') +
+  (tochky.length ? ` Позначено точки ${tochky.map((t) => t.nazva).join(', ')}.` : '');
+---
+
+<figure class="ill not-content knp">
+  <div class="ill-scroll">
+    <svg viewBox={`0 0 ${r1(W)} ${r1(H)}`} width={r1(W)} height={r1(H)} role="img" aria-label={opys} set:html={svg} />
+  </div>
+  {!bezKrokiv && <ol class="ill-steps">{kroky.map((t) => <li set:html={t} />)}</ol>}
+  {pidpys && <p class="ill-caption" set:html={pidpys} />}
+</figure>
+
+<style>
+  .knp svg {
+    margin-inline: auto;
+  }
+</style>
