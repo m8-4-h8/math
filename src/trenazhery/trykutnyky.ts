@@ -380,6 +380,37 @@ export function kutyTrykutnyka(o: KutyOpts = {}) {
   return svg(W, H, opys.join('; '), tilo);
 }
 
+// ——— Трикутник за справжніми кутами (теореми синусів і косинусів) ———
+
+/** Вершина: буква, справжній кут (лише для вибору форми), підпис кута і підпис протилежної сторони. */
+export interface VershynaTr {
+  l: string;
+  kut: number;
+  pidpys?: string;
+  st?: string;
+}
+
+/**
+ * Трикутник для задач на розв'язування: найбільший кут — при вершині 1 (там у форм тупий чи прямий кут), підписи
+ * кутів і протилежних сторін. `dzerkalo` міняє місцями дві інші вершини. Прямий кут позначаємо квадратиком, лише
+ * якщо його підписано (інакше квадратик підказав би відповідь).
+ */
+export function trykutnykZaKutamy(v: VershynaTr[], dzerkalo = false) {
+  const i1 = v.reduce((m, x, i) => (x.kut > v[m].kut ? i : m), 0);
+  const inshi = [0, 1, 2].filter((i) => i !== i1);
+  const [i0, i2] = dzerkalo ? [inshi[1], inshi[0]] : inshi;
+  const w = [v[i0], v[i1], v[i2]];
+  const max = w[1].kut;
+  const forma: Forma = max > 90.5 ? 'tupokutnyi' : max > 89.5 ? 'priamokutnyi' : 'hostrokutnyi';
+  return kutyTrykutnyka({
+    forma,
+    litery: w.map((x) => x.l),
+    pidpysy: w.map((x) => x.pidpys),
+    pidpysySt: [w[2].st, w[0].st, w[1].st], // сторона j — від вершини j до j + 1, тобто проти вершини j + 2
+    priamyi: forma === 'priamokutnyi' && w[1].pidpys !== undefined && w[1].pidpys !== '?',
+  });
+}
+
 // ——— Типові конфігурації для ознак рівності ———
 // «khrest»: відрізки AB і CD перетинаються в точці O; трикутники AOC і BOD.
 //   oznaka 1: O — середина AB і CD (AO = OB, CO = OD) + вертикальні кути;
