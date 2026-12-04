@@ -1,5 +1,5 @@
 // Вектори на клітчастій сітці (9 клас, геометрія § 6–10): стрілки, назви зі стрілкою над буквами, «сходинки»
-// x₂ − x₁ і y₂ − y₁. Спільне для компонента VektoryNaSitci і тренажерів (vektorySvg — малюнок для поля `malunok`).
+// x₂ − x₁ і y₂ − y₁, дуга кута між двома векторами зі спільним початком. Спільне для компонента VektoryNaSitci і тренажерів (vektorySvg — малюнок для поля `malunok`).
 // Файл не є генератором: генератори лежать у `<N>-klas/`.
 import { masshtab, sitka, tsyfry, type Vikno } from './sitka.ts';
 
@@ -20,6 +20,14 @@ export interface Vektor {
   nazvaT?: number;
   /** Відступ підпису від стрілки в пікселях: додатний — ліворуч від напрямку, від'ємний — праворуч (типово 15, зі «сходинкою» −15). */
   nazvaVidstup?: number;
+}
+
+/** Дуга кута між двома векторами зі спільним початком (номери у списку векторів). Прямий кут — квадратиком. */
+export interface Duha {
+  mizh: [number, number];
+  /** Підпис біля дуги: «φ», «?», «45°». */
+  pidpys?: string;
+  kolir?: 1 | 2 | 3 | 4 | 'ink';
 }
 
 const r1 = (v: number) => v.toFixed(1);
@@ -81,8 +89,33 @@ export function nazvaVektora(x: number, y: number, t: string, kolir: string, roz
   return s;
 }
 
-/** SVG-вміст (без обгортки <svg>) і розміри: сітка (з осями чи без), стрілки, назви, «сходинки». */
-export function vektoryVmist(vektory: Vektor[], osi = false) {
+/** Дуга (або квадратик прямого кута) у точці o між напрямками на точки p і q (у пікселях). */
+function duhaKuta(o: [number, number], p: [number, number], q: [number, number], priamyi: boolean, kolir: string, pidpys?: string) {
+  const odyn = (t: [number, number]): [number, number] => {
+    const d = Math.hypot(t[0] - o[0], t[1] - o[1]) || 1;
+    return [(t[0] - o[0]) / d, (t[1] - o[1]) / d];
+  };
+  const [u, w] = [odyn(p), odyn(q)];
+  let s = '';
+  if (priamyi) {
+    const k = 11;
+    s += `<path d="M ${r1(o[0] + u[0] * k)} ${r1(o[1] + u[1] * k)} L ${r1(o[0] + (u[0] + w[0]) * k)} ${r1(o[1] + (u[1] + w[1]) * k)} L ${r1(o[0] + w[0] * k)} ${r1(o[1] + w[1] * k)}" fill="none" stroke="${kolir}" stroke-width="1.8"/>`;
+  } else {
+    const r = 20;
+    const vekt = u[0] * w[1] - u[1] * w[0]; // знак показує, у який бік повертати від u до w
+    s += `<path d="M ${r1(o[0] + u[0] * r)} ${r1(o[1] + u[1] * r)} A ${r} ${r} 0 0 ${vekt > 0 ? 1 : 0} ${r1(o[0] + w[0] * r)} ${r1(o[1] + w[1] * r)}" fill="none" stroke="${kolir}" stroke-width="2"/>`;
+  }
+  if (pidpys) {
+    const b = [u[0] + w[0], u[1] + w[1]];
+    const d = Math.hypot(b[0], b[1]) || 1;
+    const v = priamyi ? 26 : 32;
+    s += `<text x="${r1(o[0] + (b[0] / d) * v)}" y="${r1(o[1] + (b[1] / d) * v + 5)}" text-anchor="middle" font-size="14" font-weight="700" font-style="italic" fill="${kolir}" ${HALO}>${pidpys}</text>`;
+  }
+  return s;
+}
+
+/** SVG-вміст (без обгортки <svg>) і розміри: сітка (з осями чи без), дуги кутів, стрілки, назви, «сходинки». */
+export function vektoryVmist(vektory: Vektor[], osi = false, duhy: Duha[] = []) {
   const v = viknoVektoriv(vektory, osi);
   const { kl, W, H, X, Y } = masshtab(v);
   let s = '';
@@ -92,6 +125,11 @@ export function vektoryVmist(vektory: Vektor[], osi = false) {
       s += `<line x1="${r1(X(x))}" y1="${r1(Y(v.yMax + 0.5))}" x2="${r1(X(x))}" y2="${r1(Y(v.yMin - 0.5))}" stroke="var(--ill-line)" stroke-width="0.8" opacity="0.7"/>`;
     for (let y = v.yMin; y <= v.yMax; y++)
       s += `<line x1="${r1(X(v.xMin - 0.5))}" y1="${r1(Y(y))}" x2="${r1(X(v.xMax + 0.5))}" y2="${r1(Y(y))}" stroke="var(--ill-line)" stroke-width="0.8" opacity="0.7"/>`;
+  }
+  for (const d of duhy) {
+    const [p, q] = [vektory[d.mizh[0]], vektory[d.mizh[1]]];
+    const [ux, uy, wx, wy] = [p.B[0] - p.A[0], p.B[1] - p.A[1], q.B[0] - q.A[0], q.B[1] - q.A[1]];
+    s += duhaKuta([X(p.A[0]), Y(p.A[1])], [X(p.B[0]), Y(p.B[1])], [X(q.B[0]), Y(q.B[1])], ux * wx + uy * wy === 0, kolirVektora(d.kolir ?? 'ink', 0), d.pidpys);
   }
   vektory.forEach((vk, i) => {
     const [[x1, y1], [x2, y2]] = [vk.A, vk.B];
@@ -124,7 +162,7 @@ export function vektoryVmist(vektory: Vektor[], osi = false) {
 }
 
 /** Готовий SVG для тренажера. `opys` — aria-label: він не має видавати відповідь. */
-export function vektorySvg(vektory: Vektor[], opys: string, osi = false) {
-  const { s, W, H } = vektoryVmist(vektory, osi);
+export function vektorySvg(vektory: Vektor[], opys: string, osi = false, duhy: Duha[] = []) {
+  const { s, W, H } = vektoryVmist(vektory, osi, duhy);
   return `<svg viewBox="0 0 ${r1(W)} ${r1(H)}" width="${r1(W)}" height="${r1(H)}" role="img" aria-label="${opys}">${s}</svg>`;
 }
