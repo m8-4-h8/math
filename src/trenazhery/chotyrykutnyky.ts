@@ -68,6 +68,8 @@ export interface ChotyrykutnykOpts {
   priami?: number[];
   /** Квадратик прямого кута в точці перетину діагоналей (потрібен `peretyn`). */
   priamyiO?: boolean;
+  /** Дуга кута між діагоналями (кут між OA і OB) з підписом, наприклад 'φ' (потрібен `peretyn`). */
+  kutO?: string;
   /** Діагональ ділить кут при вершині 0..3 на дві половини: скільки дуг у кожної (однаково — рівні половини). */
   polovynyKutiv?: number[];
   /**
@@ -223,6 +225,11 @@ export function chotyrykutnyk(o: ChotyrykutnykOpts = {}) {
   }
   for (const i of o.priami ?? []) tilo += priamyi(t[i], t[(i + 3) % 4], t[(i + 1) % 4], 2);
   if (o.priami?.length) opys.push(`прямі кути при вершинах ${o.priami.map((i) => bukvy[i]).join(', ')}`);
+  if (o.kutO && o.peretyn) {
+    const O = peretynDiahonalei(t);
+    tilo += duga(O, t[0], t[1], { k: 3, r: 18, pidpys: o.kutO });
+    if (o.kutO !== '?') opys.push(`кут між діагоналями ${o.kutO}`);
+  }
   if (o.priamyiO && o.peretyn) {
     const O = peretynDiahonalei(t);
     tilo += priamyi(O, t[2], t[3], 2);

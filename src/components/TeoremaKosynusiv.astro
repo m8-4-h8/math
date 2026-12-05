@@ -1,0 +1,76 @@
+---
+// Теорема косинусів «на шарнірі»: сторони a і b ті самі, а кут C між ними — 60°, 90° і 120°. Що ширше розкрито кут,
+// то довша третя сторона c. При 90° c² = a² + b² (теорема Піфагора), при гострому куті c² менше на 2ab·cos C, при
+// тупому — більше (косинус від'ємний). Під малюнком — обчислення c² для кожного кута.
+//   <TeoremaKosynusiv a={5} b={8} />
+interface Props {
+  a: number;
+  b: number;
+}
+const { a, b } = Astro.props;
+const KUTY = [60, 90, 120] as const;
+const COS = { 60: 0.5, 90: 0, 120: -0.5 };
+const COS_T = { 60: '½', 90: '0', 120: '(−½)' };
+const f = (v: number) => v.toFixed(1);
+
+const PANEL = 110;
+const s = Math.min(92 / (a + b / 2), 88 / b);
+const yC = 22 + b * s;
+const W = PANEL * 3;
+const H = yC + 40;
+
+let tilo = '';
+const kroky: string[] = [];
+const suma = a * a + b * b;
+KUTY.forEach((kut, i) => {
+  const g = (kut * Math.PI) / 180;
+  const Bx = a * s;
+  const [Ax, Ay] = [b * s * Math.cos(g), -b * s * Math.sin(g)];
+  const minX = Math.min(0, Ax);
+  const maxX = Math.max(Bx, Ax);
+  const x0 = i * PANEL + (PANEL - (maxX - minX)) / 2 - minX;
+  const C = [x0, yC];
+  const B = [x0 + Bx, yC];
+  const A = [x0 + Ax, yC + Ay];
+  const c2 = suma - 2 * a * b * COS[kut];
+  const c = Math.sqrt(c2);
+  // Сторони: c — найтовща (шукана), a і b — «шарнір».
+  tilo += `<line x1="${f(A[0])}" y1="${f(A[1])}" x2="${f(B[0])}" y2="${f(B[1])}" stroke="var(--ill-3)" stroke-width="3.2" stroke-linecap="round"/>`;
+  tilo += `<line x1="${f(C[0])}" y1="${f(C[1])}" x2="${f(B[0])}" y2="${f(B[1])}" stroke="var(--ill-1)" stroke-width="2.6" stroke-linecap="round"/>`;
+  tilo += `<line x1="${f(C[0])}" y1="${f(C[1])}" x2="${f(A[0])}" y2="${f(A[1])}" stroke="var(--ill-2)" stroke-width="2.6" stroke-linecap="round"/>`;
+  // Кут C: дуга або квадратик.
+  if (kut === 90) {
+    tilo += `<path d="M ${f(C[0] + 10)} ${f(C[1])} L ${f(C[0] + 10)} ${f(C[1] - 10)} L ${f(C[0])} ${f(C[1] - 10)}" fill="none" stroke="var(--ill-ink)" stroke-width="1.6"/>`;
+  } else {
+    const r = 14;
+    tilo += `<path d="M ${f(C[0] + r)} ${f(C[1])} A ${r} ${r} 0 0 0 ${f(C[0] + r * Math.cos(g))} ${f(C[1] - r * Math.sin(g))}" fill="none" stroke="var(--ill-ink)" stroke-width="1.6"/>`;
+  }
+  const bis = g / 2;
+  const tekst = (x: number, y: number, t: string, kolir: string, o = '') =>
+    `<text x="${f(x)}" y="${f(y)}" text-anchor="middle" font-size="13" font-weight="700" fill="${kolir}" stroke="var(--ill-paper)" stroke-width="4" paint-order="stroke"${o}>${t}</text>`;
+  tilo += tekst(C[0] + 31 * Math.cos(bis), C[1] - 31 * Math.sin(bis) + 4, `${kut}°`, 'var(--ill-ink)', ' font-size="11"');
+  tilo += tekst((C[0] + B[0]) / 2, C[1] + 15, 'a', 'var(--ill-1)', ' font-style="italic"');
+  // b — з зовнішнього боку сторони CA (ліворуч від напрямку C → A).
+  const [ux, uy] = [(A[0] - C[0]) / (b * s), (A[1] - C[1]) / (b * s)];
+  tilo += tekst((C[0] + A[0]) / 2 + uy * 10, (C[1] + A[1]) / 2 - ux * 10 + 4, 'b', 'var(--ill-2)', ' font-style="italic"');
+  // c — з зовнішнього боку сторони AB.
+  const [vx, vy] = [(B[0] - A[0]) / (c * s), (B[1] - A[1]) / (c * s)];
+  tilo += tekst((A[0] + B[0]) / 2 + vy * 11, (A[1] + B[1]) / 2 - vx * 11 + 4, 'c', 'var(--ill-3)', ' font-style="italic"');
+  tilo += tekst(i * PANEL + PANEL / 2, yC + 34, `c² = ${c2}`, 'var(--ill-3)');
+  const porivniannia = c2 < suma ? `менше за a² + b² = ${suma}` : c2 > suma ? `більше за a² + b² = ${suma}` : 'теорема Піфагора';
+  const dobutok = 2 * a * b * COS[kut];
+  kroky.push(
+    kut === 90
+      ? `C = 90°: c² = ${a}² + ${b}² = ${a * a} + ${b * b} = ${c2} — ${porivniannia}.`
+      : `C = ${kut}°: c² = ${a}² + ${b}² − 2 · ${a} · ${b} · ${COS_T[kut]} = ${a * a} + ${b * b} ${dobutok > 0 ? '−' : '+'} ${Math.abs(dobutok)} = ${c2}${Number.isInteger(c) ? `, c = ${c}` : ''} — ${porivniannia}.`,
+  );
+});
+const opys = `Три трикутники з однаковими сторонами a = ${a} і b = ${b}, кут C між ними 60°, 90° і 120°: що більший кут, то довша сторона c.`;
+---
+
+<figure class="ill not-content">
+  <div class="ill-scroll">
+    <svg viewBox={`0 0 ${W} ${f(H)}`} width={W} height={f(H)} role="img" aria-label={opys} set:html={tilo} />
+  </div>
+  <ol class="ill-steps">{kroky.map((t) => <li set:html={t} />)}</ol>
+</figure>
