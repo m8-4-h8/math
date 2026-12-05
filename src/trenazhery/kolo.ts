@@ -64,6 +64,8 @@ export interface KoloOpts {
   proektsii?: Record<string, [string, string, string]>;
   /** Промені: з a через b і далі на `dali` радіусів. */
   promeni?: { a: string; b: string; dali?: number }[];
+  /** Зафарбований сектор (між радіусами OA, OB) чи сегмент (між хордою AB і дугою) від a до b проти годинникової стрілки. */
+  zalyvky?: { a: string; b: string; vyd: 'sektor' | 'sehment'; k?: number }[];
   /** Дуги кола від точки a до точки b проти годинникової стрілки — товстою лінією, з підписом назовні ('?' — шукана). */
   dugy?: { a: string; b: string; k?: number; pidpys?: string; /** Де на дузі підпис: 0 — біля a, 1 — біля b (типово 0.5). */ t?: number }[];
   W?: number;
@@ -150,6 +152,16 @@ export function kolo(o: KoloOpts = {}) {
   const bahato = o.mnohokutnyk ?? op?.vershyny;
   if (bahato) tilo += kontur(bahato.map((l) => M[l]), 1);
   if (!o.bezKola) tilo += `<circle cx="${f(C[0])}" cy="${f(C[1])}" r="${f(s)}" fill="${kk}" fill-opacity="${o.kruh ? 0.18 : bahato ? 0 : 0.06}" stroke="${kk}" stroke-width="2.5"/>`;
+  const opysZalyvok: string[] = [];
+  for (const z of o.zalyvky ?? []) {
+    const [ga, gb] = [Math.atan2(pt[z.a][1], pt[z.a][0]), Math.atan2(pt[z.b][1], pt[z.b][0])];
+    const span = (((gb - ga) % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
+    const kz = `var(--ill-${z.k ?? 2})`;
+    const duga = `A ${f(s)} ${f(s)} 0 ${span > Math.PI ? 1 : 0} 0 ${f(M[z.b][0])} ${f(M[z.b][1])}`;
+    const d = z.vyd === 'sektor' ? `M ${f(C[0])} ${f(C[1])} L ${f(M[z.a][0])} ${f(M[z.a][1])} ${duga} Z` : `M ${f(M[z.a][0])} ${f(M[z.a][1])} ${duga} Z`;
+    tilo += `<path d="${d}" fill="${kz}" fill-opacity="0.3" stroke="${kz}" stroke-width="2"/>`;
+    opysZalyvok.push(`зафарбовано ${z.vyd === 'sektor' ? 'сектор' : 'сегмент'} ${z.a}${z.b}`);
+  }
   for (const [p, q] of [...liniiDotychnykh, ...liniiPriamykh]) tilo += vidrizok(m(p), m(q), { tovshch: 2 });
   const opysDuh: string[] = [];
   for (const d of o.dugy ?? []) {
@@ -165,7 +177,7 @@ export function kolo(o: KoloOpts = {}) {
     opysDuh.push(`виділено дугу ${d.a}${d.b}${d.pidpys && d.pidpys !== '?' ? ` = ${d.pidpys}` : ''}`);
   }
   const opys: string[] = o.bezKola ? [] : [O ? `Коло з центром ${O}` : 'Коло'];
-  opys.push(...opysDuh);
+  opys.push(...opysZalyvok, ...opysDuh);
   if (o.mnohokutnyk) opys.push(`${o.mnohokutnyk.length === 3 ? 'трикутник' : 'многокутник'} ${o.mnohokutnyk.join('')}${o.bezKola ? '' : ', вершини на колі'}`);
   if (op) opys.push(`трикутник ${op.vershyny.join('')} описано навколо кола, точки дотику ${op.dotyku.join(', ')}`);
   const vidomi: string[] = [];
