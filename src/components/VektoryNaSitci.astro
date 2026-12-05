@@ -3,20 +3,22 @@
 // осі координат, букви початку й кінця і «сходинка» x₂ − x₁ (синій), y₂ − y₁ (помаранчевий). `obchyslennia` — під
 // малюнком координати кожного вектора («кінець мінус початок») і його модуль. Координати точок — цілі числа.
 // Назва може бути виразом («a+b», «2a», «a−b»): стрілка — над кожною буквою. `punktyr` — допоміжна пунктирна копія
-// (без підпису, якщо nazva: ''), наприклад для правила паралелограма.
+// (без підпису, якщо nazva: ''), наприклад для правила паралелограма. `duhy` — дуга кута між двома векторами зі спільним
+// початком (номери у списку `vektory`), прямий кут — квадратиком.
 //   <VektoryNaSitci vektory={[{ nazva: 'a', A: [0, 0], B: [3, 2] }, { nazva: 'b', A: [4, 1], B: [7, 3] }]} />
 //   <VektoryNaSitci osi obchyslennia vektory={[{ nazva: 'AB', A: [-2, -1], B: [2, 2], tochky: ['A', 'B'], kroky: true }]} />
-import { vektoryVmist, kolirVektora, shmatkyNazvy, type Vektor } from '../trenazhery/vektory.ts';
+import { vektoryVmist, kolirVektora, shmatkyNazvy, type Duha, type Vektor } from '../trenazhery/vektory.ts';
 
 interface Props {
   vektory: Vektor[];
+  duhy?: Duha[];
   osi?: boolean;
   obchyslennia?: boolean;
   opys?: string; // aria-label, якщо стандартний опис не підходить
   pidpys?: string;
 }
-const { vektory, osi = false, obchyslennia = false, opys, pidpys } = Astro.props;
-const { s, W, H } = vektoryVmist(vektory, osi);
+const { vektory, duhy = [], osi = false, obchyslennia = false, opys, pidpys } = Astro.props;
+const { s, W, H } = vektoryVmist(vektory, osi, duhy);
 const r1 = (v: number) => v.toFixed(1);
 const fmt = (v: number) => (v < 0 ? `−${-v}` : String(v));
 const dz = (v: number) => (v < 0 ? `(${fmt(v)})` : fmt(v));

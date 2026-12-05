@@ -165,13 +165,20 @@ const RIVNI = [
     for (let i = 0; i < chastyny.length; i++) {
       const chastyna = chastyny[i];
       if (!(chastyna.length > 2 && chastyna.startsWith('$') && chastyna.endsWith('$') && katex)) {
-        rezultat += ekran(chastyna);
+        rezultat += ekran(chastyna).replace(/\n/g, '<br />'); // «\n» — новий рядок (варіанти А) … Г) з формулами)
         continue;
       }
-      rezultat += katex.renderToString(chastyna.slice(1, -1), { throwOnError: false });
+      const formula = katex.renderToString(chastyna.slice(1, -1), { throwOnError: false });
       // Кома чи крапка одразу після формули не переходить сама на новий рядок: формула KaTeX — окремий блок, і браузер
-      // може розірвати рядок перед розділовим знаком. Невидимий «з'єднувач слів» (U+2060) забороняє цей розрив.
-      if (/^[,.;:!?)]/.test(chastyny[i + 1] ?? '')) rezultat += '⁠';
+      // може розірвати рядок перед розділовим знаком. Невидимий «з'єднувач слів» (U+2060) забороняє цей розрив, але
+      // вирівнювання рядків (text-wrap: balance) його не зважає, тому формулу зі знаком беремо ще й в одну рамку.
+      const znak = (chastyny[i + 1] ?? '').match(/^[,.;:!?)]+/)?.[0];
+      if (!znak) {
+        rezultat += formula;
+        continue;
+      }
+      rezultat += `<span class="tren-zviazka">${formula}\u2060${ekran(znak)}</span>`;
+      chastyny[i + 1] = chastyny[i + 1].slice(znak.length);
     }
     return rezultat;
   }
@@ -737,6 +744,10 @@ const RIVNI = [
     font-size: 1.15rem;
     font-weight: 700;
     text-wrap: balance;
+  }
+  /* Формула з розділовим знаком після неї — одна рамка (див. html()). Довга формула переноситься всередині рамки. */
+  :global(.tren-zviazka) {
+    display: inline-block;
   }
   .tren-forma {
     display: flex;

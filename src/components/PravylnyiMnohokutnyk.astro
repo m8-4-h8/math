@@ -1,0 +1,25 @@
+---
+// Правильний многокутник (9 клас): центр O, описане й вписане кола, радіуси R і r, центральний, внутрішній і зовнішній
+// кути, поділ на n рівних трикутників; або ряд правильних многокутників з підписами (`ryad`). Малюнок той самий, що в
+// тренажерах (src/trenazhery/mnohokutnyky.ts).
+//   <PravylnyiMnohokutnyk n={6} trykutnyky R="R" a="a" />
+//   <PravylnyiMnohokutnyk n={5} vnutrishnii="108°" zovnishnii="72°" />
+//   <PravylnyiMnohokutnyk n={6} opysane vpysane R="R" r="r" a="a" polovyna="30°" />
+//   <PravylnyiMnohokutnyk n={6} zVershyny litery />   — діагоналі з A₁: n − 2 трикутники
+//   <PravylnyiMnohokutnyk ryad={[3, 4, 5, 6, 8]} pidpysyRyadu={[['n = 3', '60°'], ['n = 4', '90°']]} />
+import { pravylnyi, ryadPravylnykh, type PravylnyiOpts } from '../trenazhery/mnohokutnyky.ts';
+
+interface Props extends Partial<PravylnyiOpts> {
+  ryad?: number[];
+  pidpysyRyadu?: string[][];
+  ramka?: boolean;
+  pidpys?: string;
+}
+const { ryad, pidpysyRyadu, pidpys, ramka = true, ...opts } = Astro.props;
+const svg = ryad ? ryadPravylnykh(ryad, pidpysyRyadu) : pravylnyi({ n: 6, ...opts });
+---
+
+<figure class={ramka ? 'ill not-content' : 'not-content'}>
+  <div class="ill-scroll" set:html={svg} />
+  {pidpys && <p class="ill-caption" set:html={pidpys} />}
+</figure>

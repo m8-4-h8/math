@@ -1,0 +1,88 @@
+---
+// Площа трикутника «на шарнірі»: сторони a і b ті самі, а кут C між ними — 30°, 90° і 150°. Висота з вершини A на
+// сторону a дорівнює b · sin C: при 30° і 150° вона однакова (синуси рівні), при 90° — найбільша (h = b). Для тупого
+// кута висота падає на продовження сторони a (пунктир). Під малюнком — h і S = ½ · a · h для кожного кута.
+//   <PloshchaNaSharniri a={8} b={6} />
+interface Props {
+  a: number;
+  b: number;
+}
+const { a, b } = Astro.props;
+const KUTY = [30, 90, 150] as const;
+const SIN_T = { 30: '½', 90: '1', 150: '½' };
+const SIN = { 30: 0.5, 90: 1, 150: 0.5 };
+const f = (v: number) => v.toFixed(1);
+const chyslo = (v: number) => String(Math.round(v * 100) / 100).replace('.', ',');
+
+// Ширина кожної панелі — за її трикутником (тупий кут найширший), щоб малюнок був якомога більшим.
+const W = 330;
+const POLE = 26;
+const shyryna = (kut: number) => {
+  const x = b * Math.cos((kut * Math.PI) / 180);
+  return Math.max(a, x) - Math.min(0, x);
+};
+const s = Math.min((W - 3 * POLE) / KUTY.reduce((sum, k) => sum + shyryna(k), 0), 80 / b);
+const PANELI = KUTY.map((k) => shyryna(k) * s + POLE);
+const POCHATOK = PANELI.map((_, i) => PANELI.slice(0, i).reduce((x, y) => x + y, 0) + (W - PANELI.reduce((x, y) => x + y, 0)) / 2);
+const yC = 24 + b * s;
+const H = yC + 42;
+
+const tekst = (x: number, y: number, t: string, kolir: string, o = '') =>
+  `<text x="${f(x)}" y="${f(y)}" text-anchor="middle" font-size="13" font-weight="700" fill="${kolir}" stroke="var(--ill-paper)" stroke-width="4" paint-order="stroke"${o}>${t}</text>`;
+
+let tilo = '';
+const kroky: string[] = [];
+KUTY.forEach((kut, i) => {
+  const g = (kut * Math.PI) / 180;
+  const Ax = b * s * Math.cos(g);
+  const minX = Math.min(0, Ax);
+  const maxX = Math.max(a * s, Ax);
+  const x0 = POCHATOK[i] + (PANELI[i] - (maxX - minX)) / 2 - minX;
+  const C = [x0, yC];
+  const B = [x0 + a * s, yC];
+  const A = [x0 + Ax, yC - b * s * Math.sin(g)];
+  const K = [A[0], yC];
+  const h = b * SIN[kut];
+  const S = (a * h) / 2;
+  // Заливка трикутника — площа.
+  tilo += `<path d="M ${f(A[0])} ${f(A[1])} L ${f(B[0])} ${f(B[1])} L ${f(C[0])} ${f(C[1])} Z" fill="var(--ill-1)" fill-opacity="0.14" stroke="var(--ill-ink)" stroke-width="1.6" stroke-linejoin="round"/>`;
+  // Продовження сторони a для тупого кута.
+  if (K[0] < C[0] - 1) tilo += `<line x1="${f(K[0])}" y1="${f(yC)}" x2="${f(C[0])}" y2="${f(yC)}" stroke="var(--ill-muted)" stroke-width="1.6" stroke-dasharray="4 3"/>`;
+  tilo += `<line x1="${f(C[0])}" y1="${f(C[1])}" x2="${f(B[0])}" y2="${f(B[1])}" stroke="var(--ill-1)" stroke-width="2.8" stroke-linecap="round"/>`;
+  tilo += `<line x1="${f(C[0])}" y1="${f(C[1])}" x2="${f(A[0])}" y2="${f(A[1])}" stroke="var(--ill-2)" stroke-width="2.8" stroke-linecap="round"/>`;
+  // Висота: при прямому куті вона збігається зі стороною b.
+  if (kut !== 90) {
+    tilo += `<line x1="${f(A[0])}" y1="${f(A[1])}" x2="${f(K[0])}" y2="${f(K[1])}" stroke="var(--ill-3)" stroke-width="2.2" stroke-dasharray="5 3"/>`;
+    const zn = K[0] < C[0] ? 1 : -1; // квадратик — з боку трикутника
+    tilo += `<path d="M ${f(K[0] + zn * 8)} ${f(yC)} L ${f(K[0] + zn * 8)} ${f(yC - 8)} L ${f(K[0])} ${f(yC - 8)}" fill="none" stroke="var(--ill-3)" stroke-width="1.5"/>`;
+  } else {
+    tilo += `<path d="M ${f(C[0] + 10)} ${f(C[1])} L ${f(C[0] + 10)} ${f(C[1] - 10)} L ${f(C[0])} ${f(C[1] - 10)}" fill="none" stroke="var(--ill-ink)" stroke-width="1.6"/>`;
+  }
+  if (kut !== 90) {
+    const r = 13;
+    tilo += `<path d="M ${f(C[0] + r)} ${f(C[1])} A ${r} ${r} 0 0 0 ${f(C[0] + r * Math.cos(g))} ${f(C[1] - r * Math.sin(g))}" fill="none" stroke="var(--ill-ink)" stroke-width="1.6"/>`;
+  }
+  // Підписи: кут, a, b, h.
+  const bis = kut === 150 ? (100 * Math.PI) / 180 : g / 2;
+  const rKuta = kut === 30 ? 25 : kut === 90 ? 22 : 24;
+  tilo += tekst(C[0] + rKuta * Math.cos(bis) + (kut === 150 ? 6 : 0), C[1] - rKuta * Math.sin(bis) + 4, `${kut}°`, 'var(--ill-ink)', ' font-size="11"');
+  tilo += tekst((C[0] + B[0]) / 2 + (kut === 150 ? 6 : 0), C[1] + 15, 'a', 'var(--ill-1)', ' font-style="italic"');
+  const [ux, uy] = [(A[0] - C[0]) / (b * s), (A[1] - C[1]) / (b * s)];
+  tilo += tekst((C[0] + A[0]) / 2 + uy * 10, (C[1] + A[1]) / 2 - ux * 10 + 4, kut === 90 ? 'b = h' : 'b', 'var(--ill-2)', ' font-style="italic"');
+  if (kut !== 90) tilo += tekst(K[0] + (kut === 30 ? 9 : -9), (A[1] + yC) / 2 + 4, 'h', 'var(--ill-3)', ' font-style="italic"');
+  tilo += tekst(POCHATOK[i] + PANELI[i] / 2, yC + 36, `S = ${chyslo(S)}`, 'var(--ill-1)');
+  kroky.push(
+    kut === 90
+      ? `C = 90°: висота — сама сторона b, h = ${b} · sin 90° = ${b} · 1 = ${chyslo(h)}, S = ½ · ${a} · ${chyslo(h)} = ${chyslo(S)} — найбільша площа.`
+      : `C = ${kut}°: h = ${b} · sin ${kut}° = ${b} · ${SIN_T[kut]} = ${chyslo(h)}, S = ½ · ${a} · ${chyslo(h)} = ${chyslo(S)}${kut === 150 ? ' — як при 30°, бо sin 150° = sin 30°' : ''}.`,
+  );
+});
+const opys = `Три трикутники з однаковими сторонами a = ${a} і b = ${b}, кут C між ними 30°, 90° і 150°; висоту на сторону a проведено пунктиром. Площі ${KUTY.map((k) => chyslo((a * b * SIN[k]) / 2)).join(', ')}.`;
+---
+
+<figure class="ill not-content">
+  <div class="ill-scroll">
+    <svg viewBox={`0 0 ${W} ${f(H)}`} width={W} height={f(H)} role="img" aria-label={opys} set:html={tilo} />
+  </div>
+  <ol class="ill-steps">{kroky.map((t) => <li set:html={t} />)}</ol>
+</figure>
