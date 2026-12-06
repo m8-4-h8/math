@@ -1,10 +1,11 @@
 ---
 // Геометричне перетворення на координатній площині (9 клас): фігура F з вершинами в цілих точках і її образ F′ для
-// симетрії відносно точки чи прямої, паралельного перенесення й повороту. Сітка, осі, пунктирні «зв'язки» X → X′,
+// симетрії відносно точки чи прямої, паралельного перенесення, повороту й перетворення подібності з центром O. Сітка, осі, пунктирні «зв'язки» X → X′,
 // координати вершин або «?» замість них. Малюнок той самий, що в тренажерах (src/trenazhery/peretvorennia.ts).
 //   <Peretvorennia fihura={[[-3, 1], [-1, 3], [-1, 1]]} vyd={{ tsentr: [0, 0] }} zviazky />
 //   <Peretvorennia fihura={[[1, 2]]} litery={['A']} vyd={{ tsentr: [3, -1] }} koordynaty shukane={[0]} />
 //   <Peretvorennia fihura={[[-2, 3], [4, 5]]} vyd={{ vis: 'x', c: 0 }} obraz={false} />  — лише фігура й вісь
+//   <Peretvorennia fihura={[[1, 1], [3, 1], [1, 2]]} vyd={{ homotetiia: [0, 0], k: 2 }} zviazky />  — подібність з k = 2
 import { peretvorennia, type PeretvorenniaOpts } from '../trenazhery/peretvorennia.ts';
 
 interface Props extends PeretvorenniaOpts {

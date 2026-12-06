@@ -1,0 +1,31 @@
+---
+// Стереометрія (9 клас): прямокутний паралелепіпед ABCDA₁B₁C₁D₁ з виділеними прямими й гранню, площина з точками
+// на ній і поза нею (перпендикуляр, похилі, прямий кут), кілька площин через одну пряму. Невидимі лінії — пунктиром.
+// Малюнок той самий, що в тренажерах (src/trenazhery/prostir.ts).
+//   <Prostir paralelepiped={{ vydileni: [{ vid: ['A', 'D'], k: 4 }, { vid: ['C', 'C1'], k: 4 }] }} />
+//   <Prostir ploshchyna={{ nazva: 'α', tochky: [{ nazva: 'A', u: 0.4, v: 0.5, h: 0.6 }, { nazva: 'H', u: 0.4, v: 0.5 }], vidrizky: [{ vid: ['A', 'H'] }] }} />
+//   <Prostir cherezPriamu={3} />
+import { paralelepiped, ploshchyna, ploshchynyCherezPriamu, tryPerpendykuliarni, type ParalelepipedOpts, type PloshchynaOpts } from '../trenazhery/prostir.ts';
+
+interface Props {
+  paralelepiped?: ParalelepipedOpts;
+  ploshchyna?: PloshchynaOpts;
+  cherezPriamu?: number;
+  /** Три попарно перпендикулярні прямі AB, AC, AD з підписами відрізків. */
+  tryPerpendykuliarni?: Record<string, string>;
+  pidpys?: string;
+}
+const { pidpys, ...o } = Astro.props;
+const malunok = o.paralelepiped
+  ? paralelepiped(o.paralelepiped)
+  : o.ploshchyna
+    ? ploshchyna(o.ploshchyna)
+    : o.tryPerpendykuliarni
+      ? tryPerpendykuliarni(o.tryPerpendykuliarni)
+      : ploshchynyCherezPriamu(o.cherezPriamu ?? 3);
+---
+
+<figure class="ill not-content">
+  <div class="ill-scroll" set:html={malunok} />
+  {pidpys && <p class="ill-caption" set:html={pidpys} />}
+</figure>
