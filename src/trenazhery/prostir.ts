@@ -551,3 +551,266 @@ export function rozghortkaPryzmy(o: RozghortkaOpts) {
   const opys = `Розгортка прямої ${n}-кутної призми: дві основи і смуга з ${n} бічних граней-прямокутників`;
   return svg(Math.round(W), Math.round(H), opys, tilo);
 }
+
+// ——— Піраміда ———
+
+export interface PiramidaOpts {
+  /** Основа: вершини по колу в її площині (x — праворуч, y — углиб). */
+  osnova: [number, number][];
+  /** Висота піраміди. */
+  h: number;
+  /** Основа висоти O (проєкція вершини); за замовчуванням — центр основи (середнє вершин). */
+  tsentr?: [number, number];
+  /** Назви вершин основи; за замовчуванням A, B, C, … Вершина піраміди — Q. */
+  nazvy?: string[];
+  /** Провести висоту QO (пунктиром, з прямим кутом). */
+  vysota?: boolean;
+  /** Провести апофему QK до середини сторони з цим номером (0 — перша сторона основи). */
+  apofema?: number;
+  /** Провести відрізок від O до вершини основи з цим номером (наприклад, OA — половина діагоналі). */
+  doVershyny?: number;
+  /** Підписи відрізків: { AB: '6 см', QA: '5 см', QO: '?', QK: '4 см', OK: '3 см', OA: '…' }. */
+  pidpysy?: Record<string, string>;
+  /** Зафарбувати основу. */
+  osnovaKolir?: boolean;
+  /** Показати призму з тією самою основою й висотою (тонкими сірими лініями). */
+  pryzma?: boolean;
+  /** Не підписувати точки. */
+  bezNazv?: boolean;
+  W?: number;
+}
+
+/** Напрям погляду: точки вздовж нього проєктуються в одну. Грань видна, якщо її зовнішня нормаль дивиться на нас. */
+const POHLIAD: V3 = [-0.5 * Math.cos(0.7), 1, -0.5 * Math.sin(0.7)];
+const vydnaNormal = (nv: V3) => skal(nv, POHLIAD) < -1e-9;
+const HALO = '<text stroke="var(--ill-paper)" stroke-width="4" stroke-linejoin="round" paint-order="stroke" ';
+
+/** Піраміда QABC… з будь-якою опуклою основою: невидимі ребра пунктиром, висота й апофема на вибір. */
+export function piramida(o: PiramidaOpts) {
+  const { osnova, h } = o;
+  const W0 = o.W ?? 300;
+  const n = osnova.length;
+  const nazvy = o.nazvy ?? 'ABCDEFGHKLMN'.slice(0, n).split('');
+  const [cx, cy] = o.tsentr ?? [osnova.reduce((s, p) => s + p[0], 0) / n, osnova.reduce((s, p) => s + p[1], 0) / n];
+  const nyz: V3[] = osnova.map(([x, y]) => [x, y, 0]);
+  const Q: V3 = [cx, cy, h];
+  const O: V3 = [cx, cy, 0];
+  const G: V3 = [cx, cy, h / 4];
+  const tochky: Record<string, V3> = { Q, O };
+  nazvy.forEach((v, i) => (tochky[v] = nyz[i]));
+  const K: V3 | null = o.apofema === undefined ? null : nyz[o.apofema].map((c, j) => (c + nyz[(o.apofema! + 1) % n][j]) / 2) as V3;
+  if (K) tochky.K = K;
+
+  // Бічна грань i: вершини i, i + 1 і Q; нормаль — назовні від центра тіла.
+  const bichna = (i: number): V3 => {
+    let nv = vekt(riz(nyz[(i + 1) % n], nyz[i]), riz(Q, nyz[i]));
+    if (skal(nv, riz(nyz[i], G)) < 0) nv = [-nv[0], -nv[1], -nv[2]];
+    return nv;
+  };
+  const vydni = Array.from({ length: n }, (_, i) => vydnaNormal(bichna(i)));
+
+  const vsi = [...nyz, Q, ...(o.pryzma ? nyz.map(([x, y]): V3 => [x, y, h]) : [])];
+  const pt = vsi.map(proektsiia);
+  const [xmin, xmax] = [Math.min(...pt.map((p) => p[0])), Math.max(...pt.map((p) => p[0]))];
+  const [ymin, ymax] = [Math.min(...pt.map((p) => p[1])), Math.max(...pt.map((p) => p[1]))];
+  const pole = Math.max(30, ...Object.values(o.pidpysy ?? {}).map((t) => 12 + t.length * 6.8));
+  const k = Math.min((W0 - 2 * pole) / (xmax - xmin), 210 / (ymax - ymin));
+  const W = (xmax - xmin) * k + 2 * pole;
+  const H = (ymax - ymin) * k + 2 * pole;
+  const m = (t: V3): P => {
+    const [x, y] = proektsiia(t);
+    return [pole + (x - xmin) * k, pole + (ymax - y) * k];
+  };
+  const rebro = (a: V3, b: V3, vydne: boolean, kk = 0) =>
+    vidrizok(m(a), m(b), vydne ? { k: kk, tovshch: 1.8 } : { k: kk, tovshch: 1.3, shtrykh: true });
+
+  let tilo = '';
+  const opys = [`${n === 3 ? 'Трикутна' : n === 4 ? 'Чотирикутна' : `${n}-кутна`} піраміда ${o.bezNazv ? '' : `Q${nazvy.join('')}`}`.trim()];
+  if (o.pryzma) {
+    // Призма з тією самою основою і висотою: верхня основа і бічні ребра — тонкі сірі лінії.
+    const verkh: V3[] = osnova.map(([x, y]) => [x, y, h]);
+    const ploshcha = osnova.reduce((s, [x, y], i) => s + x * osnova[(i + 1) % n][1] - osnova[(i + 1) % n][0] * y, 0);
+    const znak = ploshcha > 0 ? 1 : -1;
+    const bichnaPr = (i: number): V3 => {
+      const [[x1, y1], [x2, y2]] = [osnova[i], osnova[(i + 1) % n]];
+      return [znak * (y2 - y1), -znak * (x2 - x1), 0];
+    };
+    const sire = (a: V3, b: V3, vydne: boolean) =>
+      `<line x1="${f(m(a)[0])}" y1="${f(m(a)[1])}" x2="${f(m(b)[0])}" y2="${f(m(b)[1])}" stroke="var(--ill-muted)" stroke-width="1.2"${vydne ? '' : ' stroke-dasharray="4 4"'}/>`;
+    for (let i = 0; i < n; i++) {
+      tilo += sire(verkh[i], verkh[(i + 1) % n], true);
+      tilo += sire(nyz[i], verkh[i], vydnaNormal(bichnaPr(i)) || vydnaNormal(bichnaPr((i + n - 1) % n)));
+    }
+    opys.push('усередині призми з тією самою основою і висотою');
+  }
+  if (o.osnovaKolir) {
+    tilo += `<path d="${nyz.map(m).map((p, i) => `${i ? 'L' : 'M'} ${f(p[0])} ${f(p[1])}`).join(' ')} Z" fill="var(--ill-1)" fill-opacity="0.15" stroke="none"/>`;
+  }
+  for (let i = 0; i < n; i++) {
+    tilo += rebro(nyz[i], nyz[(i + 1) % n], vydni[i]);
+    tilo += rebro(nyz[i], Q, vydni[i] || vydni[(i + n - 1) % n]);
+  }
+  if (o.vysota) {
+    tilo += rebro(Q, O, false, 4);
+    const druha = K ?? nyz[o.doVershyny ?? 0];
+    tilo += priamyi(m(O), m(Q), m(druha), 4);
+    opys.push('QO — висота');
+  }
+  if (K) {
+    tilo += rebro(Q, K, vydni[o.apofema!], 2);
+    tilo += priamyi(m(K), m(Q), m(nyz[o.apofema!]), 2);
+    if (o.vysota) tilo += rebro(O, K, false, 2);
+    opys.push(`QK — апофема`);
+  }
+  if (o.doVershyny !== undefined) {
+    tilo += rebro(O, nyz[o.doVershyny], false, 1);
+  }
+  for (const [r, t] of Object.entries(o.pidpysy ?? {})) {
+    const [p, q] = r.match(/[A-Z]1?/g)!;
+    const [A, B] = [m(tochky[p]), m(tochky[q])];
+    // На стороні з апофемою середину займає точка K — підпис зсуваємо ближче до кінця.
+    const t0 = K && [p, q].every((v) => [nazvy[o.apofema!], nazvy[(o.apofema! + 1) % n]].includes(v)) ? 0.27 : 0.5;
+    const s: P = [A[0] + (B[0] - A[0]) * t0, A[1] + (B[1] - A[1]) * t0];
+    const dl = Math.hypot(B[0] - A[0], B[1] - A[1]) || 1;
+    let [nx, ny] = [-(B[1] - A[1]) / dl, (B[0] - A[0]) / dl];
+    // Висоту QO підписуємо з боку, де немає апофеми, решту — назовні від основи висоти O.
+    const tsO = m(O);
+    if (r === 'QO' || r === 'OQ') {
+      const vlivo = K ? m(K)[0] > tsO[0] : false;
+      if ((nx < 0) !== vlivo) [nx, ny] = [-nx, -ny];
+    } else if ((s[0] - tsO[0]) * nx + (s[1] - tsO[1]) * ny < 0) [nx, ny] = [-nx, -ny];
+    const vidstup = 5 + Math.abs(nx) * t.length * 3.4 + Math.abs(ny) * 8;
+    tilo += napys([s[0] + nx * vidstup, s[1] + ny * vidstup], t, { k: 0, rozmir: 12 }).replace('<text ', HALO);
+    opys.push(`${r} = ${t}`);
+  }
+  if (!o.bezNazv) {
+    const tsO = m(O);
+    nazvy.forEach((v, i) => {
+      const p = m(nyz[i]);
+      let [dx, dy] = [p[0] - tsO[0], p[1] - tsO[1]];
+      const d = Math.hypot(dx, dy) || 1;
+      [dx, dy] = [dx / d, dy / d + 0.5];
+      const d2 = Math.hypot(dx, dy) || 1;
+      tilo += tochka(p) + napys([p[0] + (dx / d2) * 14, p[1] + (dy / d2) * 12], v, { k: 0, rozmir: 14, kursyv: true }).replace('<text ', HALO);
+    });
+    const q = m(Q);
+    tilo += tochka(q) + napys([q[0], q[1] - 13], 'Q', { k: 0, rozmir: 14, kursyv: true }).replace('<text ', HALO);
+    if (o.vysota || o.doVershyny !== undefined) {
+      const p = m(O);
+      tilo += tochka(p) + napys([p[0] - 11, p[1] + 10], 'O', { k: 0, rozmir: 14, kursyv: true }).replace('<text ', HALO);
+    }
+    if (K) {
+      const p = m(K);
+      let [dx, dy] = [p[0] - tsO[0], p[1] - tsO[1]];
+      const d = Math.hypot(dx, dy) || 1;
+      [dx, dy] = [dx / d, dy / d];
+      tilo += tochka(p) + napys([p[0] + dx * 13, p[1] + dy * 12], 'K', { k: 0, rozmir: 14, kursyv: true }).replace('<text ', HALO);
+    }
+  }
+  return svg(Math.round(W), Math.round(H), opys.join('; '), tilo);
+}
+
+// ——— Циліндр ———
+
+export interface TsylindrOpts {
+  r: number;
+  h: number;
+  /** Підписи: радіус (на верхній основі), висота (праворуч), діаметр (замість радіуса). */
+  pidpysy?: { r?: string; h?: string; d?: string };
+  /** Вісь OO₁ пунктиром і центри основ. */
+  vis?: boolean;
+  /** Зафарбувати основи. */
+  osnovy?: boolean;
+  W?: number;
+}
+
+/** Циліндр: основи — еліпси, задня половина нижньої основи пунктиром, радіус чи діаметр на верхній основі. */
+export function tsylindr(o: TsylindrOpts) {
+  const { r, h } = o;
+  const W0 = o.W ?? 300;
+  const sh = 0.3; // сплющення еліпса основи
+  const poleX = 30 + Math.max(0, ...[o.pidpysy?.h ?? ''].map((t) => t.length * 6.8));
+  const poleY = 30;
+  const k = Math.min((W0 - 2 * poleX) / (2 * r), 200 / (h + 2 * sh * r));
+  const [rx, ry] = [r * k, sh * r * k];
+  const W = 2 * rx + 2 * poleX;
+  const H = h * k + 2 * ry + 2 * poleY;
+  const cx = W / 2;
+  const yT = poleY + ry;
+  const yB = yT + h * k;
+  const opys = ['Циліндр'];
+  let tilo = '';
+  const elips = (y: number) => `<ellipse cx="${f(cx)}" cy="${f(y)}" rx="${f(rx)}" ry="${f(ry)}"`;
+  if (o.osnovy) {
+    tilo += `${elips(yB)} fill="var(--ill-1)" fill-opacity="0.12" stroke="none"/>`;
+    tilo += `<path d="M ${f(cx - rx)} ${f(yT)} L ${f(cx - rx)} ${f(yB)} A ${f(rx)} ${f(ry)} 0 0 0 ${f(cx + rx)} ${f(yB)} L ${f(cx + rx)} ${f(yT)} Z" fill="var(--ill-3)" fill-opacity="0.1" stroke="none"/>`;
+    tilo += `${elips(yT)} fill="var(--ill-1)" fill-opacity="0.2" stroke="none"/>`;
+  }
+  // Нижня основа: передня половина суцільна, задня — пунктиром.
+  tilo += `<path d="M ${f(cx - rx)} ${f(yB)} A ${f(rx)} ${f(ry)} 0 0 0 ${f(cx + rx)} ${f(yB)}" fill="none" stroke="var(--ill-ink)" stroke-width="1.8"/>`;
+  tilo += `<path d="M ${f(cx - rx)} ${f(yB)} A ${f(rx)} ${f(ry)} 0 0 1 ${f(cx + rx)} ${f(yB)}" fill="none" stroke="var(--ill-ink)" stroke-width="1.3" stroke-dasharray="6 5"/>`;
+  tilo += `${elips(yT)} fill="none" stroke="var(--ill-ink)" stroke-width="1.8"/>`;
+  tilo += vidrizok([cx - rx, yT], [cx - rx, yB], { k: 0, tovshch: 1.8 }) + vidrizok([cx + rx, yT], [cx + rx, yB], { k: 0, tovshch: 1.8 });
+  if (o.vis) {
+    tilo += vidrizok([cx, yT], [cx, yB], { k: 4, tovshch: 1.3, shtrykh: true });
+    tilo += tochka([cx, yT]) + tochka([cx, yB]);
+    tilo += napys([cx - 12, yT - 9], 'O₁', { k: 0, rozmir: 14, kursyv: true }).replace('<text ', HALO);
+    tilo += napys([cx - 12, yB + 11], 'O', { k: 0, rozmir: 14, kursyv: true }).replace('<text ', HALO);
+    opys.push('OO₁ — вісь');
+  }
+  if (o.pidpysy?.d) {
+    tilo += vidrizok([cx - rx, yT], [cx + rx, yT], { k: 2, tovshch: 1.8 });
+    tilo += napys([cx + rx / 2, yT - 9], o.pidpysy.d, { k: 0, rozmir: 12 }).replace('<text ', HALO);
+    opys.push(`діаметр ${o.pidpysy.d}`);
+  } else if (o.pidpysy?.r) {
+    tilo += vidrizok([cx, yT], [cx + rx, yT], { k: 2, tovshch: 1.8 });
+    tilo += napys([cx + rx / 2, yT - 9], o.pidpysy.r, { k: 0, rozmir: 12 }).replace('<text ', HALO);
+    opys.push(`радіус ${o.pidpysy.r}`);
+  }
+  if (o.pidpysy?.h) {
+    tilo += napys([cx + rx + 6 + o.pidpysy.h.length * 3.4, (yT + yB) / 2], o.pidpysy.h, { k: 0, rozmir: 12 }).replace('<text ', HALO);
+    opys.push(`висота ${o.pidpysy.h}`);
+  }
+  return svg(Math.round(W), Math.round(H), opys.join('; '), tilo);
+}
+
+export interface RozghortkaTsylindraOpts {
+  r: number;
+  h: number;
+  /** Підписи: висота збоку, довжина прямокутника (довжина кола основи) під ним, радіус у крузі. */
+  pidpysy?: { h?: string; dovzhyna?: string; r?: string };
+  W?: number;
+}
+
+/** Розгортка циліндра: прямокутник (бічна поверхня) завдовжки з довжину кола основи і два круги-основи. */
+export function rozghortkaTsylindra(o: RozghortkaTsylindraOpts) {
+  const { r, h } = o;
+  const W0 = o.W ?? 320;
+  const L = 2 * Math.PI * r;
+  const pole = { l: 14 + (o.pidpysy?.h ? o.pidpysy.h.length * 7 + 8 : 0), r: 14, t: 12, b: 12 + (o.pidpysy?.dovzhyna ? 26 : 0) };
+  const k = Math.min((W0 - pole.l - pole.r) / L, 280 / (h + 4 * r));
+  const W = L * k + pole.l + pole.r;
+  const x0 = pole.l;
+  const yS = pole.t + 2 * r * k;
+  const H = yS + h * k + 2 * r * k + pole.b;
+  const xc = x0 + (L * k) / 2;
+  let tilo = '';
+  tilo += `<rect x="${f(x0)}" y="${f(yS)}" width="${f(L * k)}" height="${f(h * k)}" fill="var(--ill-3)" fill-opacity="0.18" stroke="var(--ill-3)" stroke-width="1.8"/>`;
+  for (const cy of [yS - r * k, yS + h * k + r * k]) {
+    tilo += `<circle cx="${f(xc)}" cy="${f(cy)}" r="${f(r * k)}" fill="var(--ill-1)" fill-opacity="0.2" stroke="var(--ill-1)" stroke-width="1.8"/>`;
+  }
+  if (o.pidpysy?.r) {
+    const cy = yS - r * k;
+    tilo += tochka([xc, cy]) + vidrizok([xc, cy], [xc + r * k, cy], { k: 2, tovshch: 1.6 });
+    tilo += napys([xc + (r * k) / 2, cy - 9], o.pidpysy.r, { k: 0, rozmir: 12 }).replace('<text ', HALO);
+  }
+  if (o.pidpysy?.h) tilo += napys([x0 - 6 - o.pidpysy.h.length * 3.5, yS + (h * k) / 2], o.pidpysy.h, { k: 0, rozmir: 12 }).replace('<text ', HALO);
+  if (o.pidpysy?.dovzhyna) {
+    const yb = yS + h * k + 8;
+    // Дужка під прямокутником; нижній круг посередині — підпис ставимо праворуч від нього.
+    tilo += `<path d="M ${f(x0)} ${f(yb - 5)} L ${f(x0)} ${f(yb)} L ${f(x0 + L * k)} ${f(yb)} L ${f(x0 + L * k)} ${f(yb - 5)}" fill="none" stroke="var(--ill-2)" stroke-width="1.8"/>`;
+    const xt = Math.min(x0 + L * k - 4 - o.pidpysy.dovzhyna.length * 3.6, Math.max(xc + r * k + 8 + o.pidpysy.dovzhyna.length * 3.6, x0 + (L * k) * 0.78));
+    tilo += napys([xt, yb + 12], o.pidpysy.dovzhyna, { k: 2, rozmir: 13 }).replace('<text ', HALO);
+  }
+  return svg(Math.round(W), Math.round(H), 'Розгортка циліндра: прямокутник — бічна поверхня — і два круги-основи', tilo);
+}

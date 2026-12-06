@@ -1,7 +1,7 @@
 // Пряма призма. Площа поверхні та об'єм (Істер, геометрія 9, § 29): куб і прямокутний паралелепіпед, пряма трикутна
 // призма з прямокутним трикутником в основі, скільки граней, ребер і вершин у n-кутної призми; повна поверхня
 // (не забути дві основи), правильна призма, ромб в основі; прикладні задачі: шпалери, пакет соку, акваріум, трапеція.
-import { skilky, tdes, type Henerator, type TrenZavdannia, type Vypadok } from '../dopomoha.ts';
+import { mnozh, skilky, tdes, type Henerator, type TrenZavdannia, type Vypadok } from '../dopomoha.ts';
 import { paralelepiped, pravylnyi, pryzma } from '../prostir.ts';
 
 const TRIIKY: [number, number, number][] = [];
@@ -77,13 +77,13 @@ function lichba(r: Vypadok): TrenZavdannia {
     pytannia: `Скільки ${shcho} у ${nazvy[n].replace(/а$/, 'ої')} призми?`,
     malunok: n <= 8 ? pryzma({ osnova: pravylnyi(n), h: 1.5, bezNazv: true }) : undefined,
     vidpovid: vid,
-    pidkazka: `Основа — ${n}-кутник: у ньому $${n}$ сторін і $${n}$ вершин. А основ дві.`,
+    pidkazka: `Основа — ${n}-кутник: у ньому $${n}$ ${mnozh(n, 'сторона', 'сторони', 'сторін')} і $${n}$ ${mnozh(n, 'вершина', 'вершини', 'вершин')}. А основ дві.`,
     rozviazok:
       shcho === 'граней'
-        ? `$${n}$ бічних граней і $2$ основи: $${n} + 2 = ${vid}$.`
+        ? `$${n}$ ${mnozh(n, 'бічна грань', 'бічні грані', 'бічних граней')} і $2$ основи: $${n} + 2 = ${vid}$.`
         : shcho === 'ребер'
-          ? `По $${n}$ ребер у кожній основі і $${n}$ бічних: $${n} \\cdot 3 = ${vid}$.`
-          : `По $${n}$ вершин у кожній основі: $${n} \\cdot 2 = ${vid}$.`,
+          ? `По $${n}$ ${mnozh(n, 'ребро', 'ребра', 'ребер')} у кожній основі і $${n}$ ${mnozh(n, 'бічне', 'бічні', 'бічних')}: $${n} \\cdot 3 = ${vid}$.`
+          : `По $${n}$ ${mnozh(n, 'вершина', 'вершини', 'вершин')} у кожній основі: $${n} \\cdot 2 = ${vid}$.`,
   };
 }
 
