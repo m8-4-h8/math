@@ -1,6 +1,7 @@
 // Геометричні перетворення на координатній площині (9 клас): фігура F (точка, відрізок чи многокутник з вершинами в
 // цілих точках) і її образ F′ для симетрії відносно точки, симетрії відносно прямої x = c чи y = c, паралельного
-// перенесення на вектор і повороту на 90° чи 180° навколо точки. Сітка, осі, пунктирні «зв'язки» X → X′, координати
+// перенесення на вектор, повороту на 90° чи 180° навколо точки і перетворення подібності з центром O (гомотетії) з
+// коефіцієнтом k > 0. Сітка, осі, пунктирні «зв'язки» X → X′, координати
 // вершин; «?» замість координат шуканої точки, тож малюнок не видає відповідь. Повертає SVG-рядок: його вставляють і
 // компонент Peretvorennia, і тренажери (поле `malunok`). Файл не є генератором: генератори лежать у `<N>-klas/`.
 import { type P, kontur, napys, svg, tochka, vidrizok } from './trykutnyky.ts';
@@ -9,7 +10,9 @@ export type VydPeretvorennia =
   | { tsentr: P }
   | { vis: 'x' | 'y'; c: number }
   | { vektor: P }
-  | { povorot: P; kut: 90 | -90 | 180 };
+  | { povorot: P; kut: 90 | -90 | 180 }
+  /** Перетворення подібності з центром O (гомотетія): X′ на промені OX, OX′ = k · OX. Образи вершин мають бути цілими. */
+  | { homotetiia: P; k: number };
 
 export interface PeretvorenniaOpts {
   /** Вершини фігури F у клітинках (y — угору): одна точка, відрізок або многокутник. */
@@ -35,6 +38,7 @@ export function obrazTochky(p: P, v: VydPeretvorennia): P {
   if ('tsentr' in v) return [2 * v.tsentr[0] - p[0], 2 * v.tsentr[1] - p[1]];
   if ('vis' in v) return v.vis === 'x' ? [2 * v.c - p[0], p[1]] : [p[0], 2 * v.c - p[1]];
   if ('vektor' in v) return [p[0] + v.vektor[0], p[1] + v.vektor[1]];
+  if ('homotetiia' in v) return [v.homotetiia[0] + v.k * (p[0] - v.homotetiia[0]), v.homotetiia[1] + v.k * (p[1] - v.homotetiia[1])];
   const [dx, dy] = [p[0] - v.povorot[0], p[1] - v.povorot[1]];
   if (v.kut === 180) return [v.povorot[0] - dx, v.povorot[1] - dy];
   // Поворот на 90° — проти годинникової стрілки, на −90° — за нею.
@@ -50,7 +54,7 @@ export function peretvorennia(o: PeretvorenniaOpts) {
   const F = o.fihura;
   const F2 = F.map((p) => obrazTochky(p, vyd));
   const litery = o.litery ?? F.map((_, i) => 'ABCDEF'[i]);
-  const tsentr = 'tsentr' in vyd ? vyd.tsentr : 'povorot' in vyd ? vyd.povorot : undefined;
+  const tsentr = 'tsentr' in vyd ? vyd.tsentr : 'povorot' in vyd ? vyd.povorot : 'homotetiia' in vyd ? vyd.homotetiia : undefined;
   // Вісь симетрії x = c чи y = c не має стояти на краю сітки: додаємо по точці на ній з обох боків від неї.
   const naOsi: P[] = 'vis' in vyd ? (vyd.vis === 'x' ? [[vyd.c - 1, 0], [vyd.c + 1, 0]] : [[0, vyd.c - 1], [0, vyd.c + 1]]) : [];
   const vsi = [...F, ...(obraz ? F2 : []), [0, 0] as P, ...(tsentr ? [tsentr] : []), ...naOsi];
@@ -83,7 +87,7 @@ export function peretvorennia(o: PeretvorenniaOpts) {
   tilo += napys([m([0, 1])[0] - 7, m([0, 1])[1]], '1', { k: 0, rozmir: 10 });
 
   const opys: string[] = [];
-  const nazvaF = F.length === 1 ? `точка ${litery[0]}` : F.length === 2 ? `відрізок ${litery.join('')}` : `${F.length === 3 ? 'трикутник' : 'многокутник'} ${litery.join('')}`;
+  const nazvaF = F.length === 1 ? `точка ${litery[0]}` : F.length === 2 ? `відрізок ${litery.join('')}` : `${F.length === 3 ? 'трикутник' : F.length === 4 ? 'чотирикутник' : 'многокутник'} ${litery.join('')}`;
   if ('vis' in vyd) {
     const [a, b]: [P, P] = vyd.vis === 'x' ? [[vyd.c, y0], [vyd.c, y1]] : [[x0, vyd.c], [x1, vyd.c]];
     tilo += vidrizok(m(a), m(b), { k: 3, tovshch: 2.2, shtrykh: true });
@@ -96,7 +100,11 @@ export function peretvorennia(o: PeretvorenniaOpts) {
     opys.push(`вісь симетрії ${vyd.vis} = ${ch(vyd.c)}`);
   }
   const malF = (t: P[], kol: number) => (t.length === 1 ? '' : t.length === 2 ? vidrizok(m(t[0]), m(t[1]), { k: kol, tovshch: 2.6 }) : kontur(t.map(m), kol));
-  if (o.zviazky && obraz) F.forEach((p, i) => (tilo += vidrizok(m(p), m(F2[i]), { k: 0, tovshch: 1.2, shtrykh: true })));
+  if (o.zviazky && obraz) {
+    // Для подібності — промінь від центра O до дальшої з точок X, X′: обидві лежать на ньому.
+    if ('homotetiia' in vyd) F.forEach((p, i) => (tilo += vidrizok(m(vyd.homotetiia), m(vyd.k >= 1 ? F2[i] : p), { k: 0, tovshch: 1.2, shtrykh: true })));
+    else F.forEach((p, i) => (tilo += vidrizok(m(p), m(F2[i]), { k: 0, tovshch: 1.2, shtrykh: true })));
+  }
   if ('vektor' in vyd && obraz) {
     // Стрілка вектора перенесення від першої вершини.
     const [a, b] = [m(F[0]), m(F2[0])];
@@ -141,11 +149,11 @@ export function peretvorennia(o: PeretvorenniaOpts) {
     const nazva = o.nazvaTsentru ?? 'O';
     tilo += `<circle cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" r="4" fill="var(--ill-4)"/>`;
     tilo += napys([q[0] + (o.koordynaty ? 30 : tsentrUPochatku ? -10 : 11), q[1] + 12], o.koordynaty ? `${nazva}(${ch(tsentr[0])}; ${ch(tsentr[1])})` : nazva, { k: 4, rozmir: o.koordynaty ? 12 : 14, kursyv: !o.koordynaty });
-    opys.push(`${'tsentr' in vyd ? 'центр симетрії' : 'центр повороту'} ${nazva}(${ch(tsentr[0])}; ${ch(tsentr[1])})`);
+    opys.push(`${'tsentr' in vyd ? 'центр симетрії' : 'povorot' in vyd ? 'центр повороту' : 'центр подібності'} ${nazva}(${ch(tsentr[0])}; ${ch(tsentr[1])})`);
   }
   const koord = (t: P[], l: string[], obrazu: boolean) => t.map((p, i) => `${l[i]}(${obrazu && o.shukane?.includes(i) ? '?; ?' : `${ch(p[0])}; ${ch(p[1])}`})`).join(', ');
-  const nazvaVydu = 'tsentr' in vyd ? 'симетрії відносно точки' : 'vis' in vyd ? 'симетрії відносно прямої' : 'vektor' in vyd ? 'паралельного перенесення' : vyd.kut === 180 ? 'повороту на 180°' : `повороту на 90° ${vyd.kut === 90 ? 'проти' : 'за'} годинниковою стрілкою`;
+  const nazvaVydu = 'tsentr' in vyd ? 'симетрії відносно точки' : 'vis' in vyd ? 'симетрії відносно прямої' : 'vektor' in vyd ? 'паралельного перенесення' : 'homotetiia' in vyd ? 'перетворення подібності з центром у цій точці' : vyd.kut === 180 ? 'повороту на 180°' : `повороту на 90° ${vyd.kut === 90 ? 'проти годинникової стрілки' : 'за годинниковою стрілкою'}`;
   opys.unshift(`Координатна площина: ${nazvaF}${o.koordynaty ? ` (${koord(F, litery, false)})` : ''}`);
-  if (obraz) opys.push(`його образ під час ${nazvaVydu}${o.koordynaty ? ` (${koord(F2, litery.map(shtrykh), true)})` : ''}`);
+  if (obraz) opys.push(`${F.length === 1 ? 'образ точки' : 'образ фігури'} під час ${nazvaVydu}${o.koordynaty ? ` (${koord(F2, litery.map(shtrykh), true)})` : ''}`);
   return svg(W, H, opys.join('; '), tilo);
 }
