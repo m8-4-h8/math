@@ -59,6 +59,8 @@ export interface ChotyrykutnykOpts {
   ryskyDiahonalei?: [number, number];
   /** Підписи половин діагоналей: [AO, OC, BO, OD] ('?' — шукане). */
   pidpysyDiahonalei?: (string | undefined)[];
+  /** Трапеція з діагоналями (`peretyn`): зафарбувати подібні трикутники BOC і DOA й позначити дугами їхні рівні кути. */
+  podibni?: boolean;
   /**
    * Відрізок з вершини до точки на протилежній стороні: [вершина, сторона, частка від її початку, назва точки,
    * висота?]. Якщо п'ятий елемент true — біля основи відрізка ставимо квадратик прямого кута (висота).
@@ -185,6 +187,12 @@ export function chotyrykutnyk(o: ChotyrykutnykOpts = {}) {
   if (o.peretyn) {
     const O = peretynDiahonalei(t);
     const shtrykh = o.shtrykh ?? false;
+    if (o.podibni) {
+      tilo += kontur([t[1], O, t[2]], 3) + kontur([t[3], O, t[0]], 3);
+      tilo += duga(t[1], t[2], O, { n: 1, k: 4, r: 20 }) + duga(t[3], O, t[0], { n: 1, k: 4, r: 20 });
+      tilo += duga(t[2], t[1], O, { n: 2, k: 4, r: 20 }) + duga(t[0], O, t[3], { n: 2, k: 4, r: 20 });
+      opys.push(`трикутники ${bukvy[1]}${o.peretyn}${bukvy[2]} і ${bukvy[3]}${o.peretyn}${bukvy[0]} зафарбовано; рівні кути: ${bukvy[1]} і ${bukvy[3]}, ${bukvy[2]} і ${bukvy[0]} цих трикутників`);
+    }
     tilo += vidrizok(t[0], t[2], { k: 2, shtrykh, tovshch: 2 }) + vidrizok(t[1], t[3], { k: 2, shtrykh, tovshch: 2 });
     const [r1, r2] = o.ryskyDiahonalei ?? [0, 0];
     tilo += rysky(t[0], O, r1, 2) + rysky(O, t[2], r1, 2) + rysky(t[1], O, r2, 2) + rysky(O, t[3], r2, 2);
@@ -199,7 +207,9 @@ export function chotyrykutnyk(o: ChotyrykutnykOpts = {}) {
       let n: P = [-u[1], u[0]];
       const vershyna = t[i < 2 ? 1 : 0];
       if ((vershyna[0] - m[0]) * n[0] + (vershyna[1] - m[1]) * n[1] < 0) n = [-n[0], -n[1]];
-      tilo += napys([m[0] + n[0] * 12, m[1] + n[1] * 12], pidpys, { k: pidpys === '?' ? 4 : 2, rozmir: 13 });
+      // На зафарбованих трикутниках відступ залежить від довжини підпису, щоб він не ліг на діагональ.
+      const z = o.podibni ? 6 + Math.abs(n[0]) * pidpys.length * 3.8 + Math.abs(n[1]) * 6.5 : 12;
+      tilo += napys([m[0] + n[0] * z, m[1] + n[1] * z], pidpys, { k: pidpys === '?' ? 4 : 2, rozmir: 13 });
       if (pidpys !== '?') opys.push(`${nazvy[i]} = ${pidpys}`);
     });
     tilo += tochka(O);

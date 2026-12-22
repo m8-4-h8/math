@@ -3,11 +3,50 @@
 // порядку букв. Можна намалювати й НЕ подібний трикутник (`storony2`) — для типової помилки «додали однаково».
 // Повертає SVG-рядок: його вставляють і компонент PodibniTrykutnyky, і тренажери (поле `malunok`).
 // Невідоме підписуємо «?», тож малюнок не видає відповідь.
+// `spilnyiKut` — трикутник ABC і відрізок CD до сторони AB, ∠ACD = ∠B: менший трикутник ACD подібний до всього ABC.
+// Тут же — випадкові подібні трикутники для генераторів тем «Подібні трикутники» й «Ознаки подібності» (`para`).
 // Файл не є генератором: генератори лежать у `<N>-klas/`.
-import { type P, duga, kontur, litera, mezhi, pereminyty, pidpysStorony, posunuty, priamyi, svg, tsentr } from './trykutnyky.ts';
+import { type Vypadok } from './dopomoha.ts';
+import { type P, duga, kontur, litera, mezhi, napys, pereminyty, pidpysStorony, posunuty, priamyi, svg, svgZaVmistom, tochka, tsentr, vidrizok } from './trykutnyky.ts';
 
 /** Сторони трикутника ABC: [AB, BC, CA]. */
 export type Storony = [number, number, number];
+
+// ——— Для генераторів: букви, форми, пара подібних трикутників ———
+
+export type Bukvy = [string, string, string];
+export const LITERY: [Bukvy, Bukvy][] = [
+  [['A', 'B', 'C'], ['A₁', 'B₁', 'C₁']],
+  [['A', 'B', 'C'], ['K', 'M', 'N']],
+  [['D', 'E', 'F'], ['K', 'L', 'M']],
+  [['M', 'N', 'K'], ['P', 'R', 'T']],
+];
+/** Сторони трикутників, які добре видно на малюнку (не надто плескаті), у порядку [AB, BC, CA]. */
+export const FORMY: Storony[] = [
+  [4, 5, 6],
+  [3, 4, 5],
+  [5, 6, 7],
+  [4, 6, 7],
+  [5, 7, 8],
+  [6, 7, 8],
+  [5, 4, 7],
+  [6, 5, 8],
+];
+export const tr = (l: Bukvy) => `△${l.join('')}`;
+/** Сторона i — між вершинами i та i + 1; CA пишемо як AC. */
+export const st = (l: Bukvy, i: number) => (i === 2 ? l[0] + l[2] : l[i] + l[i + 1]);
+
+/** Два подібні трикутники з цілими сторонами: перший у u разів, другий у v разів більший за форму; k = v : u. */
+export function para(r: Vypadok, max = 40) {
+  for (;;) {
+    const f = r.vybir(FORMY);
+    const [u, v] = r.rizni(2, 1, 6);
+    if (Math.max(u, v) > 3 * Math.min(u, v) || Math.max(...f) * Math.max(u, v) > max) continue;
+    return { f, u, v, s1: f.map((x) => x * u) as Storony, s2: f.map((x) => x * v) as Storony };
+  }
+}
+
+// ——— Малюнки ———
 
 /** Трикутник за трьома сторонами: A — внизу ліворуч, B — угорі, C — внизу праворуч (y — донизу). */
 export function zaStoronamy([ab, bc, ca]: Storony): P[] {
@@ -113,4 +152,47 @@ export function podibniTrykutnyky(o: PodibniOpts) {
     (rivni.length ? `. Позначено: ${rivni.join(', ')}` : '') +
     (vidomi.length ? `. Відомо: ${vidomi.join(', ')}` : '');
   return svg(W, H, opys, tilo);
+}
+
+export interface SpilnyiKutOpts {
+  /** Довжини AB, AC і BC: точку D ставимо так, щоб ∠ACD = ∠B, тобто AD = AC² : AB. */
+  ab: number;
+  ac: number;
+  bc: number;
+  /** Підписи: AD, AC, AB (розмірною лінією), CD, BC; '?' — шукане. */
+  pidpysy?: Partial<Record<'AD' | 'AC' | 'AB' | 'CD' | 'BC', string>>;
+  /** Букви: [A, B, C, D]. */
+  litery?: [string, string, string, string];
+}
+
+/** Трикутник ABC (AB — знизу), відрізок CD, дуги рівних кутів ACD і B; менший трикутник ACD зафарбовано. */
+export function spilnyiKut(o: SpilnyiKutOpts) {
+  const [lA, lB, lC, lD] = o.litery ?? ['A', 'B', 'C', 'D'];
+  const p = o.pidpysy ?? {};
+  const [a, v, b] = zaStoronamy([o.ac, o.bc, o.ab]); // A — ліворуч, C — угорі, B — праворуч
+  const s = Math.min(262 / o.ab, 160 / -v[1]);
+  const [A, C, B] = [a, v, b].map(([x, y]): P => [x * s, y * s]);
+  const D: P = [((o.ac * o.ac) / o.ab) * s, 0];
+  const c = tsentr([A, B, C]);
+  const pidpys = (q: P, w: P, t?: string) => (t ? pidpysStorony(q, w, t, c, t === '?' ? 4 : undefined) : '');
+  let tilo = kontur([A, B, C], 1) + kontur([A, C, D], 3) + vidrizok(C, D, { k: 3, tovshch: 2.5 });
+  tilo += duga(C, A, D, { n: 1, k: 2, r: 28 }) + duga(B, D, C, { n: 1, k: 2, r: 28 });
+  tilo += pidpys(A, C, p.AC) + pidpys(C, B, p.BC) + pidpys(A, D, p.AD);
+  if (p.CD) {
+    const m: P = [(C[0] + D[0]) / 2, (C[1] + D[1]) / 2];
+    tilo += napys([m[0] + 8 + p.CD.length * 4, m[1] + 14], p.CD, { k: p.CD === '?' ? 4 : undefined });
+  }
+  if (p.AB) {
+    const [y, k] = [p.AD ? 36 : 32, p.AB === '?' ? 4 : 0];
+    tilo += vidrizok([A[0], y], [B[0], y], { k, tovshch: 1.6 }) + vidrizok([A[0], y - 5], [A[0], y + 5], { k, tovshch: 1.6 }) + vidrizok([B[0], y - 5], [B[0], y + 5], { k, tovshch: 1.6 });
+    tilo += napys([(A[0] + B[0]) / 2, y + 14], p.AB, { k: p.AB === '?' ? 4 : undefined });
+  }
+  tilo += tochka(D) + napys([D[0], 15], lD, { k: 0, rozmir: 15, kursyv: true }) + litera(A, lA, c) + litera(B, lB, c) + litera(C, lC, c);
+  const nazvy = { AD: lA + lD, AC: lA + lC, AB: lA + lB, CD: lC + lD, BC: lB + lC };
+  const vidomi = (Object.keys(nazvy) as (keyof typeof nazvy)[]).filter((x) => p[x] && p[x] !== '?').map((x) => `${nazvy[x]} = ${p[x]}`);
+  return svgZaVmistom(
+    `Трикутник ${lA}${lB}${lC}, точка ${lD} лежить на стороні ${lA}${lB}; кут ${lA}${lC}${lD} дорівнює куту ${lB}${vidomi.length ? `; ${vidomi.join(', ')}` : ''}`,
+    tilo,
+    [A, B, C],
+  );
 }

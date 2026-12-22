@@ -120,12 +120,14 @@ export interface ProportsiiniOpts {
   /** Довжини відрізків на двох сторонах (пропорційні) — задають пропорції малюнка. */
   a: number[];
   b: number[];
+  /** trykutnyk: справжня довжина сторони AC (у тих самих одиницях, що `a` і `b`); без неї кут B — 62°. */
+  ac?: number;
   /** Підписи відрізків; '?' — шукане. */
   pidpysyA?: (string | undefined)[];
   pidpysyB?: (string | undefined)[];
   /** kut: перший відрізок — від вершини O (OA₁); інакше — A₁A₂. */
   vidO?: boolean;
-  /** kut: підпис усієї сторони від O до останньої точки — окремою розмірною лінією. */
+  /** kut: підпис усієї сторони від O до останньої точки — окремою розмірною лінією; trykutnyk — усієї сторони BA чи BC. */
   tsilaA?: string;
   tsilaB?: string;
   /** kut: на скільки рівних частин ділимо кожен відрізок (для доведення): [2, 3]. */
@@ -178,6 +180,18 @@ export function proportsiini(o: ProportsiiniOpts) {
     if (t && t !== '?') vidomi.push(`${nazva} = ${t}`);
   };
   const zVidomymy = (opys: string) => `${opys}${vidomi.length ? `; ${vidomi.join(', ')}` : ''}.`;
+  // Уся сторона — розмірною лінією із засічками, далі від сторони (з боку від точки `vid`), ніж підписи частин.
+  const rozmirna = (p: P, q: P, t: string | undefined, d: number, nazvaVid: string, vid: P) => {
+    if (!t) return;
+    const nn = normalVid(p, q, vid);
+    const zs = (x: P, k: number): P => [x[0] + nn[0] * k, x[1] + nn[1] * k];
+    const [p1, q1] = [zs(p, d), zs(q, d)];
+    const k = t === '?' ? 4 : 3;
+    tilo += vidrizok(p1, q1, { k, tovshch: 1.6 }) + vidrizok(zs(p, d - 5), zs(p, d + 5), { k, tovshch: 1.6 }) + vidrizok(zs(q, d - 5), zs(q, d + 5), { k, tovshch: 1.6 });
+    tilo += pidpysVidrizka(p1, q1, t, vid, 6);
+    vsi.push(zs(p, d + 5), zs(q, d + 5));
+    znaiemo(nazvaVid, t);
+  };
 
   if (vyd === 'kut') {
     const vidO = o.vidO !== false;
@@ -224,20 +238,8 @@ export function proportsiini(o: ProportsiiniOpts) {
       tilo += napysZovni(p, [0, 1], `A${indeks(nomer(i))}`, 8, { rozmir: 14, kursyv: true });
       tilo += napysZovni([q[0] - 5, q[1] + 2], normalVid(O, q, seredyna), `B${indeks(nomer(i))}`, 5, { rozmir: 14, kursyv: true });
     }
-    // Уся сторона — розмірною лінією із засічками, далі від сторони, ніж підписи частин.
-    const rozmirna = (p: P, q: P, t: string | undefined, d: number, nazvaVid: string) => {
-      if (!t) return;
-      const nn = normalVid(p, q, seredyna);
-      const zs = (x: P, k: number): P => [x[0] + nn[0] * k, x[1] + nn[1] * k];
-      const [p1, q1] = [zs(p, d), zs(q, d)];
-      const k = t === '?' ? 4 : 3;
-      tilo += vidrizok(p1, q1, { k, tovshch: 1.6 }) + vidrizok(zs(p, d - 5), zs(p, d + 5), { k, tovshch: 1.6 }) + vidrizok(zs(q, d - 5), zs(q, d + 5), { k, tovshch: 1.6 });
-      tilo += pidpysVidrizka(p1, q1, t, seredyna, 6);
-      vsi.push(zs(p, d + 5), zs(q, d + 5));
-      znaiemo(nazvaVid, t);
-    };
-    rozmirna(O, A(1), o.tsilaA, 34, `OA${n}`);
-    rozmirna(O, B(1), o.tsilaB, pB.some(Boolean) ? 44 : 32, `OB${n}`);
+    rozmirna(O, A(1), o.tsilaA, 34, `OA${n}`, seredyna);
+    rozmirna(O, B(1), o.tsilaB, pB.some(Boolean) ? 44 : 32, `OB${n}`, seredyna);
     const priami = Array.from({ length: n + 1 - pershyi }, (_, i) => `A${nomer(i + pershyi)}B${nomer(i + pershyi)}`);
     return svgZaVmistom(zVidomymy(`Кут з вершиною O, його сторони перетинають паралельні прямі ${priami.join(', ')}`), tilo, vsi);
   }
@@ -285,8 +287,8 @@ export function proportsiini(o: ProportsiiniOpts) {
     const ziz = (l: number) => h * mizh(Math.sqrt(Math.max(0, (l / min) ** 2 - 1)), 0.1, 0.9);
     v = [[0, h], [ziz(1), 0], [ziz(1) + 85, 0], [ziz(1) + 85 + ziz(vidn), h]];
   } else {
-    const [p, q] = [1, mizh(vidn, 0.75, 1.33)];
-    const c = Math.sqrt(p * p + q * q - 2 * p * q * Math.cos((62 * Math.PI) / 180));
+    const [p, q] = o.ac ? [suma(a), suma(b)] : [1, mizh(vidn, 0.75, 1.33)];
+    const c = o.ac ?? Math.sqrt(p * p + q * q - 2 * p * q * Math.cos((62 * Math.PI) / 180));
     const x = (p * p - q * q + c * c) / (2 * c);
     const h = Math.sqrt(p * p - x * x);
     const m = Math.min(150 / h, 205 / c);
@@ -299,8 +301,14 @@ export function proportsiini(o: ProportsiiniOpts) {
   const pos = chastky(a, 50 / korotsha);
   const [M, N] = [mizhTochkamy(vB, vA, pos[1]), mizhTochkamy(zB, zC, pos[1])];
   vsi.push(...v);
-  tilo += kontur(v, 1) + vidrizok(M, N, { k: 2, tovshch: 3 }) + strilka(M, N) + strilka(vA, zC) + (trap ? strilka(vB, zB) : '');
+  // Стрілочка паралельного відрізка з підписом стоїть ближче до його початку, щоб не торкатися цифр.
+  const strilkaPara = (p: P, q: P, pidpys?: string) => strilka(p, pidpys ? mizhTochkamy(p, q, 0.55) : q);
+  tilo += kontur(v, 1) + vidrizok(M, N, { k: 2, tovshch: 3 }) + strilkaPara(M, N, o.paralelni?.[0]) + strilkaPara(vA, zC, o.paralelni?.[1]) + (trap ? strilka(vB, zB) : '');
   tilo += pidpysVidrizka(vB, M, pA[0], C) + pidpysVidrizka(M, vA, pA[1], C) + pidpysVidrizka(zB, N, pB[0], C) + pidpysVidrizka(N, zC, pB[1], C);
+  if (!trap) {
+    rozmirna(vB, vA, o.tsilaA, pA.some(Boolean) ? 46 : 30, lit[1] + lit[0], C);
+    rozmirna(zB, zC, o.tsilaB, pB.some(Boolean) ? 46 : 30, lit[1] + lit[2], C);
+  }
   if (o.paralelni?.[0]) tilo += pidpysVidrizka(mizhTochkamy(M, N, 0.2), N, o.paralelni[0], [C[0], -999], 5);
   if (o.paralelni?.[1]) tilo += pidpysVidrizka(vA, zC, o.paralelni[1], C, 6);
   v.forEach((p, i) => {

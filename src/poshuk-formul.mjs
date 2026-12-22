@@ -19,11 +19,29 @@ const tekst = (vuzol) => {
 
 const maKlas = (vuzol, klas) => vuzol.type === 'element' && (vuzol.properties?.className ?? []).includes(klas);
 
+// Довгий перелік чисел («4, 8, 3, 7, …») KaTeX не переносить: рядок у нього рветься лише після «=», «+» і подібних знаків,
+// тож на телефоні перелік вилазить за екран. Блок .katex-base, де п'ять і більше ком (чи крапок з комою), ділимо на шматки
+// після кожної. Пари й координати (одна-дві коми) лишаються цілими.
+const podilytyPerelik = (html) => {
+  html.children = html.children.flatMap((baza) => {
+    if (!maKlas(baza, 'katex-base') || baza.children.filter((d) => maKlas(d, 'mpunct')).length < 5) return [baza];
+    const [rozpirka, ...reshta] = baza.children; // перша дитина задає висоту рядка — вона потрібна кожному шматку
+    const shmatky = [[]];
+    for (const d of reshta) {
+      // Кома і пробіл після неї лишаються разом; наступне число починає новий шматок.
+      if (!maKlas(d, 'mspace') && shmatky.at(-1).some((x) => maKlas(x, 'mpunct'))) shmatky.push([]);
+      shmatky.at(-1).push(d);
+    }
+    return shmatky.map((dity) => ({ ...baza, children: [structuredClone(rozpirka), ...dity] }));
+  });
+};
+
 export default function rehypePoshukFormul() {
   const obiity = (vuzol) => {
     if (maKlas(vuzol, 'katex')) {
       const mathml = vuzol.children.find((d) => maKlas(d, 'katex-mathml'));
       for (const d of vuzol.children) if (d.type === 'element') d.properties.dataPagefindIgnore = '';
+      vuzol.children.filter((d) => maKlas(d, 'katex-html')).forEach(podilytyPerelik);
       if (mathml) {
         vuzol.children.push({
           type: 'element',
@@ -36,10 +54,13 @@ export default function rehypePoshukFormul() {
     }
     vuzol.children?.forEach((d, i, dity) => {
       obiity(d);
-      // Кома чи крапка одразу після формули не переходить сама на новий рядок: формула KaTeX — окремий блок, і
-      // браузер може розірвати рядок перед розділовим знаком. Невидимий «з'єднувач слів» (U+2060) забороняє розрив.
-      const nastupnyi = dity[i + 1];
-      if (maKlas(d, 'katex') && nastupnyi?.type === 'text' && /^[,.;:!?)]/.test(nastupnyi.value)) nastupnyi.value = '\u2060' + nastupnyi.value;
+      // Кома чи крапка одразу після формули не переходить сама на новий рядок, а лапка чи дужка перед формулою не
+      // лишається сама в кінці рядка: формула KaTeX — окремий блок, і браузер може розірвати рядок біля нього.
+      // Невидимий «з'єднувач слів» (U+2060) забороняє розрив.
+      if (!maKlas(d, 'katex')) return;
+      const [poperednii, nastupnyi] = [dity[i - 1], dity[i + 1]];
+      if (nastupnyi?.type === 'text' && /^[,.;:!?)»]/.test(nastupnyi.value)) nastupnyi.value = '\u2060' + nastupnyi.value;
+      if (poperednii?.type === 'text' && /[(«]$/.test(poperednii.value)) poperednii.value += '\u2060';
     });
   };
   return (derevo) => obiity(derevo);

@@ -2,42 +2,12 @@
 // дугами кутів (другий трикутник повернуто), пропорційні чи «додали однаково», периметри, обернений коефіцієнт;
 // сторони за периметром, різниця сторін, план ділянки, кути у відношенні, сума периметрів.
 import { des, mnozh, nsd, type Henerator, type Vypadok, type TrenZavdannia } from '../dopomoha.ts';
-import { podibniTrykutnyky, type Storony } from '../podibnist.ts';
+import { type Bukvy, FORMY, LITERY, para, podibniTrykutnyky, st, tr } from '../podibnist.ts';
 
 const TN = ['Так', 'Ні'];
-type Troie = [string, string, string];
-const LITERY: [Troie, Troie][] = [
-  [['A', 'B', 'C'], ['A₁', 'B₁', 'C₁']],
-  [['A', 'B', 'C'], ['K', 'M', 'N']],
-  [['D', 'E', 'F'], ['K', 'L', 'M']],
-  [['M', 'N', 'K'], ['P', 'R', 'T']],
-];
-/** Сторони трикутників, які добре видно на малюнку (не надто плескаті), у порядку [AB, BC, CA]. */
-const FORMY: Storony[] = [
-  [4, 5, 6],
-  [3, 4, 5],
-  [5, 6, 7],
-  [4, 6, 7],
-  [5, 7, 8],
-  [6, 7, 8],
-  [5, 4, 7],
-  [6, 5, 8],
-];
-const tr = (l: Troie) => `△${l.join('')}`;
-/** Сторона i — між вершинами i та i + 1; CA пишемо як AC. */
-const st = (l: Troie, i: number) => (i === 2 ? l[0] + l[2] : l[i] + l[i + 1]);
 const suma = (t: number[]) => t.reduce((a, x) => a + x, 0);
 const chastyn = (n: number) => mnozh(n, 'частина', 'частини', 'частин');
 
-/** Два подібні трикутники з цілими сторонами: перший у u разів, другий у v разів більший за форму; k = v : u. */
-function para(r: Vypadok, max = 40) {
-  for (;;) {
-    const f = r.vybir(FORMY);
-    const [u, v] = r.rizni(2, 1, 6);
-    if (Math.max(u, v) > 3 * Math.min(u, v) || Math.max(...f) * Math.max(u, v) > max) continue;
-    return { f, u, v, s1: f.map((x) => x * u) as Storony, s2: f.map((x) => x * v) as Storony };
-  }
-}
 /** Коефіцієнт p : q як десятковий дріб (знаменник 2, 4 чи 5) — або null, якщо дріб нескінченний. */
 function koef(p: number, q: number): string | null {
   const v = Math.round((p / q) * 100);
@@ -130,7 +100,7 @@ function storona(r: Vypadok): TrenZavdannia {
 /** Яка сторона відповідає? Порядок букв у назвах, а не абетка. */
 function vidpovidna(r: Vypadok): TrenZavdannia {
   const [l1, l2] = r.vybir(LITERY.slice(1));
-  const m = r.peremishaty(l2) as Troie;
+  const m = r.peremishaty(l2) as Bukvy;
   const i = r.chyslo(0, 2);
   // Кнопки пишемо в абетковому порядку букв, щоб запис не підказував відповідність.
   const zapys = (x: number) => [...st(m, x)].sort().join('');
@@ -156,7 +126,7 @@ function vidpovidna(r: Vypadok): TrenZavdannia {
 function povernutyi(r: Vypadok): TrenZavdannia {
   const [l1, l2] = r.vybir(LITERY.slice(1));
   const { s1, s2, u, v } = para(r);
-  const m = r.peremishaty(l2) as Troie; // вершина i другого відповідає вершині i першого
+  const m = r.peremishaty(l2) as Bukvy; // вершина i другого відповідає вершині i першого
   const [i, j] = r.rizni(2, 0, 2);
   const kutiv = l1.map((b, x) => `∠${b} = ∠${m[x]}`).join(', ');
   return {
