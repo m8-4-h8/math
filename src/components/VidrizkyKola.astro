@@ -1,0 +1,27 @@
+---
+// Відрізки хорд, січних і дотичної в колі (8 клас), у справжніх пропорціях. Один із трьох малюнків:
+//   khordy — хорди AB і CD перетинаються в точці M; довжини `am`, `mb`, `cm`, четвертий відрізок рахуємо самі;
+//   sichni — дві січні з точки M поза колом (`ma`, `mb`, `mc`); без `mc` — дотична MC і січна;
+//   ulamok — уламок круглої тарілки: половина хорди й висота дуги, решта кола — пунктиром (`arka` — арка).
+// Підписи («?» — шукане) самі знаходять вільне місце; `trykutnyky` — подібні трикутники з дугами рівних кутів.
+// Малюнок той самий, що в тренажерах (src/trenazhery/vidrizkyKola.ts).
+//   <VidrizkyKola khordy={{ am: 3, mb: 8, cm: 4, pidpysy: { AM: '3', MB: '8', CM: '4', MD: '?' } }} />
+//   <VidrizkyKola sichni={{ ma: 5, mb: 12, mc: 6, trykutnyky: true }} />
+//   <VidrizkyKola ulamok={{ pivkhorda: 8, vysota: 4, pidpysy: { AM: '8 см', CM: '4 см', MD: '?' } }} />
+import { khordy, sichni, ulamok, type KhordyOpts, type SichniOpts, type UlamokOpts } from '../trenazhery/vidrizkyKola.ts';
+
+interface Props {
+  khordy?: KhordyOpts;
+  sichni?: SichniOpts;
+  ulamok?: UlamokOpts;
+  /** Підпис під малюнком. */
+  pidpys?: string;
+}
+const o = Astro.props;
+const svg = o.khordy ? khordy(o.khordy) : o.sichni ? sichni(o.sichni) : ulamok(o.ulamok ?? { pivkhorda: 8, vysota: 4 });
+---
+
+<figure class="ill not-content">
+  <div class="ill-scroll" set:html={svg} />
+  {o.pidpys && <p class="ill-caption" set:html={o.pidpys} />}
+</figure>
