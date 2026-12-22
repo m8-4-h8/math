@@ -205,7 +205,8 @@ export function chotyrykutnyk(o: ChotyrykutnykOpts = {}) {
       const m: P = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
       const u = odyn(riz(b, a));
       let n: P = [-u[1], u[0]];
-      const vershyna = t[i < 2 ? 1 : 0];
+      // Трапеція з подібними трикутниками: підписи AC — дзеркально до підписів BD, бо біля BC і AB для них замало місця.
+      const vershyna = t[i >= 2 ? 0 : o.podibni ? 3 : 1];
       if ((vershyna[0] - m[0]) * n[0] + (vershyna[1] - m[1]) * n[1] < 0) n = [-n[0], -n[1]];
       // На зафарбованих трикутниках відступ залежить від довжини підпису, щоб він не ліг на діагональ.
       const z = o.podibni ? 6 + Math.abs(n[0]) * pidpys.length * 3.8 + Math.abs(n[1]) * 6.5 : 12;
