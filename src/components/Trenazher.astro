@@ -142,6 +142,7 @@ const RIVNI = [
   import { salut } from '../scripts/zirky';
   import { pravylno } from '../scripts/perevirka';
   import { nerozryvno } from '../scripts/nerozryvno';
+  import { bezRozryviv } from '../scripts/formuly';
   import { ODYNYTSIA } from '../odynytsi.mjs';
   import { shukane, stvorytyVypadok, type Henerator, type Riven, type TrenZavdannia } from '../trenazhery/dopomoha';
 
@@ -173,19 +174,17 @@ const RIVNI = [
         rezultat += ekran(abzats ? nerozryvno(chastyna) : chastyna).replace(/\n/g, '<br />');
         continue;
       }
-      const formula = katex.renderToString(chastyna.slice(1, -1), { throwOnError: false });
+      const formula = bezRozryviv(katex.renderToString(chastyna.slice(1, -1), { throwOnError: false }));
       // Одиниця, кома чи крапка одразу після формули не переходить сама на новий рядок: формула KaTeX — окремий блок, і
       // браузер може розірвати рядок після нього. Невидимий «з'єднувач слів» (U+2060) забороняє цей розрив, але
       // вирівнювання рядків (text-wrap: balance) його не зважає, тому формулу зі знаком беремо ще й в одну рамку.
-      // Коротку формулу («x = 5») — теж, щоб рядок не рвався посередині (на сторінках тем це робить perenosy-formul.mjs).
       const znak = (chastyny[i + 1] ?? '').match(PISLIA_FORMULY)?.[0];
-      const korotka = chastyna.replace(/\\[a-z]+/gi, 'x').replace(/[${}^_\\ ]/g, '').length <= 10;
-      if (!znak && !korotka) {
+      if (!znak) {
         rezultat += formula;
         continue;
       }
-      rezultat += `<span class="tren-zviazka">${formula}${znak ? '\u2060' + ekran(znak.replace(/^ /, '\u00a0')) : ''}</span>`;
-      if (znak) chastyny[i + 1] = chastyny[i + 1].slice(znak.length);
+      rezultat += `<span class="tren-zviazka">${formula}\u2060${ekran(znak.replace(/^ /, '\u00a0'))}</span>`;
+      chastyny[i + 1] = chastyny[i + 1].slice(znak.length);
     }
     return rezultat;
   }
@@ -752,9 +751,13 @@ const RIVNI = [
     font-weight: 700;
     text-wrap: balance;
   }
-  /* Коротка формула чи формула зі знаком після неї — одна рамка (див. html()). Довга переноситься всередині рамки. */
+  /* Формула з одиницею чи розділовим знаком після неї — одна рамка (див. html()). Довга переноситься всередині рамки. */
   :global(.tren-zviazka) {
     display: inline-block;
+  }
+  /* У вузьких кнопках-варіантах формула може переноситися після будь-якого знака. */
+  :global(.tren-variant .formula-znak) {
+    white-space: normal;
   }
   .tren-forma {
     display: flex;

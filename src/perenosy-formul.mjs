@@ -77,16 +77,30 @@ const podilyty = (bazy, mistse) => {
 const drobyty = (bazy, mistse, mezha) =>
   bazy.length < 2 || mistse === MISTSIA.length || shyrynaRazom(bazy) <= mezha ? [bazy] : podilyty(bazy, mistse).flatMap((s) => drobyty(s, mistse + 1, mezha));
 
-const zhrupuvaty = (html, mezha) => {
-  if (html.children.length < 2 || !html.children.every((d) => maKlas(d, 'katex-base'))) return;
+/** Скільки дужок відкриває (+) чи закриває (−) елемент. Сусідні дужки «((» KaTeX складає в один елемент. */
+const zminaDuzhok = (vuzol) => {
+  const klas = ['mopen', 'mclose'].find((k) => maKlas(vuzol, k));
+  if (!klas) return 0;
+  const yadro = vuzol.children.find((d) => maKlas(d, klas)) ?? vuzol; // «)²» — дужка й степінь поруч
+  return tekst(yadro).length * (klas === 'mopen' ? 1 : -1);
+};
+
+/** Які блоки .katex-base тримати разом: групи їхніх номерів. Те саме — для формул тренажера (scripts/formuly.ts). */
+export const hrupyBlokiv = (bloky, mezha = SHMATOK.riadok) => {
   let duzhky = 0;
-  const bazy = html.children.map((vuzol) => {
-    for (const d of vuzol.children) duzhky += maKlas(d, 'mopen') ? 1 : maKlas(d, 'mclose') ? -1 : 0;
+  const bazy = bloky.map((vuzol, nomer) => {
+    for (const d of vuzol.children) duzhky += zminaDuzhok(d);
     const ostannii = vuzol.children.filter((d) => !maKlas(d, 'mspace')).at(-1);
-    return { vuzol, u_duzhkakh: duzhky, vyd: ['mrel', 'mbin', 'mpunct'].find((k) => maKlas(ostannii, k)), znak: tekst(ostannii) };
+    return { nomer, vuzol, u_duzhkakh: duzhky, vyd: ['mrel', 'mbin', 'mpunct'].find((k) => maKlas(ostannii, k)), znak: tekst(ostannii) };
   });
   const hrupy = shyrynaRazom(bazy) <= KOROTKA ? [bazy] : podilyty(bazy, 0).flatMap((s) => drobyty(s, 1, mezha));
-  html.children = hrupy.flatMap((h) => (h.length > 1 ? [ramka(h.map((b) => b.vuzol))] : [h[0].vuzol]));
+  return hrupy.map((h) => h.map((b) => b.nomer));
+};
+
+const zhrupuvaty = (html, mezha) => {
+  const bloky = html.children;
+  if (bloky.length < 2 || !bloky.every((d) => maKlas(d, 'katex-base'))) return;
+  html.children = hrupyBlokiv(bloky, mezha).flatMap((h) => (h.length > 1 ? [ramka(h.map((i) => bloky[i]))] : [bloky[h[0]]]));
 };
 
 // ——— Сусіди формули й звичайний текст ———
