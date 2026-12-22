@@ -1,0 +1,24 @@
+---
+// Узагальнена теорема Фалеса: паралельні прямі відтинають пропорційні відрізки. Чотири малюнки: кут з вершиною O
+// (`kut`), трикутник із прямою, паралельною стороні (`trykutnyk`), трапеція (`trapetsiia`), вулиці й проспекти
+// (`vulytsi`). `a` і `b` — довжини відрізків на двох сторонах, вони задають справжні пропорції; підписи — `pidpysyA`,
+// `pidpysyB`, «?» — шукане. Малюнок той самий, що в тренажері (src/trenazhery/fales.ts).
+//   <ProportsiiniVidrizky a={[4, 6]} b={[6, 9]} pidpysyA={['4', '6']} pidpysyB={['6', '?']} />
+//   <ProportsiiniVidrizky a={[2, 3]} b={[2, 3]} chastyny={[2, 3]} />        — поділ на рівні частини для доведення
+//   <ProportsiiniVidrizky a={[4, 6]} b={[6, 9]} pidpysyA={['4']} tsilaA="10" pidpysyB={['6']} tsilaB="?" />
+//   <ProportsiiniVidrizky vyd="trykutnyk" a={[4, 6]} b={[6, 9]} pidpysyA={['4', '6']} pidpysyB={['6', '?']} />
+//   <ProportsiiniVidrizky vyd="vulytsi" a={[200, 300]} b={[240, 360]} pidpysyA={['200 м', '300 м']} pidpysyB={['240 м', '?']} />
+import { proportsiini, type ProportsiiniOpts } from '../trenazhery/fales.ts';
+
+interface Props extends ProportsiiniOpts {
+  /** Підпис під малюнком. */
+  pidpys?: string;
+}
+const { pidpys, ...opts } = Astro.props;
+const svg = proportsiini(opts);
+---
+
+<figure class="ill not-content">
+  <div class="ill-scroll" set:html={svg} />
+  {pidpys && <p class="ill-caption" set:html={pidpys} />}
+</figure>

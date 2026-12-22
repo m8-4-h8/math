@@ -30,7 +30,7 @@ const odyn = (a: P): P => {
 };
 
 /** Стрілочка «>» посередині відрізка ab — позначка паралельності (обидві дивляться праворуч). */
-function strilka(a: P, b: P): string {
+export function strilka(a: P, b: P): string {
   let u = odyn([b[0] - a[0], b[1] - a[1]]);
   if (u[0] < 0) u = [-u[0], -u[1]];
   const n: P = [-u[1], u[0]];

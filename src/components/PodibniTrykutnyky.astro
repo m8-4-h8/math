@@ -1,0 +1,21 @@
+---
+// Два подібні трикутники зі справжніми пропорціями: другий у k разів більший (чи менший), може бути повернутий або
+// перевернутий. Рівні кути — однакова кількість дуг, підписи сторін і кутів, «?» — шукане. `storony2` — другий
+// трикутник НЕ подібний (для типової помилки). Малюнок той самий, що в тренажерах (src/trenazhery/podibnist.ts).
+//   <PodibniTrykutnyky storony={[4, 6, 8]} k={1.5} dugy={[1, 2, 3]} pidpysySt1={['4', '6', '8']} pidpysySt2={['6', '9', '12']} />
+//   <PodibniTrykutnyky storony={[4, 6, 8]} k={0.5} povorot2={120} dzerkalo2 litery2={['K', 'M', 'N']} pidpysySt2={['?']} />
+//   <PodibniTrykutnyky storony={[4, 6, 8]} storony2={[7, 9, 11]} pidpys="До кожної сторони додали 3 — форма змінилась" />
+import { podibniTrykutnyky, type PodibniOpts } from '../trenazhery/podibnist.ts';
+
+interface Props extends PodibniOpts {
+  /** Підпис під малюнком. */
+  pidpys?: string;
+}
+const { pidpys, ...opts } = Astro.props;
+const svg = podibniTrykutnyky(opts);
+---
+
+<figure class="ill not-content">
+  <div class="ill-scroll" set:html={svg} />
+  {pidpys && <p class="ill-caption" set:html={pidpys} />}
+</figure>

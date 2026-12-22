@@ -112,18 +112,39 @@ export function litera(p: P, t: string, vid: P, k = 0) {
   return napys([p[0] + u[0] * 14, p[1] + u[1] * 14], t, { k, rozmir: 15, kursyv: true });
 }
 
-/** Підпис посередині сторони ab — назовні від точки `vid`. */
-export function pidpysStorony(a: P, b: P, t: string, vid: P, k?: number) {
+/** Підпис посередині сторони ab — назовні від точки `vid`; `dali` — ще трохи далі від сторони (коли на ній рисочки). */
+export function pidpysStorony(a: P, b: P, t: string, vid: P, k?: number, dali = 0) {
   const m = seredyna(a, b);
   const [ux, uy] = odyn(riz(b, a));
   let n: P = [-uy, ux];
   if ((m[0] - vid[0]) * n[0] + (m[1] - vid[1]) * n[1] < 0) n = [uy, -ux];
-  const vidstup = 13 + Math.abs(n[0]) * t.length * 3;
+  const vidstup = 13 + dali + Math.abs(n[0]) * t.length * 3;
   return napys([m[0] + n[0] * vidstup, m[1] + n[1] * vidstup], t, { k });
 }
 
 export function svg(W: number, H: number, opys: string, tilo: string) {
   return `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${opys}">${tilo}</svg>`;
+}
+
+/** Межі малюнка: точки й усі написи (`napys` — по центру точки; ширину оцінюємо за кількістю знаків). */
+export function mezhi(tilo: string, tochky: P[]) {
+  const xs = tochky.map((p) => p[0]);
+  const ys = tochky.map((p) => p[1]);
+  for (const [, x, y, r, t] of tilo.matchAll(/<text x="([-\d.]+)" y="([-\d.]+)" font-size="([\d.]+)"[^>]*>([^<]*)</g)) {
+    const [w, h] = [(t.length * Number(r) * 0.6) / 2, Number(r) / 2];
+    xs.push(Number(x) - w, Number(x) + w);
+    ys.push(Number(y) - h, Number(y) + h);
+  }
+  return { x0: Math.min(...xs), x1: Math.max(...xs), y0: Math.min(...ys), y1: Math.max(...ys) };
+}
+
+/** Посунути частину малюнка. */
+export const posunuty = (tilo: string, dx: number, dy: number) => `<g transform="translate(${f(dx)} ${f(dy)})">${tilo}</g>`;
+
+/** SVG, рамка якого сама охоплює всі точки й написи, тож нічого не обрізається. */
+export function svgZaVmistom(opys: string, tilo: string, tochky: P[], pole = 8) {
+  const m = mezhi(tilo, tochky);
+  return svg(Math.ceil(m.x1 - m.x0 + 2 * pole), Math.ceil(m.y1 - m.y0 + 2 * pole), opys, posunuty(tilo, pole - m.x0, pole - m.y0));
 }
 
 // ——— Форми трикутників ———
