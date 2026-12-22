@@ -1,8 +1,9 @@
 ---
 // Стереометрія (9 клас): прямокутний паралелепіпед ABCDA₁B₁C₁D₁ з виділеними прямими й гранню, площина з точками
 // на ній і поза нею (перпендикуляр, похилі, прямий кут), дві паралельні площини (druha), кілька площин через одну пряму,
-// пряма призма з довільною опуклою основою та її розгортка, піраміда (висота, апофема, призма навколо), циліндр і його
-// розгортка. Невидимі лінії — пунктиром. Малюнок той самий, що в тренажерах (src/trenazhery/prostir.ts).
+// пряма призма з довільною опуклою основою та її розгортка, піраміда (висота, апофема, призма навколо), циліндр, конус
+// і їхні розгортки, куля, складене тіло обертання. Невидимі лінії — пунктиром. Малюнок той самий, що в тренажерах
+// (src/trenazhery/prostir.ts).
 //   <Prostir paralelepiped={{ vydileni: [{ vid: ['A', 'D'], k: 4 }, { vid: ['C', 'C1'], k: 4 }] }} />
 //   <Prostir ploshchyna={{ nazva: 'α', tochky: [{ nazva: 'A', u: 0.4, v: 0.5, h: 0.6 }, { nazva: 'H', u: 0.4, v: 0.5 }], vidrizky: [{ vid: ['A', 'H'] }] }} />
 //   <Prostir paralelepiped={{ hrani: [{ vershyny: ['A', 'B', 'C', 'D'], nazva: 'α', k: 3 }, { vershyny: ['A1', 'B1', 'C1', 'D1'], nazva: 'β', k: 1 }] }} />
@@ -12,11 +13,16 @@
 //   <Prostir piramida={{ osnova: [[-1, -1], [1, -1], [1, 1], [-1, 1]], h: 1.8, vysota: true, apofema: 0, pidpysy: { AB: '6 см' } }} />
 //   <Prostir tsylindr={{ r: 1, h: 1.6, vis: true, pidpysy: { r: 'r', h: 'h' } }} />
 //   <Prostir rozghortkaTsylindra={{ r: 1, h: 1.6, pidpysy: { h: 'h', dovzhyna: 'C = 2πr' } }} />
+//   <Prostir konus={{ r: 3, h: 4, vysota: true, osnovy: true, pidpysy: { r: '3 см', h: '4 см', l: '?' } }} />
+//   <Prostir rozghortkaKonusa={{ r: 0.4, l: 1, nazvy: true, pidpysy: { l: 'l', duha: '2πr', r: 'r' } }} />
+//   <Prostir kulia={{ pidpysy: { r: '6 см' } }} />, <Prostir kulia={{ pivkruh: true }} />
+//   <Prostir kuliaIKruhy />, <Prostir konusKuliaTsylindr />
+//   <Prostir tiloObertannia={{ chastyny: [{ vyd: 'pivkulia', r: 3, pidpysR: '3 см' }, { vyd: 'konus', r: 3, h: 9, pidpysH: '9 см' }] }} />
 import {
-  paralelepiped, piramida, ploshchyna, ploshchynyCherezPriamu, pryzma, rozghortkaPryzmy, rozghortkaTsylindra,
-  tryPerpendykuliarni, tsylindr,
-  type ParalelepipedOpts, type PiramidaOpts, type PloshchynaOpts, type PryzmaOpts, type RozghortkaOpts,
-  type RozghortkaTsylindraOpts, type TsylindrOpts,
+  konus, konusKuliaTsylindr, kulia, kuliaIKruhy, paralelepiped, piramida, ploshchyna, ploshchynyCherezPriamu, pryzma,
+  rozghortkaKonusa, rozghortkaPryzmy, rozghortkaTsylindra, tiloObertannia, tryPerpendykuliarni, tsylindr,
+  type ChastynaTila, type KonusOpts, type KuliaOpts, type ParalelepipedOpts, type PiramidaOpts, type PloshchynaOpts,
+  type PryzmaOpts, type RozghortkaKonusaOpts, type RozghortkaOpts, type RozghortkaTsylindraOpts, type TsylindrOpts,
 } from '../trenazhery/prostir.ts';
 
 interface Props {
@@ -33,31 +39,42 @@ interface Props {
   tsylindr?: TsylindrOpts;
   /** Розгортка циліндра: прямокутник 2πr × h і два круги. */
   rozghortkaTsylindra?: RozghortkaTsylindraOpts;
+  /** Конус з вершиною B і центром основи O: висота, радіус чи діаметр, твірна BA, трикутник AOB, циліндр навколо. */
+  konus?: KonusOpts;
+  /** Розгортка конуса: сектор радіуса l з дугою 2πr і круг-основа. */
+  rozghortkaKonusa?: RozghortkaKonusaOpts;
+  /** Куля: радіус чи діаметр, півкруг, який обертали (pivkruh), циліндр навколо. */
+  kulia?: KuliaOpts;
+  /** Поверхня кулі — чотири круги того самого радіуса. */
+  kuliaIKruhy?: boolean | { r?: string };
+  /** Конус + куля = циліндр (висота 2r): об'єми 1 : 2 : 3. */
+  konusKuliaTsylindr?: boolean | { pidpysy?: string[] };
+  /** Тіло з конусів, циліндрів і півкуль на спільній осі, частини — згори вниз. */
+  tiloObertannia?: { chastyny: ChastynaTila[] };
   /** Три попарно перпендикулярні прямі AB, AC, AD з підписами відрізків. */
   tryPerpendykuliarni?: Record<string, string>;
   pidpys?: string;
 }
 const { pidpys, ...o } = Astro.props;
-const malunok = o.paralelepiped
-  ? paralelepiped(o.paralelepiped)
-  : o.ploshchyna
-    ? ploshchyna(o.ploshchyna)
-    : o.tryPerpendykuliarni
-      ? tryPerpendykuliarni(o.tryPerpendykuliarni)
-      : o.pryzma
-        ? pryzma(o.pryzma)
-        : o.rozghortka
-          ? rozghortkaPryzmy(o.rozghortka)
-          : o.piramida
-            ? piramida(o.piramida)
-            : o.tsylindr
-              ? tsylindr(o.tsylindr)
-              : o.rozghortkaTsylindra
-                ? rozghortkaTsylindra(o.rozghortkaTsylindra)
-                : ploshchynyCherezPriamu(o.cherezPriamu ?? 3);
+
+// Який проп задано, той малюнок і креслимо; без жодного — площини через одну пряму.
+const MALIUNKY = {
+  paralelepiped, ploshchyna, tryPerpendykuliarni, pryzma, rozghortka: rozghortkaPryzmy, piramida, tsylindr,
+  rozghortkaTsylindra, konus, rozghortkaKonusa, kulia, kuliaIKruhy, konusKuliaTsylindr, tiloObertannia,
+};
+const vyd = (Object.keys(MALIUNKY) as (keyof typeof MALIUNKY)[]).find((k) => o[k]);
+const malunok = vyd
+  ? (MALIUNKY[vyd] as (opts: unknown) => string)(o[vyd] === true ? {} : o[vyd])
+  : ploshchynyCherezPriamu(o.cherezPriamu ?? 3);
 ---
 
 <figure class="ill not-content">
   <div class="ill-scroll" set:html={malunok} />
   {pidpys && <p class="ill-caption" set:html={pidpys} />}
 </figure>
+
+<style>
+  .ill-scroll :global(svg) {
+    margin-inline: auto;
+  }
+</style>

@@ -1,6 +1,7 @@
 // Стереометрія (9 клас): прямокутний паралелепіпед ABCDA₁B₁C₁D₁ у косокутній проєкції з виділеними прямими й гранню,
-// площина з точками на ній і поза нею, перпендикуляром і похилими, кілька площин через одну пряму. Невидимі лінії —
-// пунктиром. Також «геометрія» для задач: взаємне розміщення двох прямих і прямої та площини за координатами вершин.
+// площина з точками на ній і поза нею, перпендикуляром і похилими, кілька площин через одну пряму; призма, піраміда,
+// циліндр, конус, куля, складене тіло обертання і розгортки. Невидимі лінії — пунктиром. Також «геометрія» для задач:
+// взаємне розміщення двох прямих і прямої та площини за координатами вершин.
 // Повертає SVG-рядок: його вставляють і компонент Prostir, і тренажери (поле `malunok`). Малюнок не видає відповідь:
 // він показує лише те, що дано в умові. Файл не є генератором: генератори лежать у `<N>-klas/`.
 import { type P, napys, priamyi, svg, tochka, vidrizok } from './trykutnyky.ts';
@@ -813,4 +814,410 @@ export function rozghortkaTsylindra(o: RozghortkaTsylindraOpts) {
     tilo += napys([xt, yb + 12], o.pidpysy.dovzhyna, { k: 2, rozmir: 13 }).replace('<text ', HALO);
   }
   return svg(Math.round(W), Math.round(H), 'Розгортка циліндра: прямокутник — бічна поверхня — і два круги-основи', tilo);
+}
+
+// ——— Конус ———
+
+const SPLIUSHCH = 0.3; // сплющення еліпса основи — той самий кут огляду, що й у циліндра
+const zHalo = (p: P, t: string, o: { k?: number; rozmir?: number; kursyv?: boolean } = {}) =>
+  napys(p, t, { k: 0, rozmir: 12, kursyv: /^[a-z]$/i.test(t), ...o }).replace('<text ', HALO.replace('"4"', '"6.5"'));
+
+/** Дуга еліпса від [x1, y1] до [x2, y2]: velyka — більша з двох дуг, znyzu — іде через нижню (передню) частину. */
+const dugaElipsa = (a: P, b: P, rx: number, ry: number, o: { velyka?: boolean; znyzu?: boolean; shtrykh?: boolean; k?: number; sira?: boolean; tovshch?: number }) =>
+  `<path d="M ${f(a[0])} ${f(a[1])} A ${f(rx)} ${f(ry)} 0 ${o.velyka ? 1 : 0} ${o.znyzu ? 0 : 1} ${f(b[0])} ${f(b[1])}" fill="none" stroke="${o.sira ? 'var(--ill-muted)' : kolir(o.k)}" stroke-width="${o.tovshch ?? (o.shtrykh ? 1.3 : 1.8)}"${o.shtrykh ? ' stroke-dasharray="6 5"' : ''}/>`;
+
+/** Основа тіла обертання, якщо дивитися згори: передня половина суцільна, задня — пунктиром (або вся суцільна чи вся пунктирна). */
+const elipsOsnovy = (cx: number, y: number, rx: number, vyd: 'nyz' | 'verkh' | 'skhovana', sira = false) => {
+  const [a, b, ry]: [P, P, number] = [[cx - rx, y], [cx + rx, y], SPLIUSHCH * rx];
+  const t = sira ? 1.2 : undefined;
+  return dugaElipsa(a, b, rx, ry, { znyzu: true, shtrykh: vyd === 'skhovana', sira, tovshch: t })
+    + dugaElipsa(a, b, rx, ry, { shtrykh: vyd !== 'verkh', sira, tovshch: t });
+};
+const zalyvkaElipsa = (cx: number, y: number, rx: number, k = 1, prozorist = 0.14) =>
+  `<ellipse cx="${f(cx)}" cy="${f(y)}" rx="${f(rx)}" ry="${f(SPLIUSHCH * rx)}" fill="${kolir(k)}" fill-opacity="${prozorist}" stroke="none"/>`;
+const siryi = (a: P, b: P, shtrykh = false) =>
+  `<line x1="${f(a[0])}" y1="${f(a[1])}" x2="${f(b[0])}" y2="${f(b[1])}" stroke="var(--ill-muted)" stroke-width="1.2"${shtrykh ? ' stroke-dasharray="4 4"' : ''}/>`;
+
+/** Стрілка обертання навколо вертикальної осі: сплющене коло з вістрям, центр — [x, y]. */
+const strilkaObertannia = ([x, y]: P, rx = 17) => {
+  const [ry, g] = [rx * SPLIUSHCH, 0.35];
+  const [a, b]: P[] = [[x - rx * Math.cos(g), y - ry * Math.sin(g)], [x + rx * Math.cos(g), y - ry * Math.sin(g)]];
+  const n = Math.atan2(ry * Math.cos(g), rx * Math.sin(g)); // напрям «назад» уздовж дуги біля вістря
+  const vus = (d: number) => `L ${f(b[0] + 7 * Math.cos(n + d))} ${f(b[1] + 7 * Math.sin(n + d))} M ${f(b[0])} ${f(b[1])}`;
+  return dugaElipsa(a, b, rx, ry, { velyka: true, znyzu: true, k: 4, tovshch: 1.6 })
+    + `<path d="M ${f(b[0])} ${f(b[1])} ${vus(0.55)} ${vus(-0.55)}" fill="none" stroke="var(--ill-4)" stroke-width="1.6" stroke-linecap="round"/>`;
+};
+
+export interface KonusOpts {
+  r: number;
+  h: number;
+  /** Підписи: висота BO, радіус OA (або діаметр основи замість нього), твірна BA. Невідоме — «?». */
+  pidpysy?: { h?: string; r?: string; d?: string; l?: string };
+  /** Провести висоту BO (пунктиром, з прямим кутом при O). */
+  vysota?: boolean;
+  /** Букви: B — вершина, O — центр основи, A — точка кола основи. */
+  nazvy?: boolean;
+  /** Зафарбувати прямокутний трикутник AOB, обертанням якого утворено конус. */
+  trykutnyk?: boolean;
+  /** Виділити відрізок товстою лінією (для завдань «як називають цей відрізок»). */
+  vydileno?: 'BO' | 'OA' | 'BA';
+  /** Зафарбувати основу й бічну поверхню. */
+  osnovy?: boolean;
+  /** Циліндр з тією самою основою і висотою (тонкими сірими лініями). */
+  tsylindr?: boolean;
+  W?: number;
+}
+
+/** Конус: трикутник AOB лежить у площині малюнка, тож прямий кут, катети r і h та гіпотенузу-твірну l видно без спотворень. */
+export function konus(o: KonusOpts) {
+  const { r, h } = o;
+  const p = o.pidpysy ?? {};
+  const W0 = o.W ?? 300;
+  const poleX = 34;
+  const k = Math.min((W0 - 2 * poleX) / (2 * r), 190 / (h + SPLIUSHCH * r));
+  const [rx, ry] = [r * k, SPLIUSHCH * r * k];
+  const verkh = o.trykutnyk ? 40 : 28 + (o.tsylindr ? Math.max(0, ry - 12) : 0);
+  const vuzka = ry < 19 && Boolean(p.r || p.d); // у вузьку основу напис не вміщується — ставимо під нею
+  const W = 2 * rx + 2 * poleX;
+  const H = verkh + h * k + ry + (vuzka ? 26 : 14);
+  const cx = W / 2;
+  const [B, O, A]: P[] = [[cx, verkh], [cx, verkh + h * k], [cx + rx, verkh + h * k]];
+  const Al: P = [cx - rx, O[1]];
+  const tvirna = Boolean(p.l || o.nazvy || o.trykutnyk || o.vydileno);
+  // Контур — дотичні з вершини до еліпса основи; праворуч, якщо проведено твірну BA, контуром служить вона сама.
+  const t = Math.min(0.95, ry / (h * k));
+  const Tl: P = [cx - rx * Math.sqrt(1 - t * t), O[1] - ry * t];
+  const Tr: P = tvirna ? A : [cx + rx * Math.sqrt(1 - t * t), O[1] - ry * t];
+  const opys = ['Конус'];
+  let tilo = '';
+  if (o.tsylindr) {
+    tilo += elipsOsnovy(cx, B[1], rx, 'verkh', true) + siryi([cx - rx, B[1]], Al) + siryi([cx + rx, B[1]], A);
+    opys.push('усередині циліндра з тією самою основою і висотою');
+  }
+  if (o.osnovy) {
+    tilo += zalyvkaElipsa(cx, O[1], rx);
+    tilo += `<path d="M ${f(Tl[0])} ${f(Tl[1])} L ${f(B[0])} ${f(B[1])} L ${f(Tr[0])} ${f(Tr[1])} A ${f(rx)} ${f(ry)} 0 1 1 ${f(Tl[0])} ${f(Tl[1])} Z" fill="var(--ill-3)" fill-opacity="0.12" stroke="none"/>`;
+  }
+  if (o.trykutnyk) {
+    tilo += `<path d="M ${f(A[0])} ${f(A[1])} L ${f(O[0])} ${f(O[1])} L ${f(B[0])} ${f(B[1])} Z" fill="var(--ill-2)" fill-opacity="0.2" stroke="none"/>`;
+    opys.push('трикутник AOB, який обертали навколо катета BO, зафарбовано');
+    tilo += vidrizok([cx, B[1] - 34], B, { k: 4, tovshch: 1.4, shtrykh: true }) + strilkaObertannia([cx, B[1] - 22]);
+  }
+  tilo += dugaElipsa(Tl, Tr, rx, ry, { velyka: true, znyzu: true });
+  tilo += dugaElipsa(Tl, Tr, rx, ry, { shtrykh: true });
+  tilo += vidrizok(B, Tl, { k: 0, tovshch: 1.8 });
+  const vyd = (v: 'BO' | 'OA' | 'BA') => o.vydileno === v;
+  const kol = (v: 'BO' | 'OA' | 'BA', k0: number) => (o.vydileno ? (vyd(v) ? 2 : 0) : k0);
+  tilo += vidrizok(B, Tr, tvirna ? { k: kol('BA', p.l || o.trykutnyk ? 2 : 0), tovshch: vyd('BA') ? 4 : o.vydileno ? 1.8 : 2.2 } : { k: 0, tovshch: 1.8 });
+  if (o.vysota || p.h || o.vydileno) {
+    tilo += vidrizok(B, O, { k: kol('BO', 4), tovshch: vyd('BO') ? 4 : 1.5, shtrykh: !vyd('BO') });
+    tilo += priamyi(O, B, A, kol('BO', 4));
+  }
+  if (p.d) {
+    tilo += vidrizok(Al, A, { k: 1, tovshch: 1.8 });
+    tilo += zHalo([cx, O[1] + (vuzka ? ry + 11 : Math.max(9, ry * 0.5))], p.d);
+    opys.push(`діаметр основи ${p.d}`);
+  } else if (p.r || o.nazvy || o.trykutnyk || o.vydileno) {
+    tilo += vidrizok(O, A, { k: kol('OA', 1), tovshch: vyd('OA') ? 4 : 1.8 });
+    if (p.r) {
+      tilo += zHalo([cx + rx / 2, O[1] + (vuzka ? ry + 11 : Math.max(9, ry * 0.45))], p.r);
+      opys.push(`радіус основи ${p.r}`);
+    }
+  }
+  if (p.h) {
+    // У плаского конуса — вище, щоб підпис не ліг на задню дугу основи.
+    tilo += zHalo([cx - 7 - p.h.length * 3.5, Math.max(B[1] + h * k * 0.4, Math.min(B[1] + h * k * 0.58, O[1] - ry - 11))], p.h);
+    opys.push(`висота ${p.h}`);
+  }
+  if (p.l) {
+    const dl = Math.hypot(rx, h * k);
+    const [nx, ny] = [(h * k) / dl, -rx / dl];
+    const v = 6 + nx * p.l.length * 3.5 + Math.abs(ny) * 8;
+    tilo += zHalo([cx + rx * 0.5 + nx * v, B[1] + h * k * 0.5 + ny * v], p.l);
+    opys.push(`твірна ${p.l}`);
+  }
+  if (o.vydileno) opys.push(`виділено відрізок ${o.vydileno}`);
+  if (o.nazvy || o.vydileno) {
+    const l = (q: P, dx: number, dy: number, b: string) => tochka(q) + zHalo([q[0] + dx, q[1] + dy], b, { rozmir: 14, kursyv: true });
+    tilo += (o.trykutnyk ? l(B, 14, -2, 'B') : l(B, 0, -13, 'B')) + l(O, -12, 10, 'O') + l(A, 13, 3, 'A');
+    if (!o.vydileno) opys.push('B — вершина, O — центр основи, A — точка кола основи');
+  }
+  return svg(Math.round(W), Math.round(H), opys.join('; '), tilo);
+}
+
+export interface RozghortkaKonusaOpts {
+  r: number;
+  /** Твірна (радіус сектора); має бути більшою за r. */
+  l: number;
+  /** Підписи: твірна — біля сторони сектора, duha — під дугою, r — у крузі-основі. */
+  pidpysy?: { l?: string; duha?: string; r?: string };
+  /** Підписати вершину конуса B — тепер це центр сектора. */
+  nazvy?: boolean;
+  W?: number;
+}
+
+/** Розгортка конуса: сектор радіуса l з дугою завдовжки 2πr і круг-основа. Дуга й коло основи — одного кольору: вони рівні. */
+export function rozghortkaKonusa(o: RozghortkaKonusaOpts) {
+  const { r, l } = o;
+  const p = o.pidpysy ?? {};
+  const W0 = o.W ?? 300;
+  const pol = (Math.PI * r) / l; // половина кута сектора: 2πr : l — весь кут у радіанах
+  const pivshyr = pol >= Math.PI / 2 ? l : l * Math.sin(pol);
+  const verkhY = Math.min(0, l * Math.cos(pol));
+  const pole = { x: 16 + (p.l && pol < Math.PI / 2 ? p.l.length * 4 : 0), t: o.nazvy ? 26 : 12, b: 12 };
+  const k = Math.min((W0 - 2 * pole.x) / (2 * pivshyr), 250 / (l + 2 * r - verkhY));
+  const W = 2 * pivshyr * k + 2 * pole.x;
+  const H = (l + 2 * r - verkhY) * k + pole.t + pole.b;
+  const S: P = [W / 2, pole.t - verkhY * k];
+  const naDuzi = (kut: number, d = 0): P => [S[0] + (l * k + d) * Math.sin(kut), S[1] + (l * k + d) * Math.cos(kut)];
+  const [P1, P2] = [naDuzi(-pol), naDuzi(pol)];
+  const velyka = pol > Math.PI / 2;
+  const L = f(l * k);
+  let tilo = `<path d="M ${f(S[0])} ${f(S[1])} L ${f(P1[0])} ${f(P1[1])} A ${L} ${L} 0 ${velyka ? 1 : 0} 0 ${f(P2[0])} ${f(P2[1])} Z" fill="var(--ill-3)" fill-opacity="0.18" stroke="none"/>`;
+  tilo += vidrizok(S, P1, { k: 2, tovshch: 2 }) + vidrizok(S, P2, { k: 2, tovshch: 2 });
+  const C: P = [S[0], S[1] + (l + r) * k];
+  tilo += `<circle cx="${f(C[0])}" cy="${f(C[1])}" r="${f(r * k)}" fill="var(--ill-1)" fill-opacity="0.18" stroke="var(--ill-1)" stroke-width="2.2"/>`;
+  tilo += dugaElipsa(P1, P2, l * k, l * k, { velyka, znyzu: true, k: 1, tovshch: 2.6 });
+  tilo += tochka(S);
+  const opys = ['Розгортка конуса: сектор — бічна поверхня — і круг-основа'];
+  if (o.nazvy) tilo += zHalo([S[0], S[1] - 13], 'B', { rozmir: 14, kursyv: true });
+  if (p.r) {
+    tilo += tochka(C) + vidrizok(C, [C[0] + r * k, C[1]], { k: 1, tovshch: 1.8 });
+    tilo += zHalo([C[0] + (r * k) / 2, C[1] - 9], p.r);
+    opys.push(`радіус основи ${p.r}`);
+  }
+  if (p.l) {
+    // Підпис твірної — назовні від сектора, біля лівої сторони (у великого сектора — над нею).
+    const s: P = [(S[0] + P1[0]) / 2, (S[1] + P1[1]) / 2];
+    const [nx, ny] = [-Math.cos(pol), -Math.sin(pol)];
+    const v = 6 + Math.abs(nx) * p.l.length * 3.6 + Math.abs(ny) * 8;
+    tilo += zHalo([s[0] + nx * v, s[1] + ny * v], p.l);
+    opys.push(`радіус сектора ${p.l}`);
+  }
+  if (p.duha) {
+    const q = naDuzi(-pol * 0.58, 12);
+    tilo += zHalo([Math.max(p.duha.length * 3.7 + 2, q[0] - p.duha.length * 2.2), q[1] + 4], p.duha, { k: 1, rozmir: 13 });
+    opys.push(`дуга сектора ${p.duha}`);
+  }
+  return svg(Math.round(W), Math.round(H), opys.join('; '), tilo);
+}
+
+// ——— Куля ———
+
+export interface KuliaOpts {
+  /** Підпис радіуса або діаметра. Невідоме — «?». */
+  pidpysy?: { r?: string; d?: string };
+  /** Півкруг, обертанням якого навколо діаметра AB утворено кулю, з буквами A, B, C, O. */
+  pivkruh?: boolean;
+  /** Циліндр, у який куля щільно входить: той самий радіус, висота — діаметр кулі (тонкими сірими лініями). */
+  tsylindr?: boolean;
+  W?: number;
+}
+
+const kuliaTilo = (c: P, R: number) =>
+  `<circle cx="${f(c[0])}" cy="${f(c[1])}" r="${f(R)}" fill="var(--ill-3)" fill-opacity="0.12" stroke="var(--ill-ink)" stroke-width="1.8"/>`;
+
+/** Куля з центром O: «екватор» (задня половина пунктиром) і радіус чи діаметр — або півкруг, який обертали. */
+export function kulia(o: KuliaOpts = {}) {
+  const p = o.pidpysy ?? {};
+  const R = Math.min(82, ((o.W ?? 300) - 80) / 2);
+  const poleX = 40;
+  const verkh = o.pivkruh ? 42 : o.tsylindr ? 16 + SPLIUSHCH * R : 14;
+  const W = 2 * R + 2 * poleX;
+  const H = 2 * R + verkh + (o.pivkruh ? 26 : verkh);
+  const O: P = [W / 2, verkh + R];
+  const opys = ['Куля'];
+  let tilo = '';
+  if (o.tsylindr) {
+    tilo += elipsOsnovy(O[0], O[1] - R, R, 'verkh', true) + elipsOsnovy(O[0], O[1] + R, R, 'nyz', true);
+    tilo += siryi([O[0] - R, O[1] - R], [O[0] - R, O[1] + R]) + siryi([O[0] + R, O[1] - R], [O[0] + R, O[1] + R]);
+    opys.push('у циліндрі, який вона щільно заповнює: торкається обох основ і бічної поверхні');
+  }
+  tilo += kuliaTilo(O, R);
+  if (o.pivkruh) {
+    // Вигляд збоку: вісь обертання AB вертикальна, півкруг повернуто до нас — його дуга сплющена.
+    const m = 0.42 * R;
+    const [A, B]: P[] = [[O[0], O[1] - R], [O[0], O[1] + R]];
+    tilo += `<path d="M ${f(A[0])} ${f(A[1])} A ${f(m)} ${f(R)} 0 0 0 ${f(B[0])} ${f(B[1])}" fill="var(--ill-1)" fill-opacity="0.22" stroke="var(--ill-ink)" stroke-width="1.6"/>`;
+    tilo += `<path d="M ${f(A[0])} ${f(A[1])} A ${f(m)} ${f(R)} 0 0 1 ${f(B[0])} ${f(B[1])}" fill="none" stroke="var(--ill-ink)" stroke-width="1.3" stroke-dasharray="6 5"/>`;
+    tilo += vidrizok([A[0], A[1] - 34], [B[0], B[1] + 20], { k: 4, tovshch: 1.4, shtrykh: true }) + strilkaObertannia([A[0], A[1] - 24]);
+    const g = 0.55;
+    const C: P = [O[0] - m * Math.cos(g), O[1] + R * Math.sin(g)];
+    tilo += vidrizok(O, C, { k: 2, tovshch: 2 });
+    if (p.r) tilo += zHalo([(O[0] + C[0]) / 2 - 4, (O[1] + C[1]) / 2 - 11], p.r);
+    const l = (q: P, dx: number, dy: number, b: string) => tochka(q) + zHalo([q[0] + dx, q[1] + dy], b, { rozmir: 14, kursyv: true });
+    tilo += l(A, 13, -9, 'A') + l(B, 13, 10, 'B') + l(C, -12, 8, 'C') + l(O, 13, 2, 'O');
+    opys.push('утворена обертанням півкруга навколо діаметра AB; O — центр, OC — радіус');
+  } else {
+    tilo += zalyvkaElipsa(O[0], O[1], R, 1, 0.14) + elipsOsnovy(O[0], O[1], R, 'nyz');
+    if (p.d) {
+      tilo += vidrizok([O[0] - R, O[1]], [O[0] + R, O[1]], { k: 2, tovshch: 2 });
+      tilo += zHalo([O[0], O[1] - 10], p.d) + tochka(O);
+      opys.push(`діаметр ${p.d}`);
+    } else {
+      if (p.r) {
+        tilo += vidrizok(O, [O[0] + R, O[1]], { k: 2, tovshch: 2 });
+        tilo += zHalo([O[0] + R / 2, O[1] - 10], p.r);
+        opys.push(`радіус ${p.r}`);
+      }
+      tilo += tochka(O);
+    }
+  }
+  return svg(Math.round(W), Math.round(H), opys.join('; '), tilo);
+}
+
+/** Поверхня кулі — чотири круги того самого радіуса: дослід з апельсиновою шкіркою. */
+export function kuliaIKruhy(o: { r?: string; W?: number } = {}) {
+  const W = o.W ?? 316;
+  const R = (W - 56) / 6.2;
+  const r = o.r ?? 'r';
+  const H = 4 * R + 6 + 20;
+  const yc = H / 2;
+  const K: P = [8 + R, yc];
+  let tilo = kuliaTilo(K, R) + zalyvkaElipsa(K[0], K[1], R, 1, 0.22) + elipsOsnovy(K[0], K[1], R, 'nyz');
+  tilo += vidrizok(K, [K[0] + R, K[1]], { k: 2, tovshch: 2 }) + tochka(K) + zHalo([K[0] + R / 2, K[1] - 9], r);
+  tilo += napys([8 + 2 * R + 17, yc], '=', { k: 0, rozmir: 22 });
+  const x0 = 8 + 2 * R + 34;
+  for (const [i, j] of [[0, 0], [1, 0], [0, 1], [1, 1]]) {
+    const c: P = [x0 + R + i * (2 * R + 6), 10 + R + j * (2 * R + 6)];
+    tilo += `<circle cx="${f(c[0])}" cy="${f(c[1])}" r="${f(R)}" fill="var(--ill-1)" fill-opacity="0.2" stroke="var(--ill-1)" stroke-width="1.8"/>`;
+    tilo += vidrizok(c, [c[0] + R, c[1]], { k: 2, tovshch: 2 }) + tochka(c) + zHalo([c[0] + R / 2, c[1] - 9], r);
+  }
+  return svg(Math.round(x0 + 4 * R + 6 + 8), Math.round(H), 'Поверхню кулі покривають чотири круги того самого радіуса', tilo);
+}
+
+/** Конус + куля = циліндр: радіус у всіх r, висота конуса й циліндра 2r; об'єми відносяться як 1 : 2 : 3. */
+export function konusKuliaTsylindr(o: { W?: number; pidpysy?: string[] } = {}) {
+  const W = o.W ?? 316;
+  const prom = 26;
+  const R = (W - 2 * prom - 16) / 6;
+  const ry = SPLIUSHCH * R;
+  const [yT, yB] = [10 + ry, 10 + ry + 2 * R];
+  const xs = [0, 1, 2].map((i) => 8 + R + i * (2 * R + prom));
+  const H = yB + ry + 44;
+  let tilo = '';
+  // Конус.
+  tilo += zalyvkaElipsa(xs[0], yB, R);
+  tilo += `<path d="M ${f(xs[0] - R)} ${f(yB)} L ${f(xs[0])} ${f(yT)} L ${f(xs[0] + R)} ${f(yB)} A ${f(R)} ${f(ry)} 0 0 1 ${f(xs[0] - R)} ${f(yB)} Z" fill="var(--ill-2)" fill-opacity="0.22" stroke="none"/>`;
+  tilo += elipsOsnovy(xs[0], yB, R, 'nyz') + vidrizok([xs[0], yT], [xs[0] - R, yB], { k: 0, tovshch: 1.8 }) + vidrizok([xs[0], yT], [xs[0] + R, yB], { k: 0, tovshch: 1.8 });
+  // Куля.
+  tilo += `<circle cx="${f(xs[1])}" cy="${f(yT + R)}" r="${f(R)}" fill="var(--ill-1)" fill-opacity="0.24" stroke="var(--ill-ink)" stroke-width="1.8"/>`;
+  tilo += elipsOsnovy(xs[1], yT + R, R, 'nyz');
+  // Циліндр: нижня третина — кольору конуса, решта — кольору кулі.
+  const ym = yB - (2 * R) / 3;
+  const smuha = (y1: number, y2: number, k: number, prozorist: number) =>
+    `<path d="M ${f(xs[2] - R)} ${f(y1)} L ${f(xs[2] - R)} ${f(y2)} A ${f(R)} ${f(ry)} 0 0 0 ${f(xs[2] + R)} ${f(y2)} L ${f(xs[2] + R)} ${f(y1)} A ${f(R)} ${f(ry)} 0 0 1 ${f(xs[2] - R)} ${f(y1)} Z" fill="${kolir(k)}" fill-opacity="${prozorist}" stroke="none"/>`;
+  tilo += smuha(ym, yB, 2, 0.24) + smuha(yT, ym, 1, 0.26) + zalyvkaElipsa(xs[2], yT, R, 1, 0.14);
+  tilo += dugaElipsa([xs[2] - R, ym], [xs[2] + R, ym], R, ry, { znyzu: true, tovshch: 1.2 });
+  tilo += elipsOsnovy(xs[2], yB, R, 'nyz') + elipsOsnovy(xs[2], yT, R, 'verkh');
+  tilo += vidrizok([xs[2] - R, yT], [xs[2] - R, yB], { k: 0, tovshch: 1.8 }) + vidrizok([xs[2] + R, yT], [xs[2] + R, yB], { k: 0, tovshch: 1.8 });
+  tilo += napys([(xs[0] + xs[1]) / 2, yT + R], '+', { k: 0, rozmir: 22 }) + napys([(xs[1] + xs[2]) / 2, yT + R], '=', { k: 0, rozmir: 22 });
+  const niz = o.pidpysy ?? ['1 частина', '2 частини', '3 частини'];
+  const TILA = ['конус', 'куля', 'циліндр'];
+  TILA.forEach((t, i) => {
+    tilo += napys([xs[i], yB + ry + 14], t, { k: 0, rozmir: 13 }) + napys([xs[i], yB + ry + 31], niz[i], { k: 0, rozmir: 12 });
+  });
+  return svg(W, Math.round(H), `Конус і куля разом мають такий об'єм, як циліндр. Радіус у всіх однаковий, висота конуса й циліндра — діаметр кулі. ${TILA.map((t, i) => (niz[i] ? `${t} — ${niz[i]}` : t)).join(', ')}`, tilo);
+}
+
+// ——— Складене тіло обертання ———
+
+export interface ChastynaTila {
+  vyd: 'konus' | 'tsylindr' | 'pivkulia';
+  /** Радіус основи. */
+  r: number;
+  /** Висота; у півкулі не вказуємо — вона дорівнює радіусу. */
+  h?: number;
+  /** Підпис висоти — збоку, розмірною лінією. */
+  pidpysH?: string;
+  /** Підпис радіуса чи діаметра на основі цієї частини. */
+  pidpysR?: string;
+  pidpysD?: string;
+}
+
+/**
+ * Тіло з конусів, циліндрів і півкуль на спільній осі: частини — згори вниз. Перший конус чи півкуля — вершиною вгору,
+ * останні — донизу, між ними лише циліндри. Нижня частина не ширша за верхню: те, що закриває край верхньої, — пунктиром.
+ */
+export function tiloObertannia(o: { chastyny: ChastynaTila[]; W?: number }) {
+  const ch = o.chastyny;
+  const n = ch.length;
+  const W0 = o.W ?? 300;
+  const vysoty = ch.map((c) => (c.vyd === 'pivkulia' ? c.r : c.h ?? 1));
+  const Rmax = Math.max(...ch.map((c) => c.r));
+  const zboku = Math.max(0, ...ch.map((c) => (c.pidpysH ? c.pidpysH.length * 7.2 + 26 : 0)));
+  const suma = vysoty.reduce((a, b) => a + b, 0);
+  const zverkhu = ch[0].vyd === 'tsylindr' ? SPLIUSHCH * ch[0].r : 0;
+  const znyzu = ch[n - 1].vyd === 'tsylindr' ? SPLIUSHCH * ch[n - 1].r : 0;
+  const k = Math.min((W0 - 2 * Math.max(16, zboku)) / (2 * Rmax), 230 / (suma + zverkhu + znyzu));
+  const pole = Math.max(16, zboku);
+  const W = 2 * Rmax * k + 2 * pole;
+  const H = (suma + zverkhu + znyzu) * k + 28;
+  const cx = W / 2;
+  const rivni = [14 + zverkhu * k];
+  for (const v of vysoty) rivni.push(rivni[rivni.length - 1] + v * k);
+  const NAZVA = { konus: 'конус', tsylindr: 'циліндр', pivkulia: 'півкуля' };
+  let zal = '';
+  let lin = '';
+  let pid = '';
+  const zeleno = 'fill="var(--ill-3)" fill-opacity="0.12" stroke="none"';
+  ch.forEach((c, i) => {
+    const [y1, y2, rx] = [rivni[i], rivni[i + 1], c.r * k];
+    const dohory = i === 0 && c.vyd !== 'tsylindr';
+    const [l, p] = [cx - rx, cx + rx];
+    // Бік нижчої, вужчої частини починається під краєм верхньої: до краю — пунктир.
+    const Rv = i > 0 ? ch[i - 1].r : 0;
+    const skhov = Rv > c.r + 1e-9 ? SPLIUSHCH * k * Math.sqrt(Rv * Rv - c.r * c.r) : 0;
+    const bik = (a: P, b: P) => {
+      if (!skhov) return vidrizok(a, b, { k: 0, tovshch: 1.8 });
+      const t = Math.min(1, Math.max(0, y1 + skhov - a[1]) / (b[1] - a[1]));
+      const s: P = [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+      return vidrizok(a, s, { k: 0, tovshch: 1.3, shtrykh: true }) + vidrizok(s, b, { k: 0, tovshch: 1.8 });
+    };
+    if (c.vyd === 'tsylindr') {
+      const dno = i === n - 1 ? `A ${f(rx)} ${f(SPLIUSHCH * rx)} 0 0 0 ${f(p)} ${f(y2)}` : `L ${f(p)} ${f(y2)}`;
+      zal += `<path d="M ${f(l)} ${f(y1)} L ${f(l)} ${f(y2)} ${dno} L ${f(p)} ${f(y1)} Z" ${zeleno}/>`;
+      if (i === 0) zal += zalyvkaElipsa(cx, y1, rx, 1, 0.2);
+      if (i === n - 1) zal += zalyvkaElipsa(cx, y2, rx, 1, 0.12);
+      lin += bik([l, y1], [l, y2]) + bik([p, y1], [p, y2]);
+      if (i === 0) lin += elipsOsnovy(cx, y1, rx, 'verkh');
+      if (i === n - 1) lin += elipsOsnovy(cx, y2, rx, 'nyz');
+    } else if (c.vyd === 'konus') {
+      // Контур — дотичні з вершини до еліпса основи, як в окремого конуса.
+      const [v, yo]: [P, number] = dohory ? [[cx, y1], y2] : [[cx, y2], y1];
+      const ry = SPLIUSHCH * rx;
+      const t = Math.min(0.95, ry / (y2 - y1));
+      const [dx, dy] = [rx * Math.sqrt(1 - t * t), dohory ? -ry * t : ry * t];
+      const [Tl, Tr]: P[] = [[cx - dx, yo + dy], [cx + dx, yo + dy]];
+      zal += `<path d="M ${[[l, yo], Tl, v, Tr, [p, yo]].map(([a, b]) => `${f(a)} ${f(b)}`).join(' L ')} Z" ${zeleno}/>`;
+      lin += bik(Tl, v) + bik(Tr, v);
+      if (dohory) lin += dugaElipsa([l, yo], Tl, rx, ry, {}) + dugaElipsa(Tr, [p, yo], rx, ry, {});
+    } else {
+      const yo = dohory ? y2 : y1;
+      const d = `M ${f(l)} ${f(yo)} A ${f(rx)} ${f(rx)} 0 0 ${dohory ? 1 : 0} ${f(p)} ${f(yo)}`;
+      zal += `<path d="${d} Z" ${zeleno}/>`;
+      lin += `<path d="${d}" fill="none" stroke="var(--ill-ink)" stroke-width="1.8"/>`;
+    }
+    // Стик з наступною частиною.
+    if (i < n - 1) {
+      const [Ru, Rd] = [c.r * k, ch[i + 1].r * k];
+      zal += zalyvkaElipsa(cx, y2, Math.max(Ru, Rd));
+      lin += elipsOsnovy(cx, y2, Ru, 'nyz');
+      if (Rd < Ru - 0.5) lin += elipsOsnovy(cx, y2, Rd, 'skhovana');
+    }
+    // Підписи: радіус чи діаметр — на основі, висота — розмірною лінією праворуч.
+    const yo = i === n - 1 && n > 1 ? y1 : y2;
+    if (c.pidpysD) {
+      pid += vidrizok([l, yo], [p, yo], { k: 2, tovshch: 2 }) + zHalo([cx, yo - 9], c.pidpysD);
+    } else if (c.pidpysR) {
+      pid += vidrizok([cx, yo], [p, yo], { k: 2, tovshch: 2 }) + tochka([cx, yo]) + zHalo([cx + rx / 2, yo - 9], c.pidpysR);
+    }
+    if (c.pidpysH) {
+      const x = cx + Rmax * k + 12;
+      pid += siryi([x, y1 + 1], [x, y2 - 1]) + siryi([x - 4, y1 + 1], [x + 4, y1 + 1]) + siryi([x - 4, y2 - 1], [x + 4, y2 - 1]);
+      pid += zHalo([x + 8 + c.pidpysH.length * 3.5, (y1 + y2) / 2], c.pidpysH);
+    }
+  });
+  const opys = ch.map((c) => [NAZVA[c.vyd], c.pidpysR && `радіус ${c.pidpysR}`, c.pidpysD && `діаметр ${c.pidpysD}`, c.pidpysH && `висота ${c.pidpysH}`].filter(Boolean).join(', '));
+  return svg(Math.round(W), Math.round(H), `Тіло згори вниз: ${opys.join('; ')}`, zal + lin + pid);
 }

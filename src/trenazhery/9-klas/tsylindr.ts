@@ -2,16 +2,9 @@
 // завдовжки з довжину кола основи), повна 2πr(h + r), об'єм πr²h; відповідь — число у віконці □π. Пастки: діаметр
 // замість радіуса, резервуар без кришки, у скільки разів зміниться об'єм, обертання прямокутника навколо сторони.
 // Прикладні задачі: мензурка з деталлю, бочка в літрах, фарба для бака (π ≈ 3,14).
-import { skilky, tdes, type Henerator, type TrenZavdannia, type Vypadok } from '../dopomoha.ts';
+import { kPi, raziv, skilky, tdes, zPi, type Henerator, type TrenZavdannia, type Vypadok } from '../dopomoha.ts';
 import { rozghortkaTsylindra, tsylindr } from '../prostir.ts';
 
-const VIKNO = '$\\square$';
-const zPi = (nazva: string, k: number, od: string): Pick<TrenZavdannia, 'vidpovid' | 'vyraz' | 'nevidome'> => ({
-  vyraz: `$${nazva} = \\square\\pi$ ${od}`,
-  vidpovid: k,
-  nevidome: VIKNO,
-});
-const kPi = (k: number) => (k === 1 ? '\\pi' : `${k}\\pi`);
 /** Пропорції малюнка: висота відносно радіуса в межах 0,8–3, щоб циліндр не був ні «монетою», ні «олівцем». */
 const vyglyad = (r: number, h: number) => ({ r: 1, h: Math.min(3, Math.max(0.8, h / r)) });
 
@@ -97,15 +90,15 @@ function razy(r: Vypadok): TrenZavdannia {
   const [shcho, yak] = vyd === 'rV' ? ['Радіус основи', 'об\'єм'] : vyd === 'hV' ? ['Висоту', 'об\'єм'] : ['Радіус основи', 'площа бічної поверхні'];
   const vid = vyd === 'rV' ? k * k : k;
   return {
-    pytannia: `${shcho} циліндра збільшили в $${k}$ рази, а ${vyd === 'hV' ? 'радіус' : 'висоту'} не змінили. У скільки разів збільшилася ${yak === 'об\'єм' ? 'його місткість (об\'єм)' : 'площа його бічної поверхні'}?`,
+    pytannia: `${shcho} циліндра збільшили в $${k}$ ${raziv(k)}, а ${vyd === 'hV' ? 'радіус' : 'висоту'} не змінили. У скільки разів збільшилася ${yak === 'об\'єм' ? 'його місткість (об\'єм)' : 'площа його бічної поверхні'}?`,
     vidpovid: vid,
     pidkazka: vyd === 'rS' ? 'Подивись, у якому степені радіус входить у $2\\pi r h$.' : 'Подивись, у якому степені змінена величина входить у $\\pi r^2 h$.',
     rozviazok:
       vyd === 'rV'
-        ? `$\\pi (${k}r)^2 h = ${k * k}\\pi r^2 h$ — радіус у квадраті, тож у $${k * k}$ разів, а не в $${k}$.`
+        ? `$\\pi (${k}r)^2 h = ${k * k}\\pi r^2 h$ — радіус у квадраті, тож у $${k * k}$ ${raziv(k * k)}, а не в $${k}$.`
         : vyd === 'hV'
-          ? `$\\pi r^2 \\cdot ${k}h = ${k}\\pi r^2 h$ — у $${k}$ рази.`
-          : `$2\\pi \\cdot ${k}r \\cdot h = ${k} \\cdot 2\\pi r h$ — у $${k}$ рази.`,
+          ? `$\\pi r^2 \\cdot ${k}h = ${k}\\pi r^2 h$ — у $${k}$ ${raziv(k)}.`
+          : `$2\\pi \\cdot ${k}r \\cdot h = ${k} \\cdot 2\\pi r h$ — у $${k}$ ${raziv(k)}.`,
   };
 }
 
