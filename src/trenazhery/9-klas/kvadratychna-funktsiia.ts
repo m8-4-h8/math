@@ -81,7 +81,8 @@ function ordynata(r: Vypadok): TrenZavdannia {
 // ——— Рівень 2: властивості ———
 
 function naiZnachennia(r: Vypadok): TrenZavdannia {
-  const p = parabola(r, 3, 4, 9);
+  let p = parabola(r, 3, 4, 9);
+  while (new Set([p.yv, p.c, p.xv, -p.yv]).size < 3) p = parabola(r, 3, 4, 9); // щоб вистачило різних варіантів
   const naibilshe = r.shans();
   const isnuie = naibilshe === p.a < 0;
   const pravylna = isnuie ? ch(p.yv) : NE_ISNUIE;

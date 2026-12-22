@@ -5,6 +5,7 @@ import remarkMath from 'remark-math';
 import rehypeKatex from 'rehype-katex';
 import { unified } from '@astrojs/markdown-remark';
 import rehypePoshukFormul from './src/poshuk-formul.mjs';
+import rehypePerenosyFormul from './src/perenosy-formul.mjs';
 import { meniuKlasu, papkyKlasiv, znachokKlasu } from './src/klasy.mjs';
 
 export default defineConfig({
@@ -27,8 +28,9 @@ export default defineConfig({
   },
   markdown: {
     // Формули: $...$ у рядку та $$...$$ окремим блоком. rehypePoshukFormul — щоб формули в пошуку
-    // не дублювались тричі (див. src/poshuk-formul.mjs).
-    processor: unified({ remarkPlugins: [remarkMath], rehypePlugins: [rehypeKatex, rehypePoshukFormul] }),
+    // не дублювались тричі (див. src/poshuk-formul.mjs). rehypePerenosyFormul — щоб на телефоні рядок не рвався
+    // посеред короткої формули чи між числом і одиницею (див. src/perenosy-formul.mjs).
+    processor: unified({ remarkPlugins: [remarkMath], rehypePlugins: [rehypeKatex, rehypePoshukFormul, rehypePerenosyFormul] }),
   },
   integrations: [
     starlight({

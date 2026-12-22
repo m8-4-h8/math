@@ -1,0 +1,135 @@
+// Переноси формул на телефоні. KaTeX складає формулу з блоків .katex-base і дозволяє браузерові рвати рядок після кожного
+// знака: «8 · | 8 = 64», «(x + | 9)», а одиниця чи крапка після формули може перейти на новий рядок сама. Читати таке
+// важко, тому блоки, які мають стояти разом, беремо в рамки .formula-znak (у них немає переносів, див. dytiacha-tema.css):
+//   — коротка формула («BL = 6») не рветься зовсім;
+//   — довша переноситься після «=», «<» і подібних знаків; завеликий шматок — ще й після «+» та «−», потім після «·»;
+//   — одиниця («16 см»), крапка, кома, дужка чи лапка лишаються поруч із формулою.
+// У звичайному тексті так само не рвемо «16 см» і «(у см)». Простий текст у завданнях — scripts/nerozryvno.ts.
+import { ODYNYTSIA } from './odynytsi.mjs';
+
+const maKlas = (vuzol, klas) => vuzol.type === 'element' && (vuzol.properties?.className ?? []).includes(klas);
+const tekst = (vuzol) => (vuzol.type === 'text' ? vuzol.value : (vuzol.children ?? []).map(tekst).join(''));
+const ramka = (children) => ({ type: 'element', tagName: 'span', properties: { className: ['formula-znak'] }, children });
+
+// Довгий перелік чисел («4, 8, 3, 7, …») KaTeX не переносить: рядок у нього рветься лише після «=», «+» і подібних знаків,
+// тож на телефоні перелік вилазить за екран. Блок .katex-base, де п'ять і більше ком (чи крапок з комою), ділимо на шматки
+// після кожної. Пари й координати (одна-дві коми) лишаються цілими.
+const podilytyPerelik = (html) => {
+  html.children = html.children.flatMap((baza) => {
+    if (!maKlas(baza, 'katex-base') || baza.children.filter((d) => maKlas(d, 'mpunct')).length < 5) return [baza];
+    const [rozpirka, ...reshta] = baza.children; // перша дитина задає висоту рядка — вона потрібна кожному шматку
+    const shmatky = [[]];
+    for (const d of reshta) {
+      // Кома і пробіл після неї лишаються разом; наступне число починає новий шматок.
+      if (!maKlas(d, 'mspace') && shmatky.at(-1).some((x) => maKlas(x, 'mpunct'))) shmatky.push([]);
+      shmatky.at(-1).push(d);
+    }
+    return shmatky.map((dity) => ({ ...baza, children: [structuredClone(rozpirka), ...dity] }));
+  });
+};
+
+// ——— Ширина шматка формули ———
+const ROZMIRY = [0.5, 0.6, 0.7, 0.8, 0.9, 1, 1.2, 1.44, 1.728, 2.074, 2.488]; // класи KaTeX size1 … size11
+const rozmir = (vuzol, klas) => {
+  const n = (vuzol.properties?.className ?? []).map((k) => k.match(klas)?.[1]).find(Boolean);
+  return n ? ROZMIRY[n - 1] : 1;
+};
+const SHYRYNY = [
+  [/\u200b/, 0],
+  [/[⋅·:;,.|′![\]]/, 0.28],
+  [/[()]/, 0.39],
+  [/[mwжмфшщю]/, 0.86],
+  [/[A-ZА-ЯҐЄІЇ=+−±<>≤≥≈∼≠∈⊥→⇒×∪∩⊂△∠□]/, 0.77],
+];
+const shyrynaZnaka = (z) => SHYRYNY.find(([znaky]) => znaky.test(z))?.[1] ?? 0.52;
+/** Приблизна ширина в em (кегль формули): літери, пробіли біля знаків, дріб і степінь — за довшим рядком. */
+const shyryna = (vuzol) => {
+  if (vuzol.type === 'text') return [...vuzol.value].reduce((s, z) => s + shyrynaZnaka(z), 0);
+  if (vuzol.type !== 'element' || vuzol.tagName === 'svg' || maKlas(vuzol, 'vlist-s')) return 0;
+  if (maKlas(vuzol, 'nulldelimiter')) return 0.12; // поля дробу
+  const vidstupy = [...(vuzol.properties?.style ?? '').matchAll(/(?:margin-right|margin-left|padding-left):(-?[\d.]+)em/g)].reduce((s, m) => s + Number(m[1]), 0);
+  const dity = vuzol.children.map(shyryna);
+  const usi = maKlas(vuzol, 'vlist') ? Math.max(0, ...dity) : dity.reduce((s, x) => s + x, 0);
+  return (usi * rozmir(vuzol, /^size(\d+)$/)) / rozmir(vuzol, /^reset-size(\d+)$/) + vidstupy;
+};
+const shyrynaRazom = (bazy) => bazy.reduce((s, b) => s + shyryna(b.vuzol), 0);
+
+// ——— Де можна переносити ———
+/** Коротша формула не рветься зовсім (близько 135 px). */
+const KOROTKA = 6.5;
+/** Найширший шматок без переносів: у рядку (вміщається в картку завдання навіть на екрані 320 px) і в окремому блоці. */
+const SHMATOK = { riadok: 8.6, blok: 12 };
+// Від найкращого місця до найгіршого. «:» — знак ділення, хоч KaTeX і вважає його знаком відношення.
+const MISTSIA = [
+  (b) => b.u_duzhkakh === 0 && (b.vyd === 'mpunct' || (b.vyd === 'mrel' && b.znak !== ':')),
+  (b) => b.u_duzhkakh === 0 && /[+−±]/.test(b.znak),
+  (b) => b.u_duzhkakh === 0,
+  () => true,
+];
+const podilyty = (bazy, mistse) => {
+  const shmatky = [[]];
+  for (const b of bazy) {
+    shmatky.at(-1).push(b);
+    if (MISTSIA[mistse](b)) shmatky.push([]);
+  }
+  return shmatky.filter((s) => s.length);
+};
+const drobyty = (bazy, mistse, mezha) =>
+  bazy.length < 2 || mistse === MISTSIA.length || shyrynaRazom(bazy) <= mezha ? [bazy] : podilyty(bazy, mistse).flatMap((s) => drobyty(s, mistse + 1, mezha));
+
+const zhrupuvaty = (html, mezha) => {
+  if (html.children.length < 2 || !html.children.every((d) => maKlas(d, 'katex-base'))) return;
+  let duzhky = 0;
+  const bazy = html.children.map((vuzol) => {
+    for (const d of vuzol.children) duzhky += maKlas(d, 'mopen') ? 1 : maKlas(d, 'mclose') ? -1 : 0;
+    const ostannii = vuzol.children.filter((d) => !maKlas(d, 'mspace')).at(-1);
+    return { vuzol, u_duzhkakh: duzhky, vyd: ['mrel', 'mbin', 'mpunct'].find((k) => maKlas(ostannii, k)), znak: tekst(ostannii) };
+  });
+  const hrupy = shyrynaRazom(bazy) <= KOROTKA ? [bazy] : podilyty(bazy, 0).flatMap((s) => drobyty(s, 1, mezha));
+  html.children = hrupy.flatMap((h) => (h.length > 1 ? [ramka(h.map((b) => b.vuzol))] : [h[0].vuzol]));
+};
+
+// ——— Сусіди формули й звичайний текст ———
+// Що тримаємо разом з формулою: після неї — одиниця («16 см», «60 км/год», «25 %») і розділові знаки, лапка чи дужка;
+// перед нею — дужка чи лапка.
+const PISLIA = new RegExp(`^(?:[ \\u00a0\\n](?:${ODYNYTSIA}|%))?[,.;:!?)»…]*`, 'u');
+const PERED = /[(«]+$/;
+const CHYSLO_Z_ODYNYTSEIU = new RegExp(`(?<=\\d) (?=${ODYNYTSIA}|%)`, 'gu');
+const U_ODYNYTSIAKH = new RegExp(`\\(([ув]) (?=${ODYNYTSIA}\\))`, 'gu');
+// Заголовки не чіпаємо: з їхнього тексту складаються адреси-якорі.
+const BEZ_ZMIN = new Set(['h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'code', 'pre', 'script', 'style']);
+
+export default function rehypePerenosyFormul() {
+  const obiity = (vuzol, blok = false) => {
+    if (maKlas(vuzol, 'katex')) {
+      for (const html of vuzol.children.filter((d) => maKlas(d, 'katex-html'))) {
+        podilytyPerelik(html);
+        zhrupuvaty(html, blok ? SHMATOK.blok : SHMATOK.riadok);
+      }
+      return;
+    }
+    if (!vuzol.children) return;
+    const dity = [];
+    vuzol.children.forEach((d, i) => {
+      if (d.type === 'text' && !BEZ_ZMIN.has(vuzol.tagName)) d.value = d.value.replace(CHYSLO_Z_ODYNYTSEIU, '\u00a0').replace(U_ODYNYTSIAKH, '($1\u00a0');
+      obiity(d, maKlas(vuzol, 'katex-display'));
+      // Браузер може розірвати рядок до чи після кожного блока формули, навіть біля нерозривного пробілу. Тому рамка
+      // потрібна і формулі з «сусідами», і останньому її шматку.
+      const [poperednii, nastupnyi] = [dity.at(-1), vuzol.children[i + 1]];
+      const pered = maKlas(d, 'katex') && poperednii?.type === 'text' ? (poperednii.value.match(PERED)?.[0] ?? '') : '';
+      const pislia = maKlas(d, 'katex') && nastupnyi?.type === 'text' ? nastupnyi.value.match(PISLIA)[0] : '';
+      if (!pered && !pislia) {
+        dity.push(d);
+        return;
+      }
+      if (pered) poperednii.value = poperednii.value.slice(0, -pered.length);
+      if (pislia) nastupnyi.value = nastupnyi.value.slice(pislia.length);
+      const tekstVuzol = (value) => (value ? [{ type: 'text', value }] : []);
+      const html = d.children.find((x) => maKlas(x, 'katex-html'));
+      if (html && pislia && !maKlas(html.children.at(-1), 'formula-znak')) html.children.push(ramka([html.children.pop()]));
+      dity.push(ramka([...tekstVuzol(pered), d, ...tekstVuzol(pislia.replace(/^\s/, '\u00a0'))]));
+    });
+    vuzol.children = dity;
+  };
+  return (derevo) => obiity(derevo);
+}

@@ -62,6 +62,7 @@ const maRozviazok = Astro.slots.has('rozviazok');
 
 <script>
   import { dodatyZirku, pokhvala, salut, zirkyStorinky } from '../scripts/zirky';
+  import { nerozryvno } from '../scripts/nerozryvno';
 
   // «9 (ост. 2)» → ['9', 'ост', '2']; «3 200 005» → ['3200005'].
   // Кома буває і десятковою («3,5» → ['3.5']), і роздільником («0,1,2» → ['0', '1', '2']) — пробуємо обидва.
@@ -143,7 +144,7 @@ const maRozviazok = Astro.slots.has('rozviazok');
         void this.offsetWidth; // перезапуск анімації «похитування»
         this.classList.add('pomylka');
         vidhuk.textContent =
-          pomylky >= 2 && pidkazka ? `💡 Підказка: ${pidkazka}` : 'Поки що ні. Спробуй ще раз! 💪';
+          pomylky >= 2 && pidkazka ? `💡 Підказка: ${nerozryvno(pidkazka)}` : 'Поки що ні. Спробуй ще раз! 💪';
       };
 
       if (zirkyStorinky().includes(nomer)) rozviazano(false);
