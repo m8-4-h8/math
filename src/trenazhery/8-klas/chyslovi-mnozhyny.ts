@@ -162,6 +162,9 @@ function pidmnozhyna(r: Vypadok): TrenZavdannia {
   };
 }
 
+/** Довга множина — звичайним текстом: він, на відміну від формули, переноситься після «;». */
+const perelik = (a: number[]) => `{${a.map((v) => ch(v)).join('; ')}}`;
+
 // Скільки елементів у множині: дільники, цілі числа на проміжку, корені рівняння.
 function kilkist(r: Vypadok): TrenZavdannia {
   const vyd = r.vybir(['dilnyky', 'tsili', 'koreni']);
@@ -172,7 +175,7 @@ function kilkist(r: Vypadok): TrenZavdannia {
       pytannia: `Скільки елементів має множина натуральних дільників числа ${n}?`,
       vidpovid: d.length,
       pidkazka: 'Випиши дільники парами: 1 і саме число, далі 2 і частка, і так далі.',
-      rozviazok: `$\\{${d.join(';\\ ')}\\}$ — ${elementiv(d.length)}.`,
+      rozviazok: `${perelik(d)} — ${elementiv(d.length)}.`,
     };
   }
   if (vyd === 'tsili') {
@@ -185,7 +188,7 @@ function kilkist(r: Vypadok): TrenZavdannia {
       pytannia: `Скільки елементів має множина цілих чисел $x$, для яких $-${a} ${strohoLivo ? '<' : '\\le'} x \\le ${b}$?`,
       vidpovid: els.length,
       pidkazka: `Випиши всі цілі числа від найменшого до ${b}. Чи входить саме число ${ch(-a)}?`,
-      rozviazok: `$${mnozhynaTex(els)}$ — ${elementiv(els.length)}.`,
+      rozviazok: `${perelik(els)} — ${elementiv(els.length)}.`,
     };
   }
   const c = r.vybir([-r.chyslo(1, 25), 0, r.vybir(KVADRATY)]);
