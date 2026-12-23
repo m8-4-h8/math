@@ -123,13 +123,14 @@ function zadachaChastyny(r: Vypadok): TrenZavdannia {
 function odnakoviZnamennyky(r: Vypadok): TrenZavdannia {
   const d = r.chyslo(4, 20);
   const [a, b] = r.rizni(2, 1, d - 1);
+  const znak = a > b ? '>' : '<';
   return {
     pytannia: 'Порівняй дроби.',
     vyraz: `$${tdrib(a, d)}$ □ $${tdrib(b, d)}$`,
-    vidpovid: a > b ? '>' : '<',
+    vidpovid: znak,
     varianty: ['>', '<', '='],
     pidkazka: 'Знаменники однакові — частини однакові. Де їх узяли більше?',
-    rozviazok: `Знаменники однакові, ${Math.max(a, b)} > ${Math.min(a, b)}, тому $${tdrib(Math.max(a, b), d)} > ${tdrib(Math.min(a, b), d)}$.`,
+    rozviazok: `Знаменники однакові, ${a} ${znak} ${b}, тому $${tdrib(a, d)} ${znak} ${tdrib(b, d)}$.`,
   };
 }
 
@@ -147,19 +148,20 @@ function zOdynytseiu(r: Vypadok): TrenZavdannia {
     rozviazok:
       a === d
         ? `Чисельник дорівнює знаменнику — узяли всі частини: $${tdrib(a, d)} = 1$.`
-        : `Чисельник ${a} менший від знаменника ${d} — узяли не всі частини: $${tdrib(a, d)} < 1$.`,
+        : `Чисельник ${a} менший від знаменника ${d} — узяли не всі частини: $${zliva ? `${tdrib(a, d)} < 1` : `1 > ${tdrib(a, d)}`}$.`,
   };
 }
 
 function odynychni(r: Vypadok): TrenZavdannia {
   const [a, b] = r.rizni(2, 2, 12);
+  const znak = a < b ? '>' : '<';
   return {
     pytannia: 'Порівняй дроби.',
     vyraz: `$${tdrib(1, a)}$ □ $${tdrib(1, b)}$`,
-    vidpovid: a < b ? '>' : '<',
+    vidpovid: znak,
     varianty: ['>', '<', '='],
     pidkazka: 'Узяли по одній частині. Де частина більша: коли ціле ділять на менше частин чи на більше?',
-    rozviazok: `На ${Math.min(a, b)} ${mnozh(Math.min(a, b), 'частину', 'частини', 'частин')} ціле ділять більшими шматками, ніж на ${Math.max(a, b)}, тому $${tdrib(1, Math.min(a, b))} > ${tdrib(1, Math.max(a, b))}$.`,
+    rozviazok: `На ${Math.min(a, b)} ${mnozh(Math.min(a, b), 'частину', 'частини', 'частин')} ціле ділять більшими шматками, ніж на ${Math.max(a, b)}, тому $${tdrib(1, a)} ${znak} ${tdrib(1, b)}$.`,
   };
 }
 

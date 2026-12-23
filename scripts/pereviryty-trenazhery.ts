@@ -8,6 +8,9 @@
 // • там, де це можливо, відповідь перераховується НЕЗАЛЕЖНО від генератора: приклад «… =» обчислюємо,
 //   у рівність з □ чи x підставляємо відповідь, у порівняння «a □ b» — знак;
 // • кожна рівність у розв'язку й підказці правильна («38 + 10 = 48»), а остання дає відповідь;
+// • умови досить для відповіді: немає двох завдань, однакових на вигляд, але з різними відповідями;
+// • розв'язок порівняння записаний так само, як умова: до «2/9 □ 5/9» — «2/9 < 5/9», а не «5/9 > 2/9»;
+// • команди TeX стоять лише в $...$, бо інакше дитина бачить «\square»;
 // • зразок запису в умові («наприклад 2/3») не збігається з відповіддю, а в рівнянні видно, що шукаємо («x = [ ]»).
 //
 //   npm test                                  — перевірити все
@@ -280,6 +283,25 @@ function nezalezhnaPerevirka(z: TrenZavdannia, vidpovidi: string[]): Nezalezhna 
   return 'nemozhlyvo';
 }
 
+// До «2/9 □ 5/9» відповідь «<», а розв'язок каже «5/9 > 2/9»: правда, але дитина бачить інший знак, ніж у відповіді.
+const ZVOROTNYI: Record<string, string> = { '>': '<', '<': '>' };
+function navpaky(z: TrenZavdannia, vidpovid: string): string | null {
+  const bez = (t: string) => t.replace(/\$|\\left|\\right|\\[ ,;]|\s/g, '').replace(/\\square/g, '□');
+  const chastyny = bez(z.vyraz ?? '').split('□');
+  if (!z.rozviazok || !ZVOROTNYI[vidpovid] || chastyny.length !== 2) return null;
+  const [l, p] = chastyny;
+  const rozviazok = bez(z.rozviazok);
+  // «9>3» усередині «19>30» — це інші числа.
+  const ye = (zapys: string) => {
+    for (let i = rozviazok.indexOf(zapys); i >= 0; i = rozviazok.indexOf(zapys, i + 1))
+      if (!/[\d,.}]$/.test(rozviazok.slice(0, i)) && !/^\d/.test(rozviazok.slice(i + zapys.length))) return true;
+    return false;
+  };
+  return ye(p + ZVOROTNYI[vidpovid] + l) && !ye(l + vidpovid + p)
+    ? `розв'язок навпаки до умови: треба «${l} ${vidpovid} ${p}», а там «${z.rozviazok}»`
+    : null;
+}
+
 // ——— Перевірка одного завдання ———
 const POHANI = /NaN|undefined|Infinity|null|\[object|function/;
 
@@ -309,6 +331,7 @@ function perevirytyZavdannia(z: TrenZavdannia): { pomylky: string[]; nezalezhna:
     if (typeof t !== 'string') pomylky.push(`не рядок: ${String(t)}`);
     else {
       if (POHANI.test(t)) pomylky.push(`підозрілий текст: «${t}»`);
+      if (t !== z.malunok && /\\[a-z]/i.test(t.replace(/\$[^$]*\$/g, ''))) pomylky.push(`команда TeX поза $...$: «${t}»`);
       pomylky.push(...formuly(t));
     }
   }
@@ -319,6 +342,8 @@ function perevirytyZavdannia(z: TrenZavdannia): { pomylky: string[]; nezalezhna:
     const susid = String(chyslo[0] + 1n).replace('-', '−');
     if (pryimaie(susid)) pomylky.push(`приймається і неправильна відповідь «${susid}» (правильна «${vidpovidi[0]}»)`);
   }
+  const obernenyi = navpaky(z, vidpovidi[0] ?? '');
+  if (obernenyi) pomylky.push(obernenyi);
   // Зразок запису в умові («Запиши дріб через риску, наприклад 2/3») не може бути самою відповіддю.
   for (const t of [z.pytannia, z.pidkazka]) {
     for (const [, lapky, slovo] of (t || '').matchAll(/наприклад,?\s+(?:«([^»]+)»|(\S+?))(?=[.,;:!?]?(?:\s|$))/g)) {
@@ -377,6 +402,7 @@ for (const id of ids) {
   else if (!Array.isArray(h.rivni) || h.rivni.length !== 3) pomylky.push('rivni має бути з трьох описів');
   let nezalezhno = 0;
   let zavdan = 0;
+  const vidpovidUmovy = new Map<string, string>(); // усе, що бачить дитина → відповідь
   if (h && typeof h.zavdannia === 'function') {
     for (const riven of [1, 2, 3] as Riven[]) {
       const rizni = new Set<string>();
@@ -394,6 +420,12 @@ for (const id of ids) {
         if (r.nezalezhna === 'tak') nezalezhno++;
         for (const p of r.pomylky) pomylky.push(`рівень ${riven}: ${p}\n      ${z?.pytannia ?? ''} ${z?.vyraz ?? ''}`);
         rizni.add(`${z?.pytannia}|${z?.vyraz}|${z?.malunok ?? ''}`);
+        const umova = [z?.malunok, z?.pytannia, z?.vyraz, z?.odynytsi, ...(z?.varianty ?? []).map(String).sort()].join('|');
+        const vidpovid = String(Array.isArray(z?.vidpovid) ? z.vidpovid[0] : z?.vidpovid);
+        const insha = vidpovidUmovy.get(umova) ?? vidpovid;
+        if (insha !== vidpovid)
+          pomylky.push(`рівень ${riven}: умови не досить, бо вона та сама, а відповіді «${insha}» і «${vidpovid}»\n      ${z.pytannia ?? ''} ${z.vyraz ?? ''}`);
+        vidpovidUmovy.set(umova, vidpovid);
         if (pryklady.length < 5) pryklady.push(z);
       }
       if (rizni.size < 20) pomylky.push(`рівень ${riven}: лише ${rizni.size} різних завдань на ${SPROB} спроб`);

@@ -58,13 +58,15 @@ function porivniaty(r: Vypadok): TrenZavdannia {
   // Однакові чисельники: більший той, у кого менший знаменник (більші шматки).
   const n = r.chyslo(1, 4);
   const [a, b] = r.rizni(2, n + 1, 12);
+  const znak = a < b ? '>' : '<';
+  const menshe = Math.min(a, b);
   return {
     pytannia: 'Порівняй дроби.',
     vyraz: `$${tdrib(n, a)}$ □ $${tdrib(n, b)}$`,
-    vidpovid: a < b ? '>' : '<',
+    vidpovid: znak,
     varianty: ['>', '<', '='],
     pidkazka: 'Чисельники однакові. Що більше: шматок, коли ділимо на менше частин, чи на більше?',
-    rozviazok: `Ділимо на ${Math.min(a, b)} частин — шматки більші, ніж коли на ${Math.max(a, b)}. Тож $${tdrib(n, Math.min(a, b))} > ${tdrib(n, Math.max(a, b))}$.`,
+    rozviazok: `Ділимо на ${menshe} ${mnozh(menshe, 'частину', 'частини', 'частин')} — шматки більші, ніж коли на ${Math.max(a, b)}. Тож $${tdrib(n, a)} ${znak} ${tdrib(n, b)}$.`,
   };
 }
 

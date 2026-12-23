@@ -33,7 +33,7 @@ function chyslova(r: Vypadok, lyshVidiemni = false): TrenZavdannia {
   const zminyvsia = (dia === '·' || dia === ':') && p < 0;
   return {
     pytannia: `${tekstDii} Який знак буде між отриманими числами?`,
-    vyraz: `$${tz(ra)}$ \\square $${tz(rb)}$`,
+    vyraz: `$${tz(ra)}$ □ $${tz(rb)}$`,
     vidpovid: z2,
     varianty: ZNAKY,
     pidkazka: dia === '+' || dia === '−' ? 'Додавання і віднімання не змінюють знак нерівності.' : `Число $${tz(p)}$ додатне чи від'ємне?`,
@@ -87,7 +87,7 @@ function literna(r: Vypadok, riven: 1 | 2): TrenZavdannia {
   const vidp = naopaky ? protylezhnyi(z2) : z2;
   return {
     pytannia: `Відомо, що $${u} ${z} ${w}$. Порівняй вирази.`,
-    vyraz: `$${L}$ \\square $${P}$`,
+    vyraz: `$${L}$ □ $${P}$`,
     vidpovid: vidp,
     varianty: ZNAKY,
     pidkazka: naopaky ? `Спершу запиши нерівність для $${d.zapys(u)}$ і $${d.zapys(w)}$, а потім прочитай її справа наліво.` : "Що зробили з обома частинами? Чи було число від'ємним?",
@@ -107,7 +107,7 @@ function tranzytyvnist(r: Vypadok, lantsiuh: boolean): TrenZavdannia {
     const umovy = r.shans() ? `$${u} ${z} ${tz(k)}$, $${tz(k)} ${z} ${w}$` : `$${u} ${z} ${tz(k)}$, $${w} ${protylezhnyi(z)} ${tz(k)}$`;
     return {
       pytannia: `Відомо, що ${umovy}. Порівняй $${u}$ і $${w}$.`,
-      vyraz: `$${u}$ \\square $${w}$`,
+      vyraz: `$${u}$ □ $${w}$`,
       vidpovid: z,
       varianty: ZNAKY,
       pidkazka: `Число $${tz(k)}$ стоїть між $${u}$ і $${w}$.`,
@@ -123,7 +123,7 @@ function tranzytyvnist(r: Vypadok, lantsiuh: boolean): TrenZavdannia {
   const z = l < p ? '<' : '>';
   return {
     pytannia: `Відомо, що ${umovy.join(', ')}. Порівняй $${bukvy[l]}$ і $${bukvy[p]}$.`,
-    vyraz: `$${bukvy[l]}$ \\square $${bukvy[p]}$`,
+    vyraz: `$${bukvy[l]}$ □ $${bukvy[p]}$`,
     vidpovid: z,
     varianty: ZNAKY,
     pidkazka: 'Розташуй усі чотири букви в ряд від меншої до більшої.',
@@ -149,7 +149,7 @@ function oberneni(r: Vypadok): TrenZavdannia {
   const z2 = vyd === 'rizni' ? z : protylezhnyi(z);
   return {
     pytannia: `Відомо, що $${u} ${z} ${w}$, причому ${umova}. Порівняй обернені числа.`,
-    vyraz: `$\\frac{1}{${u}}$ \\square $\\frac{1}{${w}}$`,
+    vyraz: `$\\frac{1}{${u}}$ □ $\\frac{1}{${w}}$`,
     vidpovid: z2,
     varianty: ZNAKY,
     pidkazka: 'Обернені числа міняються місцями лише тоді, коли обидва числа одного знака.',

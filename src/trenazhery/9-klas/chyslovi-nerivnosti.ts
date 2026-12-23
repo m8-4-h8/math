@@ -38,7 +38,7 @@ function droby(r: Vypadok): TrenZavdannia {
     const z = znak(p - q);
     return {
       pytannia: 'Порівняй числа за допомогою різниці.',
-      vyraz: `$${tdr(a, b)}$ \\square $${tdr(c, d)}$`,
+      vyraz: `$${tdr(a, b)}$ □ $${tdr(c, d)}$`,
       vidpovid: z,
       varianty: ZNAKY,
       pidkazka: `Знайди різницю: зведи дроби до спільного знаменника ${s}.`,
@@ -65,7 +65,7 @@ function drobIDesiatkovyi(r: Vypadok): TrenZavdannia {
     const riznytsia = `${L} - ${P} = ${tdes(l, 3)} - ${tdes(p, 3)} = ${tdes(l - p, 3)}`;
     return {
       pytannia: 'Порівняй числа за допомогою різниці.',
-      vyraz: `$${L}$ \\square $${P}$`,
+      vyraz: `$${L}$ □ $${P}$`,
       vidpovid: z,
       varianty: ZNAKY,
       pidkazka: `Запиши дріб десятковим: поділи ${n} на ${d}.`,
@@ -83,7 +83,7 @@ function zaRiznytseiu(r: Vypadok): TrenZavdannia {
   const z = znak(k);
   return {
     pytannia: `Відомо, що $${a} - ${b} = ${tzapys}$. Порівняй $${a}$ і $${b}$.`,
-    vyraz: `$${a}$ \\square $${b}$`,
+    vyraz: `$${a}$ □ $${b}$`,
     vidpovid: z,
     varianty: ZNAKY,
     pidkazka: "Яка різниця: додатна, від'ємна чи нуль?",
@@ -128,7 +128,7 @@ function vidiemni(r: Vypadok): TrenZavdannia {
   const vd = (x: number) => `(${tdes(x, 2)})`;
   return {
     pytannia: 'Порівняй числа за допомогою різниці.',
-    vyraz: `$${tdes(l, 2)}$ \\square $${tdes(p, 2)}$`,
+    vyraz: `$${tdes(l, 2)}$ □ $${tdes(p, 2)}$`,
     vidpovid: z,
     varianty: ZNAKY,
     pidkazka: 'Від лівого числа відніми праве. Мінус перед дужкою змінює знак числа в дужках.',
