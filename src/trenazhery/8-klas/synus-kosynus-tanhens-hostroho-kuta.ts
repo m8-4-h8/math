@@ -99,7 +99,7 @@ function vidnoshenniaBukvamy(r: Vypadok): TrenZavdannia {
   const vidp = ['А', 'Б', 'В'][usi.indexOf(fn)];
   const [n, d] = vidnoshBukvamy(fn, x);
   return {
-    pytannia: `У трикутнику ${tr(l)} кут ${l[2]} прямий. Чому дорівнює ${fn} ${x.v}?\nА) ${zap(usi[0])}   Б) ${zap(usi[1])}   В) ${zap(usi[2])}`,
+    pytannia: `У трикутнику ${tr(l)} кут ${l[2]} прямий. Чому дорівнює ${fn} ${x.v}?\nА) ${zap(usi[0])}; Б) ${zap(usi[1])}; В) ${zap(usi[2])}`,
     malunok: malunok(r, storony(r, 29), { litery: l, kuty: dugaBilia(v) }),
     vidpovid: vidp,
     varianty: ['А', 'Б', 'В'],

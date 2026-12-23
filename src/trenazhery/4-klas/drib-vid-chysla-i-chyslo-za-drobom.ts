@@ -120,7 +120,7 @@ function vybirDii(r: Vypadok): TrenZavdannia {
   const vyraz = (pershyi: string) => (pershyi === 'b' ? `$${N} : ${d} \\cdot ${n}$` : `$${N} : ${n} \\cdot ${d}$`);
   const pravylnyi = tsile ? 'b' : 'a';
   return {
-    pytannia: `${tsile ? s.tsile(N, D(n, d), o) : s.chastyna(N, D(n, d), o)} Яким виразом розв'язати задачу? А) ${vyraz(A)}  Б) ${vyraz(B)}`,
+    pytannia: `${tsile ? s.tsile(N, D(n, d), o) : s.chastyna(N, D(n, d), o)} Яким виразом розв'язати задачу? А) ${vyraz(A)}; Б) ${vyraz(B)}`,
     vidpovid: A === pravylnyi ? 'А' : 'Б',
     varianty: ['А', 'Б'],
     pidkazka: 'Що відомо: усе ціле чи тільки частина? Ціле ділимо на знаменник, частину — на чисельник.',

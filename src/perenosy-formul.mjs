@@ -3,7 +3,7 @@
 // важко, тому блоки, які мають стояти разом, беремо в рамки .formula-znak (у них немає переносів, див. dytiacha-tema.css):
 //   — коротка формула («BL = 6») не рветься зовсім;
 //   — довша переноситься після «=», «<» і подібних знаків; завеликий шматок — ще й після «+» та «−», потім після «·»;
-//   — одиниця («16 см»), крапка, кома, дужка, лапка чи літера варіанта («Б) …») лишаються поруч із формулою.
+//   — одиниця («16 см»), крапка, кома, дужка, лапка, літера варіанта («Б) …») чи ✓ лишаються поруч із формулою.
 // У звичайному тексті так само не рвемо «16 см» і «(у см)». Простий текст у завданнях — scripts/nerozryvno.ts.
 import { ODYNYTSIA } from './odynytsi.mjs';
 
@@ -104,17 +104,20 @@ const zhrupuvaty = (html, mezha) => {
 };
 
 // ——— Сусіди формули й звичайний текст ———
-// Що тримаємо разом з формулою: після неї — одиниця («16 см», «60 км/год», «25 %») і розділові знаки, лапка чи дужка;
-// перед нею — дужка, лапка чи літера варіанта («Б) 5 · 3»).
-const PISLIA = new RegExp(`^(?:[ \\u00a0\\n](?:${ODYNYTSIA}|%))?[,.;:!?)»…]*`, 'u');
-const PERED = /(?:(?<!\S)[А-Г]\)\s)?[(«]*$/u;
-/** Знак після формули: пробіл перед одиницею — нерозривний, а перед «…» — невидимий «з'єднувач слів», бо саме перед нею
- *  браузер рве рядок навіть у рамці. */
-export const prykleity = (znak) => znak.replace(/^\s/, '\u00a0').replace(/^…/, '\u2060…');
+// Що тримаємо разом з формулою: після неї — одиниця («16 см», «60 км/год», «25 %»), розділові знаки, лапка, дужка чи ✓;
+// перед нею — дужка, лапка, літера чи номер варіанта («Б) 5 · 3», «2) 5 · 3»).
+const PISLIA = new RegExp(`^(?:[ \\u00a0\\n](?:${ODYNYTSIA}|%))?[,.;:!?)»…]*(?:\\s[✓✗])?`, 'u');
+const PERED = /(?:(?<!\S)[А-Га-г1-9]\)\s)?[(«]*$/u;
+/** Кінець тексту перед формулою і початок тексту після неї, які стоять з нею в одній рамці. */
+export const susidy = (doFormuly = '', pisliaFormuly = '') => [doFormuly.match(PERED)[0], pisliaFormuly.match(PISLIA)[0]];
+/** Пробіли в рамці нерозривні, а перед «…» — невидимий «з'єднувач слів»: саме там браузер рве рядок навіть у рамці. */
+export const prykleity = (znaky) => znaky.replace(/\s/g, '\u00a0').replace(/^…/, '\u2060…');
+/** Найширший шматок формули, перед якою стоїть `pered`: «Б) » чи дужка теж займає місце в рядку. */
+export const mezhaPislia = (pered) => SHMATOK.riadok - shyryna({ type: 'text', value: pered });
 const CHYSLO_Z_ODYNYTSEIU = new RegExp(`(?<=\\d) (?=${ODYNYTSIA}|%)`, 'gu');
 const U_ODYNYTSIAKH = new RegExp(`\\(([ув]) (?=${ODYNYTSIA}\\))`, 'gu');
-/** Літера варіанта не лишається в кінці рядка без свого варіанта, а ⭐ не переходить на новий рядок сама. */
-const MITKA_CHY_ZIRKA = /(?<=(?<!\S)[А-Г]\))\s|\s(?=⭐)/gu;
+/** Літера чи номер варіанта не лишається в кінці рядка без свого варіанта, а ⭐ і ✓ не переходять на новий рядок самі. */
+const MITKA_CHY_ZNAK = /(?<=(?<!\S)[А-Га-г1-9]\))\s|\s(?=[⭐✓✗])/gu;
 // Заголовки не чіпаємо: з їхнього тексту складаються адреси-якорі.
 const BEZ_ZMIN = new Set(['h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'code', 'pre', 'script', 'style']);
 
@@ -130,12 +133,11 @@ export default function rehypePerenosyFormul() {
     if (!vuzol.children) return;
     const dity = [];
     vuzol.children.forEach((d, i) => {
-      if (d.type === 'text' && !BEZ_ZMIN.has(vuzol.tagName)) d.value = d.value.replace(CHYSLO_Z_ODYNYTSEIU, '\u00a0').replace(U_ODYNYTSIAKH, '($1\u00a0').replace(MITKA_CHY_ZIRKA, '\u00a0');
+      if (d.type === 'text' && !BEZ_ZMIN.has(vuzol.tagName)) d.value = d.value.replace(CHYSLO_Z_ODYNYTSEIU, '\u00a0').replace(U_ODYNYTSIAKH, '($1\u00a0').replace(MITKA_CHY_ZNAK, '\u00a0');
       const [poperednii, nastupnyi] = [dity.at(-1), vuzol.children[i + 1]];
-      const pered = maKlas(d, 'katex') && poperednii?.type === 'text' ? poperednii.value.match(PERED)[0] : '';
-      const pislia = maKlas(d, 'katex') && nastupnyi?.type === 'text' ? nastupnyi.value.match(PISLIA)[0] : '';
-      // «Б) » чи дужка перед формулою теж займає місце в рядку, тож шматки формули тоді коротші.
-      obiity(d, maKlas(vuzol, 'katex-display') ? SHMATOK.blok : SHMATOK.riadok - shyryna({ type: 'text', value: pered }));
+      const tekstVuzla = (v) => (maKlas(d, 'katex') && v?.type === 'text' ? v.value : undefined);
+      const [pered, pislia] = susidy(tekstVuzla(poperednii), tekstVuzla(nastupnyi));
+      obiity(d, maKlas(vuzol, 'katex-display') ? SHMATOK.blok : mezhaPislia(pered));
       // Браузер може розірвати рядок до чи після кожного блока формули, навіть біля нерозривного пробілу. Тому рамка
       // потрібна і формулі з «сусідами», і останньому її шматку.
       if (!pered && !pislia) {
@@ -147,7 +149,7 @@ export default function rehypePerenosyFormul() {
       const tekstVuzol = (value) => (value ? [{ type: 'text', value }] : []);
       const html = d.children.find((x) => maKlas(x, 'katex-html'));
       if (html && pislia && !maKlas(html.children.at(-1), 'formula-znak')) html.children.push(ramka([html.children.pop()]));
-      dity.push(ramka([...tekstVuzol(pered), d, ...tekstVuzol(prykleity(pislia))]));
+      dity.push(ramka([...tekstVuzol(prykleity(pered)), d, ...tekstVuzol(prykleity(pislia))]));
     });
     vuzol.children = dity;
   };

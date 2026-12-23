@@ -55,7 +55,7 @@ function znachennia(r: Vypadok): TrenZavdannia {
   const usi = r.peremishaty([kod, ...inshi[kod]]);
   const vidp = LITERY[usi.indexOf(kod)];
   return {
-    pytannia: `Чому дорівнює ${fn} ${k}°?\n${usi.map((x, i) => `${LITERY[i]}) $${TEX[x]}$`).join('   ')}`,
+    pytannia: `Чому дорівнює ${fn} ${k}°?\n${usi.map((x, i) => `${LITERY[i]}) $${TEX[x]}$`).join('; ')}`,
     malunok: osoblyvyi({ vyd: k === 45 ? 'kvadrat' : 'trykutnyk' }),
     vidpovid: vidp,
     varianty: LITERY,

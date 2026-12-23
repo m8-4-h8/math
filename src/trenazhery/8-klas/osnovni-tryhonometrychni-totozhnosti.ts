@@ -1,5 +1,5 @@
 // Основні тригонометричні тотожності: sin²α + cos²α = 1 і tg α = sin α : cos α — друга функція за першою, тангенс за синусом і
-// косинусом; sin(90° − α) = cos α, чи існує кут із такими синусом і косинусом, спрощення виразів; синус і косинус за
+// косинусом, квадрат синуса за синусом; sin(90° − α) = cos α, чи існує кут із такими синусом і косинусом, спрощення виразів; синус і косинус за
 // тангенсом, вирази з доповняльними кутами, значення виразу за однією функцією.
 import { des, type Henerator, nsd, rivnyiDrib, tvidpovidDrib, vidpovidDrib, type Vypadok, type TrenZavdannia, zrazok, ZRAZKY } from '../dopomoha.ts';
 import type { Funktsiia } from '../tryhonometriia.ts';
@@ -69,10 +69,31 @@ function tanhensZaDvoma(r: Vypadok): TrenZavdannia {
   };
 }
 
-/** Квадрати: sin²α відомо — знайти cos²α. */
+/** Квадрати: відомо sin²α — знайти cos²α; відомо sin α — спершу піднести його до квадрата. */
 function kvadraty(r: Vypadok): TrenZavdannia {
-  const zSynusa = r.shans();
-  const [f, g] = zSynusa ? ['sin', 'cos'] : ['cos', 'sin'];
+  const [f, g] = r.shans() ? (['sin', 'cos'] as const) : (['cos', 'sin'] as const);
+  const typ = r.chyslo(0, 2);
+  const shcho = f === 'sin' ? 'синус' : 'косинус';
+  if (typ === 1) {
+    const x = r.chyslo(1, 9); // десяті
+    return {
+      pytannia: `Кут α гострий, ${f} α = ${des(x, 1)}. Знайди ${g}²α.`,
+      vidpovid: des(100 - x * x, 2),
+      pidkazka: `${f}²α — це ${shcho}, піднесений до квадрата. Спершу обчисли ${des(x, 1)}², а потім згадай, чому дорівнює сума квадратів.`,
+      rozviazok: `${f}²α дорівнює ${des(x, 1)}² = ${des(x * x, 2)}. Сума квадратів — 1, тож ${g}²α дорівнює 1 − ${des(x * x, 2)} = ${des(100 - x * x, 2)}.`,
+    };
+  }
+  if (typ === 2) {
+    const [n, d] = r.vybir<Dr>([[1, 2], [1, 3], [2, 3], [1, 4], [3, 4], [1, 5], [2, 5], [5, 6], [2, 7], [3, 7], [5, 7], [3, 8], [2, 9], [7, 9]]);
+    const v = vidpDrib([kv(d) - kv(n), kv(d)]);
+    return {
+      pytannia: `Кут $\\alpha$ гострий, $${TEXF[f]} \\alpha = ${td([n, d])}$. Знайди $${TEXF[g]}^2 \\alpha$. ${naprykl(v)}`,
+      ...v,
+      nevidome: `$${TEXF[g]}^2 \\alpha$`,
+      pidkazka: `$${TEXF[f]}^2 \\alpha$ — це ${shcho}, піднесений до квадрата: у дробі до квадрата підносимо і чисельник, і знаменник.`,
+      rozviazok: `$${TEXF[f]}^2 \\alpha = \\left(${td([n, d])}\\right)^2 = ${td([kv(n), kv(d)])}$, $${TEXF[g]}^2 \\alpha = 1 - ${td([kv(n), kv(d)])} = ${td([kv(d) - kv(n), kv(d)])}$.`,
+    };
+  }
   const x = r.krim(1, 19, [10]) * 5; // соті
   return {
     pytannia: `Кут α гострий, ${f}²α = ${des(x, 2)}. Знайди ${g}²α.`,
@@ -167,7 +188,7 @@ function sprostyty(r: Vypadok): TrenZavdannia {
   const vidp = LITERY[usi.indexOf(vid)];
   return {
     // Фігурні дужки — щоб рядок не рвався посеред виразу.
-    pytannia: `Спрости вираз $\{${v}\}$ (кут $\\alpha$ гострий).\n${usi.map((x, i) => `${LITERY[i]}) $${x}$`).join('   ')}`,
+    pytannia: `Спрости вираз $\{${v}\}$ (кут $\\alpha$ гострий).\n${usi.map((x, i) => `${LITERY[i]}) $${x}$`).join('; ')}`,
     vidpovid: vidp,
     varianty: LITERY,
     pidkazka: 'Згадай дві рівності: $\\sin^2 \\alpha + \\cos^2 \\alpha = 1$ і $\\tg \\alpha = \\frac{\\sin \\alpha}{\\cos \\alpha}$. Яка з них тут допоможе?',

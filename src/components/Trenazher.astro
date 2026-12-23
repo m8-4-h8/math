@@ -142,9 +142,7 @@ const RIVNI = [
   import { salut } from '../scripts/zirky';
   import { pravylno } from '../scripts/perevirka';
   import { nerozryvno, vyrazBezRozryviv } from '../scripts/nerozryvno';
-  import { bezRozryviv } from '../scripts/formuly';
-  import { ODYNYTSIA } from '../odynytsi.mjs';
-  import { prykleity } from '../perenosy-formul.mjs';
+  import { ekran, zFormulamy } from '../scripts/formuly';
   import { shukane, stvorytyVypadok, type Henerator, type Riven, type TrenZavdannia } from '../trenazhery/dopomoha';
 
   const KILKIST = 10;
@@ -162,32 +160,7 @@ const RIVNI = [
   const rozbyty = (v: string) => (/^-?\d{5,}$/.test(v) ? v.replace(/\B(?=(\d{3})+$)/g, '\u00a0') : v);
   // «64°» — градус пишемо впритул, решту одиниць — через пробіл: «12 см».
   const odynytsi = (o?: string) => (o ? (o.startsWith('°') ? '' : ' ') + ekran(o) : '');
-  const ekran = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
-  const PISLIA_FORMULY = new RegExp(`^(?: (?:${ODYNYTSIA}|%))?[,.;:!?)»…]*`, 'u');
-  // `abzats` — звичайний текст (умова, підказка, розв'язок): короткі вирази в ньому не рвуться (див. nerozryvno.ts).
-  function html(tekst: string, abzats = false) {
-    const chastyny = tekst.split(/(\$[^$]+\$)/);
-    let rezultat = '';
-    for (let i = 0; i < chastyny.length; i++) {
-      const chastyna = chastyny[i];
-      if (!(chastyna.length > 2 && chastyna.startsWith('$') && chastyna.endsWith('$') && katex)) {
-        // «\n» — новий рядок (варіанти А) … Г) з формулами).
-        rezultat += ekran(abzats ? nerozryvno(chastyna) : chastyna).replace(/\n/g, '<br />');
-        continue;
-      }
-      // Одиниця, кома чи крапка одразу після формули не переходить сама на новий рядок: беремо їх з формулою в рамку без
-      // переносів (.formula-znak, dytiacha-tema.css). Довга формула всередині рамки все одно переноситься після «=».
-      const znak = (chastyny[i + 1] ?? '').match(PISLIA_FORMULY)?.[0];
-      const formula = bezRozryviv(katex.renderToString(chastyna.slice(1, -1), { throwOnError: false }), Boolean(znak));
-      if (!znak) {
-        rezultat += formula;
-        continue;
-      }
-      rezultat += `<span class="formula-znak">${formula}${ekran(prykleity(znak))}</span>`;
-      chastyny[i + 1] = chastyny[i + 1].slice(znak.length);
-    }
-    return rezultat;
-  }
+  const html = (tekst: string, abzats = false) => zFormulamy(tekst, katex, abzats);
   const tekstyZavdannia = (z: TrenZavdannia) =>
     [z.pytannia, z.vyraz, z.rozviazok, z.pidkazka, z.pokaz, ...(z.varianty || []).map(String)].filter(Boolean).join(' ');
   // «Відповідь: x = 7» — якщо шукали змінну (для віконця □ просто «Відповідь: 7»).
@@ -489,7 +462,7 @@ const RIVNI = [
       pokazatyVidpovid.addEventListener('click', () => {
         if (zakinchene || !kroky[krok].sprob) return;
         zakinchytyKrok('ne');
-        vidhuk.textContent = `Порівняй зі своєю відповіддю «${kroky[krok].sproba}» і розбери розв'язок — наступне вийде! 🙂`;
+        vidhuk.textContent = `Порівняй зі своєю відповіддю «${nerozryvno(kroky[krok].sproba)}» і розбери розв'язок — наступне вийде! 🙂`;
         vidhuk.classList.remove('pohano', 'pidkazka');
         vidkrytyRozviazok(true);
       });

@@ -73,7 +73,7 @@ function skladyRivniannia(r: Vypadok): TrenZavdannia {
   const usi = r.peremishaty([pravylne, kolo(-a, -b, R * R), kolo(a, b, R), kolo(-a, -b, R)]);
   const i = usi.indexOf(pravylne);
   return {
-    pytannia: `Яке рівняння задає коло з центром Q${para(a, b)} і радіусом ${R}? ${usi.map((t, j) => `${LITERY[j]}) $${t}$`).join('   ')}`,
+    pytannia: `Яке рівняння задає коло з центром Q${para(a, b)} і радіусом ${R}? ${usi.map((t, j) => `${LITERY[j]}) $${t}$`).join('; ')}`,
     vidpovid: LITERY[i],
     varianty: LITERY,
     pidkazka: 'Коло з центром $Q(a; b)$ і радіусом $r$: $(x - a)^2 + (y - b)^2 = r^2$. Перевір знаки в дужках і праву частину.',

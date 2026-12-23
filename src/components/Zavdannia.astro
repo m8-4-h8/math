@@ -172,7 +172,7 @@ const maRozviazok = Astro.slots.has('rozviazok');
         if (!sproba) return;
         vidkryty();
         this.classList.remove('pomylka');
-        vidhuk.textContent = `Порівняй зі своєю відповіддю «${sproba}», розбери розв'язок і спробуй наступне завдання 🙂`;
+        vidhuk.textContent = `Порівняй зі своєю відповіддю «${nerozryvno(sproba)}», розбери розв'язок і спробуй наступне завдання 🙂`;
       });
     }
   }

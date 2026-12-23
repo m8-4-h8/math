@@ -16,9 +16,10 @@ const KUT_FUNKTSII = /(?<=(?<!\p{L})(?:sin|cos|c?tg)[²³]?) (?=[\d(□]|[A-ZΑ-
 const MNOZHNYK_FUNKTSII = /(?<=\d) (?=(?:sin|cos|c?tg)(?!\p{L}))/gu;
 // Одна велика літера після слова: «кут A», «точки O», «Правильно Б». «Б)» — це вже наступний варіант відповіді.
 const IMIA = /(?<=\p{L}) (?=[A-ZА-ЯҐЄІЇ](?![\p{L}\d'’)]))/gu;
-// «MK — медіана»: рядок не починається з тире. «Б) 24 : tg 50°»: літера варіанта стоїть поруч із ним.
-const PERED_TYRE = / (?=— )/g;
-const MITKA = /(?<=(?:^|\s)[А-Г]\)) /gu;
+// «MK — медіана»: рядок не починається з тире, а ✓ не стоїть у ньому сам. «Б) 24 : tg 50°», «2) 5 + 3 = 8»: літера чи номер
+// стоїть поруч зі своїм виразом (пари «(−1; 6)» уже склеєно, тож «6)» — не номер).
+const PERED_ZNAKOM = / (?=— |[✓✗])/g;
+const MITKA = /(?<=(?:^|[ \n])[А-Га-г1-9]\)) /gu;
 // Короткі дужки з дією: «(10 + 12)».
 const DUZHKY = /\([^()\n]{1,5} [+−·:] [^()\n]{1,5}\)/gu;
 // Де можна перенести — одразу після знака, від найкращого місця до найгіршого.
@@ -36,9 +37,9 @@ const funktsii = (tekst: string) => tekst.replace(KUT_FUNKTSII, '\u00a0').replac
 export const nerozryvno = (tekst: string) =>
   funktsii(tekst)
     .replace(IMIA, '\u00a0')
-    .replace(PERED_TYRE, '\u00a0')
-    .replace(MITKA, '\u00a0')
+    .replace(PERED_ZNAKOM, '\u00a0')
     .replace(PARA, '$1\u00a0')
+    .replace(MITKA, '\u00a0')
     .replace(DUZHKY, zliplyty)
     .replace(VYRAZ, (v) => skleity(v, SHMATOK.tekst))
     .replace(ODYNYTSIA_PISLIA_CHYSLA, '$1\u00a0')
