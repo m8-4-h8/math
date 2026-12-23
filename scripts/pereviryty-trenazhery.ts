@@ -2,8 +2,8 @@
 //
 // Кожен генератор із `src/trenazhery/<N>-klas/*.ts` запускаємо сотні разів на кожному рівні й перевіряємо:
 // • у завдання є умова, відповідь, немає «NaN», «undefined» тощо, усі формули $...$ розбирає KaTeX;
-// • правильна відповідь приймається, а сусіднє число — ні; серед варіантів рівно один правильний
-//   (кнопку порівнюємо з відповіддю точно, як у тренажері);
+// • правильна відповідь приймається, а сусіднє число й типові помилки запису («3,05» замість «3,5», «0,7» замість
+//   «0,(7)») — ні; серед варіантів рівно один правильний (кнопку порівнюємо з відповіддю точно, як у тренажері);
 // • завдань достатньо різних, щоб гра з 10 прикладів не повторювалась;
 // • там, де це можливо, відповідь перераховується НЕЗАЛЕЖНО від генератора: приклад «… =» обчислюємо,
 //   у рівність з □ чи x підставляємо відповідь, у порівняння «a □ b» — знак;
@@ -302,6 +302,56 @@ function navpaky(z: TrenZavdannia, vidpovid: string): string | null {
     : null;
 }
 
+// ——— Сама перевірка вписаної відповіді (src/scripts/perevirka.ts) ———
+// Ліворуч правильна відповідь, далі — що могла вписати дитина.
+const PRYIMAIE: [string, ...string[]][] = [
+  ['3,5', '3.5', '3,50', '03,5', '3, 5', '3,5 км'],
+  ['36 км', '36', '36км'],
+  ['1 200 005', '1200005'],
+  ['25 см²', '25 см2'],
+  ['−0,4', '-0,4', '–0.4'],
+  ['0,(7)', '0.(7)', '0, (7)'],
+  ['3/5', '3 / 5', '3:5'],
+  ['1, 3, 11', '1,3,11', '1 3 11', '1;3;11'],
+  ['(0,5; −2)', '0,5;-2'],
+  ['9 (ост. 2)', '9 ост 2', '9 2'],
+  ['x = 4', '4', 'х=4'], // «х» з української розкладки
+  ['15 − 6x', '15-6x', '15-6·х'],
+  ['30 + 4√3', '30+4√3', '30 + 4 корінь з 3'],
+  ['XIX', 'ХІХ', 'xix'],
+];
+const NE_PRYIMAIE: [string, ...string[]][] = [
+  ['3,5', '3,05', '35', '3/5'],
+  ['3,05', '3,5'],
+  ['0,045', '0,45'],
+  ['−0,4', '0,4'],
+  ['0,(7)', '0,7', '0,77', '7'],
+  ['0,1(6)', '0,16', '0,(16)'],
+  ['3/5', '3,5', '5/3'],
+  ['1, 3, 11', '1,3', '3,1,11'],
+  ['(0,5; −2)', '(0,5; 2)', '(0,05; −2)', '(−2; 0,5)'],
+  ['a − 6', 'a + 6', '6 − a', '6'],
+  ['21x', '21'],
+];
+function perevirytyPerevirku() {
+  const pomylky: string[] = [];
+  for (const [vidpovid, ...vvody] of PRYIMAIE) for (const v of vvody) if (!pravylno(v, [vidpovid])) pomylky.push(`«${v}» не приймається, а правильна «${vidpovid}»`);
+  for (const [vidpovid, ...vvody] of NE_PRYIMAIE) for (const v of vvody) if (pravylno(v, [vidpovid])) pomylky.push(`приймається «${v}», а правильна «${vidpovid}»`);
+  return pomylky;
+}
+
+/** Типові помилки в записі відповіді: зараховувати їх не можна. */
+function pomylkyZapysu(v: string) {
+  return [
+    v.replace(/(\d,)0+(?=[1-9])/, '$1'), // 3,05 → 3,5
+    v.replace(/(\d,)(?=[1-9])/, (k) => `${k}0`), // 3,5 → 3,05
+    v.replace(/[−-](?=\d)/, ''), // −0,4 → 0,4
+    v.replace(/(\d,\d*)\((\d+)\)/, '$1$2'), // 0,(7) → 0,7
+    v.replace(/^([−-]?\d+)\/(?=\d+$)/, '$1,'), // 3/5 → 3,5
+    v.replace(/(\d)[a-z]$/i, '$1'), // 21x → 21
+  ].filter((x) => x !== v);
+}
+
 // ——— Перевірка одного завдання ———
 const POHANI = /NaN|undefined|Infinity|null|\[object|function/;
 
@@ -342,6 +392,9 @@ function perevirytyZavdannia(z: TrenZavdannia): { pomylky: string[]; nezalezhna:
     const susid = String(chyslo[0] + 1n).replace('-', '−');
     if (pryimaie(susid)) pomylky.push(`приймається і неправильна відповідь «${susid}» (правильна «${vidpovidi[0]}»)`);
   }
+  if (!z.varianty)
+    for (const v of pomylkyZapysu(vidpovidi[0] ?? ''))
+      if (!vidpovidi.includes(v) && pryimaie(v)) pomylky.push(`приймається «${v}», а правильна «${vidpovidi[0]}»`);
   const obernenyi = navpaky(z, vidpovidi[0] ?? '');
   if (obernenyi) pomylky.push(obernenyi);
   // Зразок запису в умові («Запиши дріб через риску, наприклад 2/3») не може бути самою відповіддю.
@@ -390,7 +443,9 @@ const ids = readdirSync(PAPKA, { withFileTypes: true })
   .filter((id) => !filtr.length || filtr.some((f) => id.startsWith(f)))
   .sort((a, b) => parseInt(a) - parseInt(b) || a.localeCompare(b));
 
-let usihoPomylok = 0;
+const pomylkyPerevirky = perevirytyPerevirku();
+for (const p of pomylkyPerevirky) console.log(`✗ src/scripts/perevirka.ts: ${p}`);
+let usihoPomylok = pomylkyPerevirky.length;
 let usihoZavdan = 0;
 let usihoNezalezhno = 0;
 for (const id of ids) {
