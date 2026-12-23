@@ -1,0 +1,35 @@
+---
+// Властивість медіан трикутника (8 клас). Один із трьох малюнків:
+//   (типово)   — трикутник ABC (AB — унизу) з медіанами AM, BN, CK, що перетинаються в точці O. `mediany` — з яких вершин;
+//                `kolory` — частини медіан двома кольорами; `serednia` — середня лінія MN; `zalyty` — зафарбований трикутник;
+//                `pidpysy` — підписи відрізків за буквами кінців, невідоме — «?»;
+//   dokaz      — доведення: D і T — середини AO і BO, DTMN — паралелограм;
+//   rivnovaha  — картонний трикутник на кінчику олівця.
+// `zaMedianamy={[AM, BN, AB]}` — трикутник у справжньому масштабі за двома медіанами і стороною.
+// Малюнок той самий, що в тренажерах (src/trenazhery/mediany.ts).
+//   <MedianyTrykutnyka kolory />
+//   <MedianyTrykutnyka zaMedianamy={[15, 12, 14]} mediany={['A', 'B']} zalyty="AOB" pidpysy={{ AB: '14 см', AO: '?', BO: '?' }} />
+//   <MedianyTrykutnyka dokaz />
+import { dokazMedian, mediany, rivnovaha, zaMedianamy, type MedianyOpts } from '../trenazhery/mediany.ts';
+
+interface Props extends MedianyOpts {
+  zaMedianamy?: [number, number, number];
+  dokaz?: boolean;
+  rivnovaha?: boolean;
+  /** Підпис під малюнком. */
+  pidpys?: string;
+}
+const { dokaz, rivnovaha: olivets, zaMedianamy: dani, pidpys, ...o } = Astro.props;
+const svg = dokaz ? dokazMedian() : olivets ? rivnovaha() : mediany(dani ? { ...o, t: zaMedianamy(...dani) } : o);
+---
+
+<figure class="ill not-content">
+  <div class="ill-scroll" set:html={svg} />
+  {pidpys && <p class="ill-caption" set:html={pidpys} />}
+</figure>
+
+<style>
+  .ill-scroll > :global(svg) {
+    margin-inline: auto;
+  }
+</style>

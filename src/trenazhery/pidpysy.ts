@@ -24,6 +24,81 @@ function perekhodyt(q: Ramka, [a, b]: [P, P]) {
   }
   return true;
 }
+/** Відстань від точки p до відрізка ab. */
+function doVidrizka(p: P, [a, b]: [P, P]) {
+  const ab = riz(b, a);
+  const t = Math.max(0, Math.min(1, ((p[0] - a[0]) * ab[0] + (p[1] - a[1]) * ab[1]) / (ab[0] ** 2 + ab[1] ** 2 || 1)));
+  return dovzh(riz(p, [a[0] + ab[0] * t, a[1] + ab[1] * t]));
+}
+/**
+ * Буква (чи коротке позначення) біля точки p, в якій сходяться кілька ліній: пробуємо 24 напрямки й беремо найвільніше місце,
+ * що не лягає ні на лінії, ні на інші написи. Зайняте місце додаємо до `zainiati`.
+ */
+export function bukvaBiliaZ(p: P, t: string, linii: [P, P][], zainiati: Ramka[], o: { k?: number; rozmir?: number; kursyv?: boolean } = {}) {
+  const { k = 0, rozmir = 15, kursyv = true } = o;
+  let naikr: { q: Ramka; vilno: number } | undefined;
+  for (const d of [13, 16, 19, 23]) {
+    for (let i = 0; i < 24; i++) {
+      const u = (i * Math.PI) / 12;
+      const q = ramka([p[0] + d * Math.cos(u), p[1] + d * Math.sin(u)], t, rozmir);
+      if (zainiati.some((z) => nakryvaie(q, z)) || linii.some((x) => perekhodyt(q, x))) continue;
+      const vilno = Math.min(...linii.map((x) => doVidrizka([q.x, q.y], x)));
+      if (!naikr || vilno > naikr.vilno + 0.01) naikr = { q, vilno };
+    }
+    if (naikr) break;
+  }
+  const q = naikr?.q ?? ramka([p[0], p[1] - 14], t, rozmir);
+  zainiati.push(q);
+  return { s: napys([q.x, q.y], t, { k, rozmir, kursyv }), dobre: !!naikr };
+}
+export const bukvaBilia = (...a: Parameters<typeof bukvaBiliaZ>) => bukvaBiliaZ(...a).s;
+/**
+ * Буква вершини: назовні від точки `vid`, а якщо там лінія чи інший напис — трохи повернути або відсунути.
+ * `dobre` — чи знайшлося вільне місце.
+ */
+export function bukvaNazovni(p: P, vid: P, t: string, linii: [P, P][], zainiati: Ramka[], o: { k?: number; rozmir?: number } = {}) {
+  const { k = 0, rozmir = 15 } = o;
+  const u = Math.atan2(p[1] - vid[1], p[0] - vid[0]);
+  const na = (d: number, g: number) => ramka([p[0] + d * Math.cos(u + g), p[1] + d * Math.sin(u + g)], t, rozmir);
+  let q = na(14, 0);
+  let dobre = false;
+  poshuk: for (const d of [14, 16, 18])
+    for (const g of [0, 0.3, -0.3, 0.6, -0.6, 0.9, -0.9]) {
+      const m = na(d, g);
+      if (zainiati.some((z) => nakryvaie(m, z)) || linii.some((x) => perekhodyt(m, x))) continue;
+      q = m;
+      dobre = true;
+      break poshuk;
+    }
+  zainiati.push(q);
+  return { s: napys([q.x, q.y], t, { k, rozmir, kursyv: true }), dobre };
+}
+/**
+ * Підпис кута при вершині v між променями va і vb: на бісектрисі, якомога ближче до дуги радіуса r, але не на лініях і не на
+ * інших написах. `dobre` — чи знайшлося місце всередині кута.
+ */
+export function pidpysKuta(v: P, a: P, b: P, t: string, linii: [P, P][], zainiati: Ramka[], o: { r?: number; k?: number } = {}) {
+  const u = riz(a, v);
+  const w = riz(b, v);
+  const [lu, lw] = [dovzh(u) || 1, dovzh(w) || 1];
+  const s: P = [u[0] / lu + w[0] / lw, u[1] / lu + w[1] / lw];
+  const ls = dovzh(s) || 1;
+  const na = (d: number) => ramka([v[0] + (s[0] / ls) * d, v[1] + (s[1] / ls) * d], t);
+  const r = o.r ?? 20;
+  let q = na(r + 14);
+  let dobre = false;
+  // Найближча до вершини точка напису — за дугою.
+  const zaDuhoiu = (m: Ramka) => Math.hypot(Math.max(Math.abs(m.x - v[0]) - m.w, 0), Math.max(Math.abs(m.y - v[1]) - m.h, 0)) > r;
+  for (let d = r + 6; d <= Math.min(110, 0.8 * Math.max(lu, lw)); d += 2) {
+    const m = na(d);
+    if (!zaDuhoiu(m) || zainiati.some((z) => nakryvaie(m, z)) || linii.some((x) => perekhodyt(m, x))) continue;
+    q = m;
+    dobre = true;
+    break;
+  }
+  zainiati.push(q);
+  return { s: napys([q.x, q.y], t, { k: o.k }), dobre };
+}
 /** Чи лягає лінія кола на прямокутник: є кути і всередині, і зовні. */
 function naKoli(q: Ramka, O: P, r: number) {
   const d = [[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([i, j]) => Math.hypot(q.x + i * q.w - O[0], q.y + j * q.h - O[1]) - r);

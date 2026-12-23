@@ -35,10 +35,10 @@ const kol = (t: string) => (t === '?' ? 4 : undefined);
 /** Приблизна ширина підпису. */
 const shyr = (t: string) => t.length * 7.6;
 /** Підпис збоку від точки: ліворуч (−1) чи праворуч (1). */
-const zboku = (x: number, y: number, t: string | undefined, bik: 1 | -1) => (t ? napys([x + bik * (shyr(t) / 2 + 6), y], t, { k: kol(t) }) : '');
+export const zboku = (x: number, y: number, t: string | undefined, bik: 1 | -1) => (t ? napys([x + bik * (shyr(t) / 2 + 6), y], t, { k: kol(t) }) : '');
 
 /** Горизонтальна розмірна лінія з рисками на кінцях і підписом під нею. */
-function rozmirH(x1: number, x2: number, y: number, t: string | undefined) {
+export function rozmirH(x1: number, x2: number, y: number, t: string | undefined) {
   if (!t) return '';
   const k = t === '?' ? 4 : 0;
   return (
@@ -49,7 +49,7 @@ function rozmirH(x1: number, x2: number, y: number, t: string | undefined) {
   );
 }
 /** Вертикальна розмірна лінія; підпис — з боку `bik`. */
-function rozmirV(x: number, y1: number, y2: number, t: string | undefined, bik: 1 | -1) {
+export function rozmirV(x: number, y1: number, y2: number, t: string | undefined, bik: 1 | -1) {
   if (!t) return '';
   const k = t === '?' ? 4 : 0;
   return (
@@ -60,18 +60,18 @@ function rozmirV(x: number, y1: number, y2: number, t: string | undefined, bik: 
   );
 }
 
-const zemlia = (x1: number, x2: number, y = 0) =>
+export const zemlia = (x1: number, x2: number, y = 0) =>
   `<line x1="${f(x1)}" y1="${f(y)}" x2="${f(x2)}" y2="${f(y)}" stroke="var(--ill-line)" stroke-width="2.5" stroke-linecap="round"/>`;
 
 /** Дерево: верхівка точно на висоті h над точкою (x, y). */
-function derevo(x: number, h: number, y = 0) {
+export function derevo(x: number, h: number, y = 0) {
   return (
     `<rect x="${f(x - 3.5)}" y="${f(y - 0.34 * h)}" width="7" height="${f(0.34 * h)}" fill="var(--ill-2)" fill-opacity="0.75"/>` +
     `<ellipse cx="${f(x)}" cy="${f(y - 0.63 * h)}" rx="${f(Math.min(30, 0.23 * h))}" ry="${f(0.37 * h)}" fill="var(--ill-3)" fill-opacity="0.35" stroke="var(--ill-3)" stroke-width="2"/>`
   );
 }
 /** Будинок: права стіна — на прямій x, дах плаский, вікна рядами. */
-function budynok(x: number, h: number, w = 40) {
+export function budynok(x: number, h: number, w = 40) {
   const riady = Math.max(2, Math.round(h / 34));
   let vikna = '';
   for (let i = 0; i < riady; i++)
@@ -83,7 +83,7 @@ const stovp = (x: number, h: number, k = 2) => vidrizok([x, 0], [x, -h], { k, to
 const rich = (vyd: Predmet, x: number, h: number) => (vyd === 'derevo' ? derevo(x, h) : vyd === 'budynok' ? budynok(x, h) : stovp(x, h));
 
 /** Людина заввишки h (без капелюха): голова, тулуб, руки, ноги. `ruka` — куди витягнуто руку. */
-function liudyna(x: number, h: number, ruka?: P) {
+export function liudyna(x: number, h: number, ruka?: P) {
   const r = 0.115 * h;
   const lin = (a: P, b: P) => vidrizok(a, b, { k: 2, tovshch: 3 });
   const plechi: P = [x, -h + 2 * r + 0.07 * h];
