@@ -134,7 +134,7 @@ function znakUVikontsi(r: Vypadok): TrenZavdannia {
   const plus = r.shans();
   const f = formula(1, n, plus, x);
   const mistse = r.vybir(['persha', 'serednii', 'serednii', 'ostannii']);
-  const sq = '\\square';
+  const sq = '\\mathbin{\\square}'; // віконце стоїть на місці знака дії, тож і відступи як біля знака
   const persha = mistse === 'persha' ? `${x} ${sq} ${n}` : f.persha;
   const nepovnyi =
     mistse === 'serednii' ? `${x}^2 ${sq} ${n}${x} + ${n * n}` : mistse === 'ostannii' ? `${x}^2 ${znak(!plus)} ${n}${x} ${sq} ${n * n}` : f.nepovnyi;

@@ -215,6 +215,7 @@ const RIVNI = [
       const pytanniaEl = $('.tren-pytannia');
       const vyrazEl = $('.tren-vyraz');
       const forma = $<HTMLFormElement>('.tren-forma');
+      const vvidEl = $('.tren-vvid');
       const pole = $<HTMLInputElement>('.tren-pole');
       const odynytsiEl = $('.tren-odynytsi');
       const shukaneEl = $('.tren-shukane');
@@ -355,7 +356,10 @@ const RIVNI = [
         dali.hidden = true;
         krapka().classList.add('zaraz');
         if (z.varianty) {
-          forma.hidden = true;
+          // Вираз стоїть у формі поруч з полем. Ховаємо лише поле, бо «Порівняй дроби.» без самих дробів розв'язати не можна.
+          forma.hidden = !z.vyraz;
+          forma.classList.remove('rivniannia');
+          vvidEl.hidden = true;
           variantyEl.hidden = false;
           variantyEl.innerHTML = '';
           for (const v of z.varianty) {
@@ -375,6 +379,7 @@ const RIVNI = [
           dovesty(this, variantyEl, 'do');
         } else {
           forma.hidden = false;
+          vvidEl.hidden = false;
           variantyEl.hidden = true;
           pole.readOnly = false;
           pole.value = '';
@@ -401,6 +406,8 @@ const RIVNI = [
           if (inshaKlaviatura) pole.blur();
           pole.focus({ preventScroll: true });
         }
+        // За цією подією `npm run test:ekran` звіряє, чи все завдання справді видно на екрані.
+        this.dispatchEvent(new CustomEvent('tren-zavdannia', { detail: z }));
       };
 
       const vidpovisty = (vvid: string, knopka?: HTMLButtonElement) => {

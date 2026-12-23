@@ -104,7 +104,7 @@ function porivniannia(r: Vypadok): TrenZavdannia {
       const c = zvTex(k1, s - dovzh(k1) + 1);
       return {
         pytannia: 'Порівняй.',
-        vyraz: `$${aTex(k1)} \\cdot 10^{${n1}} \\square ${c} \\cdot 10^{${n1 - s}}$`,
+        vyraz: `$${aTex(k1)} \\cdot 10^{${n1}}$ □ $${c} \\cdot 10^{${n1 - s}}$`,
         vidpovid: '=',
         varianty: ['>', '<', '='],
         pidkazka: 'Друге число записане не в стандартному вигляді. Спершу виправ його.',
@@ -128,7 +128,7 @@ function porivniannia(r: Vypadok): TrenZavdannia {
     const znak = vL > vP ? '>' : '<';
     return {
       pytannia: 'Порівняй.',
-      vyraz: `$${aTex(L[0])} \\cdot 10^{${L[1]}} \\square ${aTex(P[0])} \\cdot 10^{${P[1]}}$`,
+      vyraz: `$${aTex(L[0])} \\cdot 10^{${L[1]}}$ □ $${aTex(P[0])} \\cdot 10^{${P[1]}}$`,
       vidpovid: znak,
       varianty: ['>', '<', '='],
       pidkazka: 'Спершу порівняй порядки, а якщо вони однакові — множники.',

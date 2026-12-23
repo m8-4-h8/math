@@ -116,7 +116,7 @@ function porivniannia(r: Vypadok): TrenZavdannia {
     const vidp = da < db ? '>' : da > db ? '<' : '=';
     return {
       pytannia: 'Порівняй.',
-      vyraz: `$${a}^{-${n}} \\square ${b}^{-${m}}$`,
+      vyraz: `$${a}^{-${n}}$ □ $${b}^{-${m}}$`,
       vidpovid: vidp,
       varianty: ['>', '<', '='],
       pidkazka: 'Запиши обидва числа дробами з чисельником 1: більший той, у якого менший знаменник.',
