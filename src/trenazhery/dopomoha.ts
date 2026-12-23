@@ -286,6 +286,8 @@ export function mnozh(n: number, odyn: string, dva: string, piat: string) {
 export const skilky = (n: number, odyn: string, dva: string, piat: string) => `${ch(n)} ${mnozh(n, odyn, dva, piat)}`;
 /** «рази» чи «разів» після числа: «у 4 рази», «у 9 разів», «у 64 рази». */
 export const raziv = (n: number) => mnozh(n, 'раз', 'рази', 'разів');
+/** Прийменник перед числом після голосного: «зріс у 8 разів» («вісім» — лише «у»), але «зросла в 5 разів». */
+export const uv = (n: number) => (slovamy(n).startsWith('в') ? 'у' : 'в');
 
 export interface Osoba {
   imia: string;

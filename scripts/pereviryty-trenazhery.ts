@@ -45,6 +45,11 @@ const porivniaty = (a: Q, b: Q) => {
   return r > 0n ? 1 : r < 0n ? -1 : 0;
 };
 function stepin(a: Q, b: Q): Q {
+  if (b[1] !== 1n && b[1] <= 12n && a[0] > 0n) {
+    // Раціональний показник (10 клас): 8^(2/3) = (∛8)². Якщо корінь не добувається точно, не беремося.
+    const k = korinQ(a, Number(b[1]));
+    if (k) return stepin(k, q(b[0]));
+  }
   if (b[1] !== 1n || b[0] < -40n || b[0] > 40n) throw new Error('степінь');
   // Від'ємний показник (8 клас): a⁻ⁿ = 1 / aⁿ, для a = 0 — не має змісту.
   if (b[0] < 0n) return dil(q(1n), stepin(a, q(-b[0])));
@@ -57,14 +62,50 @@ function chysloQ(s: string): Q {
   return q(BigInt(c + d), 10n ** BigInt(d.length));
 }
 
-// ——— Розбір арифметичного виразу (запис як на сайті: ·, :, −, дроби \frac, десяткова кома) ———
+/** Точний корінь n-го степеня з раціонального числа або null: ∛(8/27) = 2/3, √2 — null, ⁴√(−16) — null. */
+function korinQ([a, b]: Q, n: number): Q | null {
+  const tsilyi = (v: bigint): bigint | null => {
+    let [m, d] = [0n, 1n];
+    while (d ** BigInt(n) < v) d *= 2n;
+    while (m <= d) {
+      const s = (m + d) / 2n;
+      const st = s ** BigInt(n);
+      if (st === v) return s;
+      if (st < v) m = s + 1n;
+      else d = s - 1n;
+    }
+    return null;
+  };
+  if (a < 0n && n % 2 === 0) return null;
+  const [x, y] = [tsilyi(a < 0n ? -a : a), tsilyi(b)];
+  return x === null || y === null ? null : q(a < 0n ? -x : x, y);
+}
+
+/** «\sqrt[3]{-27}» → «(-3/1)»: корені, що добуваються точно, замінюємо числами. Решту лишаємо як є. */
+function dobutyKoreni(tekst: string): string {
+  // «(2\sqrt[3]{5})^{3}» → «((2)^(3)*(5))»: корінь у степені з тим самим показником — підкореневе число.
+  const bezStepeniv = tekst.replace(/\((-?\d*)\\sqrt(?:\[(\d+)\])?\{(-?\d+)\}\)\^\{(\d+)\}/g, (use_, k, n = '2', a, st) =>
+    n === st && (Number(n) % 2 || !a.startsWith('-')) ? `((${k === '' ? 1 : k === '-' ? -1 : k})^(${n})*(${a}))` : use_,
+  );
+  // Спершу корені, усередині яких іншого кореня немає; потім ще раз — для кореня з кореня.
+  const naiglybshyi = /\\sqrt(?:\[(\d+)\])?\{((?:(?!\\sqrt)[^{}]|\{,\}|\{(?:(?!\\sqrt)[^{}])*\})*)\}/g;
+  const dali = bezStepeniv.replace(naiglybshyi, (use_, n, vnutri) => {
+    const a = obchyslyty(vnutri);
+    const b = a && korinQ(a, Number(n ?? 2));
+    return b ? `(${b[1] === 1n ? b[0] : `${b[0]}/${b[1]}`})` : use_;
+  });
+  return dali === tekst ? dali : dobutyKoreni(dali);
+}
+
+// ——— Розбір арифметичного виразу (запис як на сайті: ·, :, −, дроби \frac, корені, десяткова кома) ———
 function normalizuvaty(tekst: string): string | null {
+  tekst = /\\sqrt/.test(tekst) ? dobutyKoreni(tekst) : tekst;
   let t = tekst
     .replace(/\$/g, '')
     .replace(/\\left|\\right/g, '')
+    .replace(/\\[dt]frac/g, '\\frac')
     .replace(/(\d+)\\frac\{(\d+)\}\{(\d+)\}/g, '($1+$2/$3)')
     .replace(/\\frac\{([^{}]+)\}\{([^{}]+)\}/g, '(($1)/($2))')
-    .replace(/\\dfrac/g, '\\frac')
     .replace(/(\d)\{,\}(\d)/g, '$1.$2')
     .replace(/(\d),(\d)/g, '$1.$2')
     .replace(/(\d)(?:\\ |\\,| | | )(?=\d{3}(?!\d))/g, '$1')
@@ -76,6 +117,11 @@ function normalizuvaty(tekst: string): string | null {
     .replace(/[[\]]/g, (c) => (c === '[' ? '(' : ')'))
     .replace(/\s+/g, ' ')
     .trim();
+  // Дріб, у якому є степені, а в показниках — свої дроби: розкриваємо зсередини назовні.
+  for (let bulo = ''; bulo !== t; ) {
+    bulo = t;
+    t = t.replace(/\\frac\{([^{}]+)\}\{([^{}]+)\}/g, '(($1)/($2))').replace(/\^\{([^{}]+)\}/g, '^($1)');
+  }
   if (/\\[a-z]/i.test(t)) return null; // інші команди TeX — не беремося
   return t;
 }
@@ -151,7 +197,7 @@ function vidpovidQ(s: string): Q | null {
 // Рівності в розв'язку й підказці («1) 60 − 22 = 38; 2) 38 + 10 = 48») теж перераховуємо: кожна
 // частина між «=» має давати те саме число. Так ловимо помилки й у текстових задачах.
 function rivnostiVTeksti(tekst: string): { perevireno: number; pomylky: string[] } {
-  const t = tekst
+  const t = dobutyKoreni(tekst)
     .replace(/\$/g, ' ')
     .replace(/(\d)°/g, '$1') // градуси: «15° + 28° = 43°»
     .replace(/(\d+)\\(?:d|t)?frac\{(\d+)\}\{(\d+)\}/g, '($1 + $2/$3)') // мішане число 3\frac{4}{5}
@@ -161,13 +207,15 @@ function rivnostiVTeksti(tekst: string): { perevireno: number; pomylky: string[]
     .replace(/\{,\}/g, ',')
     .replace(/(\d)(?:\\ |\u00a0|\u202f)(?=\d{3}(?!\d))/g, '$1')
     .replace(/(^\s*|;\s+|(?<!ост)\.\s+)\d\)\s/g, '$1') // нумерація кроків «1) … ; 2) …», але не «(ост. 1)» і не «(20 − 0)»
+    .replace(/(?<!ост)\.\s+/g, '; ') // кінець речення: «9 · 25 = 225. √225 = 15» — дві рівності, а не одна
     .replace(/(\d|\))\s+:\s+(?=[\d(])/g, '$1 / ') // « : » з пробілами — ділення; «4: 5» і «3:30» — ні
     .replace(/(\d),(\d)/g, '$1.$2');
   const pomylky: string[] = [];
   let perevireno = 0;
-  for (const [syryi] of t.matchAll(/[\d(][\d\s.+\-−·×/()=^]*[\d)]/g)) {
+  for (const zbih of t.matchAll(/[\d(][\d\s.+\-−·×/()=^]*[\d)]/g)) {
+    const syryi = zbih[0];
     if (!syryi.includes('=') || !/[+\-−·×/^]/.test(syryi)) continue;
-    const pochatok = t.indexOf(syryi);
+    const pochatok = zbih.index;
     const pered = t.slice(Math.max(0, pochatok - 2), pochatok);
     const pislia = t.slice(pochatok + syryi.length, pochatok + syryi.length + 2);
     // Шматок, вирваний із довшого запису (перед ним «?», знак дії, буква-змінна, двокрапка пропорції

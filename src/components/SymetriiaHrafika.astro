@@ -1,0 +1,88 @@
+---
+// Парна чи непарна функція на графіку (10 клас): права половина (x > 0) синя, ліва — помаранчева. Для кожного числа з
+// `x` позначено дві точки графіка — над x і над −x — і пунктир між ними. У парної функції (`vyd="parna"`) він
+// горизонтальний: вісь y ділить його навпіл. У непарної (`vyd="neparna"`) проходить через точку (0; 0). Без `vyd` —
+// ні та, ні та: пунктиру немає, видно, що точки не симетричні. Під малюнком — рівності f(−x) = ±f(x) для цих чисел.
+//   <SymetriiaHrafika f={(x) => x * x} formula="y = x²" vyd="parna" x={[1, 2]} />
+//   <SymetriiaHrafika f={(x) => (x * x * x) / 4} formula="y = x³/4" vyd="neparna" x={[2]} yMin={-5} yMax={5} />
+import { hrafikKuskiv } from '../trenazhery/kusky.ts';
+
+interface Props {
+  f: (x: number) => number;
+  formula?: string;
+  vyd?: 'parna' | 'neparna';
+  x?: number[];
+  /** Кінці області визначення, якщо це відрізок: [−1; 3]. */
+  vid?: number;
+  do_?: number;
+  xMin?: number;
+  xMax?: number;
+  yMin?: number;
+  yMax?: number;
+  odY?: number;
+  /** Не писати рівностей під малюнком. */
+  bez_rivnostei?: boolean;
+  pidpys?: string;
+}
+const { f, formula, vyd, x = [], vid = null, do_ = null, xMin = -5, xMax = 5, yMin = -2, yMax = 6, odY = 1, bez_rivnostei = false, pidpys } = Astro.props;
+
+const ch = (n: number) => `${n < 0 ? '−' : ''}${String(Math.abs(Math.round(n * 1000) / 1000)).replace('.', ',')}`;
+// У нулі функції може не бути (y = 1/x): тоді половини починаються одразу біля осі y і без кружечків.
+const bezKintsiv = !Number.isFinite(f(0));
+const eps = bezKintsiv ? 1e-6 : 0;
+const kusky = [
+  { f, vid: eps, do_, bezKintsiv, kolir: 1 as const },
+  { f, vid, do_: -eps, bezKintsiv, kolir: 2 as const },
+];
+const tochky = x.flatMap((a) => [
+  { x: a, y: f(a), kolir: 1 as const },
+  { x: -a, y: f(-a), kolir: 2 as const },
+]);
+const vidrizky = vyd ? x.map((a) => ({ a: [-a, f(-a)] as [number, number], b: [a, f(a)] as [number, number], kolir: 4 as const })) : [];
+const nazva = vyd === 'parna' ? 'симетричний відносно осі y' : vyd === 'neparna' ? 'симетричний відносно початку координат' : 'без такої симетрії';
+const svg = hrafikKuskiv(
+  { xMin, xMax, yMin, yMax },
+  { kusky, tochky, vidrizky, odY, opys: `Графік функції${formula ? ` ${formula}` : ''}, ${nazva}; права половина синя, ліва помаранчева` },
+);
+const rivnosti = x.map((a) => {
+  const [p, l] = [f(a), f(-a)];
+  const vysnovok = Math.abs(p - l) < 1e-9 ? 'однакові' : Math.abs(p + l) < 1e-9 ? 'протилежні' : 'ні однакові, ні протилежні';
+  return { a, p, l, vysnovok };
+});
+---
+
+<figure class="ill not-content symh">
+  <div class="ill-scroll" set:html={svg} />
+  {formula && <p class="ill-caption">{formula}</p>}
+  {
+    !bez_rivnostei && rivnosti.length > 0 && (
+      <p class="symh-rivnosti">
+        {rivnosti.map(({ a, p, l, vysnovok }) => (
+          <span>
+            <b class="c1">
+              f({ch(a)}) = {ch(p)}
+            </b>
+            ,{' '}
+            <b class="c2">
+              f(−{ch(a)}) = {ch(l)}
+            </b>{' '}
+            — {vysnovok}
+          </span>
+        ))}
+      </p>
+    )
+  }
+  {pidpys && <p class="ill-caption" set:html={pidpys} />}
+</figure>
+
+<style>
+  .symh :global(svg) {
+    margin-inline: auto;
+  }
+  .symh-rivnosti {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin: 0.5rem 0 0;
+  }
+</style>
