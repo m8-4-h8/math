@@ -9,9 +9,9 @@ const dovzh = (a: P) => Math.hypot(a[0], a[1]);
 /** Прямокутник напису: центр і половини розмірів. */
 export type Ramka = { x: number; y: number; w: number; h: number };
 export const ramka = ([x, y]: P, t: string, rozmir = 14): Ramka => ({ x, y, w: (t.length * rozmir * 0.56) / 2 + 2, h: rozmir / 2 + 2 });
-const nakryvaie = (a: Ramka, b: Ramka) => Math.abs(a.x - b.x) < a.w + b.w && Math.abs(a.y - b.y) < a.h + b.h;
+export const nakryvaie = (a: Ramka, b: Ramka) => Math.abs(a.x - b.x) < a.w + b.w && Math.abs(a.y - b.y) < a.h + b.h;
 /** Чи проходить відрізок pq через прямокутник. */
-function perekhodyt(q: Ramka, [a, b]: [P, P]) {
+export function perekhodyt(q: Ramka, [a, b]: [P, P]) {
   let [t0, t1] = [0, 1];
   for (const [d, m0, m1, a0] of [[b[0] - a[0], q.x - q.w, q.x + q.w, a[0]], [b[1] - a[1], q.y - q.h, q.y + q.h, a[1]]]) {
     if (Math.abs(d) < 1e-9) {
@@ -108,24 +108,25 @@ function naKoli(q: Ramka, O: P, r: number) {
  * Підписи відрізків, що не лягають ні на лінії, ні один на одного: для кожного пробуємо місця вздовж відрізка з обох
  * боків (спершу — навпроти точки `vid`) і беремо перше вільне. `dobre` — чи всі вмістилися зі свого боку: тоді зрозуміло,
  * якого відрізка стосується кожен підпис. `kolo` — коло на малюнку, `dali` — ще трохи далі від відрізка (коли на ньому
- * рисочки), `obydva` — підпис зрозумілий з будь-якого боку.
+ * рисочки), `obydva` — підпис зрозумілий з будь-якого боку, `seredyna` — краще ближче до середини, хоч би з якого боку (біля кінця
+ * підпис можна сплутати з довжиною сусіднього відрізка).
  */
-export function rozstavyty(pidpysy: { a: P; b: P; t?: string; vid: P; dali?: number; obydva?: boolean }[], linii: [P, P][], zainiati: Ramka[], kolo?: { O: P; R: number }) {
+export function rozstavyty(pidpysy: { a: P; b: P; t?: string; vid: P; dali?: number; obydva?: boolean; seredyna?: boolean }[], linii: [P, P][], zainiati: Ramka[], kolo?: { O: P; R: number }) {
   let s = '';
   let dobre = true;
-  for (const { a, b, t, vid, dali = 0, obydva } of pidpysy) {
+  for (const { a, b, t, vid, dali = 0, obydva, seredyna } of pidpysy) {
     if (!t) continue;
     const l = dovzh(riz(b, a)) || 1;
     let n: P = [-(b[1] - a[1]) / l, (b[0] - a[0]) / l];
     if ((vid[0] - a[0]) * n[0] + (vid[1] - a[1]) * n[1] > 0) n = [-n[0], -n[1]];
-    const mistsia: Ramka[] = [];
-    for (const bik of [1, -1])
-      for (const k of [0.5, 0.56, 0.44, 0.62, 0.38, 0.7, 0.78, 0.86]) {
-        const vidstup = bik * (13 + dali + Math.abs(n[0]) * t.length * 3);
-        mistsia.push(ramka([a[0] + (b[0] - a[0]) * k + n[0] * vidstup, a[1] + (b[1] - a[1]) * k + n[1] * vidstup], t));
-      }
+    const KOEF = [0.5, 0.56, 0.44, 0.62, 0.38, 0.7, 0.78, 0.86];
+    const poriadok = seredyna ? KOEF.flatMap((k) => [[1, k], [-1, k]]) : [1, -1].flatMap((bik) => KOEF.map((k) => [bik, k]));
+    const mistsia = poriadok.map(([bik, k]) => {
+      const vidstup = bik * (13 + dali + Math.abs(n[0]) * t.length * 3);
+      return ramka([a[0] + (b[0] - a[0]) * k + n[0] * vidstup, a[1] + (b[1] - a[1]) * k + n[1] * vidstup], t);
+    });
     const i = mistsia.findIndex((q) => !zainiati.some((z) => nakryvaie(q, z)) && !linii.some((x) => perekhodyt(q, x)) && !(kolo && naKoli(q, kolo.O, kolo.R)));
-    if (i < 0 || (!obydva && i >= mistsia.length / 2)) dobre = false;
+    if (i < 0 || (!obydva && poriadok[i][0] < 0)) dobre = false;
     const vilno = mistsia[Math.max(0, i)];
     zainiati.push(vilno);
     s += napys([vilno.x, vilno.y], t, { k: t === '?' ? 4 : undefined });

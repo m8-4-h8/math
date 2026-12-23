@@ -136,7 +136,7 @@ export function vnutrishniiKut(t: P[], i: number) {
 }
 
 /** Дуга внутрішнього кута при вершині v між напрямками на p і q (зокрема більшого за 180°), з підписом. */
-function dugaKuta(t: P[], i: number, j: number, k: number, o: { kolir: number; r: number; pidpys?: string; zalyvka?: boolean; vel?: boolean }) {
+export function dugaKuta(t: P[], i: number, j: number, k: number, o: { kolir: number; r: number; pidpys?: string; zalyvka?: boolean; vel?: boolean }) {
   const [v, p, q] = [t[i], t[j], t[k]];
   const [a, b] = [odyn(riz(p, v)), odyn(riz(q, v))];
   const vel = !!o.vel; // кут більший за 180° — дуга йде довшим шляхом

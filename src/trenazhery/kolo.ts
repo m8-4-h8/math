@@ -57,7 +57,7 @@ export interface KoloOpts {
   kolirKola?: number;
   /** Многокутник (трикутник) через точки — синій контур із заливкою. */
   mnohokutnyk?: string[];
-  /** Трикутник чи чотирикутник, описаний навколо кола: vershyny[i] — перетин дотичних у точках dotyku[i] і dotyku[i + 1]
+  /** Многокутник, описаний навколо кола: vershyny[i] — перетин дотичних у точках dotyku[i] і dotyku[i + 1]
    *  (точки дотику йдуть проти годинникової стрілки, кути — у градусах; для відомих відрізків дотичних — kutyDotyku). */
   opysanyi?: { vershyny: string[]; dotyku: string[]; kuty: number[] };
   /** Основа перпендикуляра: буква → [з якої точки, пряма через a, b]. */
@@ -221,8 +221,8 @@ export function kolo(o: KoloOpts = {}) {
   const kutnyk = (n: number) => (n === 3 ? 'трикутник' : n === 4 ? 'чотирикутник' : 'многокутник');
   if (o.mnohokutnyk) opys.push(`${kutnyk(o.mnohokutnyk.length)} ${o.mnohokutnyk.join('')}${o.bezKola ? '' : o.mnohokutnyk.every((l) => naK.has(l)) ? ', вершини на колі' : ''}`);
   if (op) {
-    // Вершини задано проти годинникової стрілки, а чотирикутник називають за нею: [D, C, B, A] → ABCD.
-    const zaPoriadkom = (v: string[]) => (v.length === 4 ? [...v].reverse() : v);
+    // Вершини задано проти годинникової стрілки, а многокутник називають за нею: [D, C, B, A] → ABCD.
+    const zaPoriadkom = (v: string[]) => (v.length >= 4 ? [...v].reverse() : v);
     const dotyku = zaPoriadkom(op.dotyku).filter((l) => !bez.has(l));
     opys.push(`${kutnyk(op.vershyny.length)} ${zaPoriadkom(op.vershyny).join('')} описано навколо кола${dotyku.length ? `, точки дотику ${dotyku.join(', ')}` : ''}`);
   }
