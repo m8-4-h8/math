@@ -255,8 +255,8 @@ function tochkaRozryvu(r: Vypadok): TrenZavdannia {
     const inshe = rozryvPershyi ? m2 : m1;
     const [p, q] = rozryvPershyi ? [1, 2] : [0, 1];
     return {
-      pytannia: 'Функцію задано трьома формулами. За якого $x$ вона має розрив?',
-      vyraz: `$f(x) = \\begin{cases} ${tex([b0, k[0]])}, & x \\le ${tz(m1)} \\\\ ${tex([b1, k[1]])}, & ${tz(m1)} < x \\le ${tz(m2)} \\\\ ${tex([b2, k[2]])}, & x > ${tz(m2)} \\end{cases}$`,
+      // У тексті умови, а не в полі vyraz: там шрифт великий, і рядок «−4x − 13, −3 < x ≤ −1» ширший за телефон.
+      pytannia: `Функцію задано трьома формулами: $f(x) = \\begin{cases} ${tex([b0, k[0]])}, & x \\le ${tz(m1)} \\\\ ${tex([b1, k[1]])}, & ${tz(m1)} < x \\le ${tz(m2)} \\\\ ${tex([b2, k[2]])}, & x > ${tz(m2)} \\end{cases}$ За якого $x$ вона має розрив?`,
       vidpovid: ch(m),
       nevidome: '$x$',
       pidkazka: `Перевір обидві межі: підстав ${ch(m1)} у першу й другу формули, а ${ch(m2)} — у другу й третю.`,
