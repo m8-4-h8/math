@@ -57,8 +57,10 @@ export default defineConfig({
       // Тут — повне меню; на кожній сторінці src/meniu.ts лишає з нього тільки свій клас.
       routeMiddleware: './src/meniu.ts',
       sidebar: [
+        { label: '🧩 Задача дня', link: '/zadacha-dnia/' },
         { label: '🎮 Тренажер', link: '/trenazher/' },
         ...(yeStorinka('prohalyny') ? [{ label: '🔍 Знайди прогалини', link: '/prohalyny/' }] : []),
+        { label: '🤔 Загадки', link: '/zahadky/' },
         ...papkyKlasiv().map(({ papka, nomer }) => ({
           label: `${znachokKlasu(nomer)} ${nomer} клас`,
           collapsed: true,

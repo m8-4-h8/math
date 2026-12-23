@@ -1,0 +1,173 @@
+---
+// Сторінка «Загадки»: обери вид і розгадуй по одній. Самі загадки — у src/zahadky.ts, картка — у src/scripts/zahadka.ts.
+import '../styles/zahadky.css';
+import { VYDY_ZAHADOK, ZAHADKY } from '../zahadky';
+---
+
+<math-zahadky class="zgs zg not-content">
+  <div class="zgs-vydy" role="group" aria-label="Вид загадок">
+    <button type="button" data-vyd="" class="obrana">✨ Усі <span class="zgs-skilky">{ZAHADKY.length}</span></button>
+    {
+      VYDY_ZAHADOK.map((v) => (
+        <button type="button" data-vyd={v.id}>
+          {v.znachok} {v.nazva} <span class="zgs-skilky">{ZAHADKY.filter((z) => z.vyd === v.id).length}</span>
+        </button>
+      ))
+    }
+  </div>
+  <div class="zgs-ramka">
+    <div class="zgs-postup">
+      <span class="zgs-nomer"></span>
+      <span class="zgs-smuzhka" aria-hidden="true"><i></i></span>
+    </div>
+    <div class="zg-kartka"></div>
+    <div class="zgs-dali">
+      <button type="button" data-diia="nazad" aria-label="Попередня загадка">←</button>
+      <button type="button" data-diia="dali">Далі →</button>
+    </div>
+  </div>
+</math-zahadky>
+
+<script>
+  import { pokazatyZahadku, rozhadani, zahadkyPoDniakh } from '../scripts/zahadka';
+  import { ZAHADKY } from '../zahadky';
+
+  class MathZahadky extends HTMLElement {
+    connectedCallback() {
+      const $ = <T extends HTMLElement>(s: string) => this.querySelector<T>(s)!;
+      const kartka = $('.zg-kartka');
+      const vydy = [...this.querySelectorAll<HTMLButtonElement>('[data-vyd]')];
+      // У виді — порядок зі списку, а «Усі» перемішані, щоб сусідні були різні.
+      let spysok = zahadkyPoDniakh;
+      let nomer = 0;
+      const teper = new Set<string>(); // розгадане зараз: працює й без сховища
+
+      const postup = () => {
+        const vsi = rozhadani();
+        const tak = spysok.filter((z) => vsi.has(z.id) || teper.has(z.id)).length;
+        $('.zgs-nomer').textContent = `Загадка ${nomer + 1} з ${spysok.length} · розгадано ${tak}`;
+        $('.zgs-smuzhka i').style.width = `${(tak / spysok.length) * 100}%`;
+      };
+      const pokazaty = () => {
+        const z = spysok[nomer];
+        pokazatyZahadku(kartka, z, (rozhadano) => {
+          if (rozhadano) teper.add(z.id);
+          postup();
+          $('[data-diia="dali"]').classList.add('holovna');
+        });
+        $('[data-diia="dali"]').classList.remove('holovna');
+        postup();
+      };
+      const obraty = (vyd: string) => {
+        spysok = vyd ? ZAHADKY.filter((z) => z.vyd === vyd) : zahadkyPoDniakh;
+        const vsi = rozhadani();
+        nomer = Math.max(0, spysok.findIndex((z) => !vsi.has(z.id) && !teper.has(z.id)));
+        vydy.forEach((b) => {
+          b.classList.toggle('obrana', b.dataset.vyd === vyd);
+          b.setAttribute('aria-pressed', String(b.dataset.vyd === vyd));
+        });
+        pokazaty();
+      };
+
+      vydy.forEach((b) => b.addEventListener('click', () => obraty(b.dataset.vyd!)));
+      const krok = (n: number) => {
+        nomer = (nomer + n + spysok.length) % spysok.length;
+        pokazaty();
+      };
+      $('[data-diia="nazad"]').addEventListener('click', () => krok(-1));
+      $('[data-diia="dali"]').addEventListener('click', () => krok(1));
+      const zAdresy = vydy.find((b) => b.dataset.vyd && b.dataset.vyd === location.hash.slice(1));
+      obraty(zAdresy?.dataset.vyd ?? '');
+    }
+  }
+  if (!customElements.get('math-zahadky')) customElements.define('math-zahadky', MathZahadky);
+</script>
+
+<style>
+  .zgs {
+    display: block;
+  }
+  .zgs-vydy {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+  }
+  .zgs-vydy button {
+    padding: 0.45rem 0.9rem;
+    border-radius: 999px;
+    background: var(--sl-color-accent-low);
+    color: var(--sl-color-text-accent);
+  }
+  .zgs-vydy button.obrana {
+    background: var(--dt-h-1);
+    color: #fff;
+  }
+  .zgs-skilky {
+    font-size: 0.8rem;
+    opacity: 0.8;
+  }
+  .zgs-ramka {
+    display: grid;
+    gap: 1rem;
+    padding: 1.25rem 1.4rem;
+    border: 2px solid var(--dt-card-border);
+    border-radius: calc(var(--dt-radius) * 1.2);
+    background: var(--dt-card);
+    box-shadow: var(--dt-shadow);
+  }
+  .zgs-postup {
+    display: grid;
+    gap: 0.4rem;
+    color: var(--sl-color-gray-3);
+    font-size: 0.95rem;
+    font-weight: 700;
+  }
+  .zgs-smuzhka {
+    height: 0.6rem;
+    overflow: hidden;
+    border-radius: 999px;
+    background: var(--sl-color-gray-5);
+  }
+  .zgs-smuzhka i {
+    display: block;
+    width: 0;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--dt-h-3);
+    transition: width 0.4s ease;
+  }
+  .zgs .zg-kartka {
+    min-height: 17rem;
+    align-content: start;
+  }
+  .zgs-dali {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+  .zgs-dali button {
+    min-width: 3.25rem;
+    padding: 0.65rem 1.4rem;
+    border-radius: 999px;
+    background: var(--sl-color-accent-low);
+    color: var(--sl-color-text-accent);
+    box-shadow: 0 3px 0 var(--dt-card-border);
+  }
+  .zgs-dali button.holovna {
+    background: var(--dt-h-1);
+    color: #fff;
+  }
+  @media (max-width: 36rem) {
+    .zgs-vydy {
+      gap: 0.4rem;
+    }
+    .zgs-vydy button {
+      padding: 0.4rem 0.75rem;
+      font-size: 0.95rem;
+    }
+    .zgs-ramka {
+      padding: 1rem;
+    }
+  }
+</style>

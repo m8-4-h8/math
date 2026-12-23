@@ -1,0 +1,115 @@
+/* Картка загадки: «Загадка дня» на головній і сторінка «Загадки». Вміст малює src/scripts/zahadka.ts. */
+.zg [hidden] {
+  display: none !important;
+}
+.zg p {
+  margin: 0;
+}
+.zg button {
+  cursor: pointer;
+  font: inherit;
+  font-weight: 800;
+  border: none;
+  touch-action: manipulation;
+}
+.zg button:disabled {
+  cursor: default;
+}
+.zg button:focus-visible {
+  outline: 3px solid var(--sl-color-accent);
+  outline-offset: 2px;
+}
+.zg-kartka {
+  display: grid;
+  gap: 0.75rem;
+  justify-items: start;
+}
+.zg-vyd {
+  color: var(--sl-color-gray-3);
+  font-size: 0.95rem;
+  font-weight: 800;
+}
+.zg-umova {
+  font-size: 1.2rem;
+  font-weight: 700;
+  line-height: 1.45;
+  color: var(--sl-color-white);
+}
+.zg-varianty,
+.zg-forma,
+.zg-knopky {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+.zg-varianty button,
+.zg-pidkazka {
+  padding: 0.55rem 1.1rem;
+  border-radius: 1.2rem;
+  background: var(--sl-color-accent-low);
+  color: var(--sl-color-text-accent);
+  box-shadow: 0 3px 0 var(--dt-card-border);
+  text-align: start;
+  line-height: 1.35;
+}
+.zg-varianty button.nevirno {
+  background: var(--dt-err-bg);
+  color: var(--dt-err);
+  text-decoration: line-through;
+  opacity: 0.75;
+}
+.zg-varianty button.virno {
+  background: var(--dt-h-3);
+  color: #fff;
+}
+.zg-forma input {
+  width: 8.5rem;
+  min-width: 0;
+  padding: 0.55rem 1rem;
+  border: 2px solid var(--dt-card-border);
+  border-radius: 999px;
+  background: var(--sl-color-bg);
+  color: var(--sl-color-white);
+  font: inherit;
+  font-size: 1.1rem;
+}
+.zg-forma input:focus {
+  outline: none;
+  border-color: var(--sl-color-accent);
+}
+.zg-forma button {
+  padding: 0.6rem 1.2rem;
+  border-radius: 999px;
+  background: var(--dt-h-1);
+  color: #fff;
+  box-shadow: 0 3px 0 color-mix(in srgb, var(--dt-h-1) 60%, #000);
+}
+.zg-vidhuk {
+  min-height: 1.5em;
+  font-weight: 700;
+  line-height: 1.45;
+}
+.rozhadano > .zg-vidhuk {
+  color: var(--dt-ok);
+}
+.zg-poiasnennia {
+  padding: 0.7rem 1rem;
+  border-radius: 1rem;
+  background: var(--sl-color-accent-low);
+  line-height: 1.5;
+}
+.rozhadano > .zg-poiasnennia {
+  background: var(--dt-ok-bg);
+}
+.zg-tykho {
+  padding: 0.3rem 0.4rem;
+  background: none;
+  color: var(--sl-color-gray-3);
+  font-size: 0.9rem;
+  font-weight: 600 !important;
+  text-decoration: underline dotted;
+}
+.zg-tykho:disabled {
+  text-decoration: none;
+}

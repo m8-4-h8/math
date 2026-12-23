@@ -1,0 +1,656 @@
+/* «Задача дня» і «Загадки». Усе всередині карток малює скрипт, тому стилі звичайні, а не всередині компонента. */
+.zd {
+  display: block;
+  --klitynka: 3.25rem;
+}
+.zd [hidden] {
+  display: none !important;
+}
+.zd p {
+  margin: 0;
+}
+.zd button {
+  cursor: pointer;
+  font: inherit;
+  font-weight: 800;
+  border: none;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+.zd button:disabled {
+  cursor: default;
+}
+.zd button:focus-visible,
+.zd-sirnyky [tabindex]:focus-visible {
+  outline: 3px solid var(--sl-color-accent);
+  outline-offset: 2px;
+}
+
+/* ——— Смужка днів ——— */
+.zd-tyzhden {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 0.4rem;
+  margin-bottom: 1rem;
+}
+.zd-tyzhden button {
+  display: grid;
+  justify-items: center;
+  gap: 0.15rem;
+  min-width: 0;
+  padding: 0.45rem 0.1rem;
+  border: 2px solid var(--dt-card-border);
+  border-radius: 1rem;
+  background: var(--dt-card);
+  color: var(--sl-color-white);
+  line-height: 1.2;
+}
+.zd-tyzhden button.obrana {
+  border-color: var(--sl-color-accent);
+  background: var(--sl-color-accent-low);
+}
+.zd-dt {
+  font-size: 0.8rem;
+  color: var(--sl-color-gray-2);
+}
+.zd-dz {
+  font-size: 1.4rem;
+}
+.zd-ds {
+  height: 1rem;
+  font-size: 0.7rem;
+  letter-spacing: -0.05em;
+}
+
+/* ——— Картка задачі ——— */
+.zd-kartka {
+  display: grid;
+  gap: 0.9rem;
+  justify-items: center;
+  padding: 1.25rem 1.25rem 1.4rem;
+  border: 2px solid var(--dt-card-border);
+  border-radius: calc(var(--dt-radius) * 1.2);
+  background: var(--dt-card);
+  box-shadow: var(--dt-shadow);
+}
+.zd.vyhrano .zd-kartka {
+  border-color: var(--dt-ok);
+}
+.zd-den {
+  color: var(--sl-color-gray-3);
+  font-weight: 700;
+}
+.zd-nazva {
+  margin-top: -0.6rem !important;
+  font-size: 1.6rem;
+  font-weight: 800;
+  line-height: 1.2;
+  text-align: center;
+  color: var(--sl-color-white);
+}
+.zd-rivni {
+  display: flex;
+  gap: 0.5rem;
+}
+.zd-rivni button {
+  padding: 0.5rem 0.9rem;
+  border-radius: 999px;
+  background: var(--sl-color-accent-low);
+  color: var(--sl-color-text-accent);
+}
+.zd-rivni button.obrana {
+  background: var(--dt-h-1);
+  color: #fff;
+}
+.zd-zirka {
+  filter: grayscale(1);
+  opacity: 0.35;
+}
+.rozviazano > .zd-zirka {
+  filter: none;
+  opacity: 1;
+}
+.zd-pravyla {
+  max-width: 36rem;
+  text-align: center;
+  line-height: 1.5;
+}
+.zd-pole {
+  width: 100%;
+}
+.zd-pole > div {
+  display: grid;
+  gap: 0.9rem;
+  justify-items: center;
+}
+.zd-vidhuk {
+  max-width: 36rem;
+  min-height: 1.5em;
+  font-weight: 700;
+  text-align: center;
+  line-height: 1.45;
+}
+.zd-vidhuk[data-vyd='pohano'] {
+  color: var(--dt-err);
+}
+.zd-vidhuk[data-vyd='dobre'] {
+  font-size: 1.15rem;
+  color: var(--dt-ok);
+}
+.zd-vidhuk[data-vyd='pidkazka'] {
+  padding: 0.6rem 1rem;
+  border-radius: 1rem;
+  background: var(--sl-color-accent-low);
+}
+.zd-knopky,
+.zd-riadok {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem 0.75rem;
+}
+.zd-knopka,
+.zd-mala {
+  padding: 0.55rem 1.1rem;
+  border-radius: 999px;
+  background: var(--sl-color-accent-low);
+  color: var(--sl-color-text-accent);
+  box-shadow: 0 3px 0 var(--dt-card-border);
+}
+.zd-mala {
+  padding: 0.4rem 0.85rem;
+  font-size: 0.95rem;
+}
+.zd-mala:disabled {
+  opacity: 0.45;
+}
+.zd-mala.uvimkneno {
+  background: var(--dt-h-1);
+  color: #fff;
+}
+.zd-knopka:active,
+.zd-mala:not(:disabled):active,
+.zd-klavisha:active {
+  transform: translateY(2px);
+  box-shadow: none;
+}
+.zd-tykho {
+  padding: 0.3rem 0.5rem;
+  background: none;
+  color: var(--sl-color-gray-3);
+  font-size: 0.9rem;
+  font-weight: 600 !important;
+  text-decoration: underline dotted;
+}
+.zd-tykho:disabled {
+  text-decoration: none;
+}
+.zd-meta {
+  font-size: 1.25rem;
+  font-weight: 800;
+  text-align: center;
+  color: var(--sl-color-white);
+}
+.zd-lichylnyk {
+  color: var(--sl-color-gray-3);
+  font-weight: 700;
+  text-align: center;
+}
+.zd-blym {
+  animation: zd-blym 0.55s ease 3;
+}
+@keyframes zd-blym {
+  50% {
+    outline: 5px solid var(--dt-star);
+    outline-offset: 3px;
+  }
+}
+
+/* ——— Пояснення після кінця ——— */
+.zd-kinets {
+  display: grid;
+  gap: 0.6rem;
+  width: 100%;
+  max-width: 38rem;
+  padding: 1rem 1.1rem;
+  border-radius: 1rem;
+  background: var(--sl-color-accent-low);
+  line-height: 1.5;
+}
+.zd.vyhrano .zd-kinets {
+  background: var(--dt-ok-bg);
+}
+.zd-kinets-nazva {
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: var(--sl-color-white);
+}
+.zd-kinets :is(ol, ul) {
+  display: grid;
+  gap: 0.35rem;
+  margin: 0;
+  padding-inline-start: 1.4rem;
+}
+.zd-stan {
+  color: var(--sl-color-gray-3);
+}
+.zd-porada {
+  padding-top: 0.6rem;
+  border-top: 2px dashed var(--dt-card-border);
+}
+.zd-dali {
+  display: grid;
+  gap: 0.6rem;
+  justify-items: center;
+  margin-top: 0.4rem;
+  text-align: center;
+}
+.zd-holovna {
+  padding: 0.7rem 1.5rem;
+  border-radius: 999px;
+  background: var(--dt-h-1);
+  color: #fff;
+  box-shadow: 0 4px 0 color-mix(in srgb, var(--dt-h-1) 60%, #000);
+}
+
+/* ——— Клавіатура під полем ——— */
+.zd.zakincheno :is(.zd-klaviatura, .zd-riadok) {
+  display: none;
+}
+.zd-klaviatura {
+  display: flex;
+  justify-content: center;
+  gap: clamp(0.3rem, 1.5vw, 0.5rem);
+  width: 100%;
+}
+.zd-klaviatura.piat {
+  display: grid;
+  grid-template-columns: repeat(5, 3rem);
+}
+.zd-klavisha {
+  display: grid;
+  place-items: center;
+  flex: 0 1 3rem;
+  min-width: 0;
+  height: 3rem;
+  padding: 0;
+  border-radius: 0.9rem;
+  background: var(--dt-h-1);
+  color: #fff;
+  font-size: 1.3rem;
+  box-shadow: 0 3px 0 color-mix(in srgb, var(--dt-h-1) 60%, #000);
+}
+.zd-klavisha.tykha {
+  background: var(--sl-color-accent-low);
+  color: var(--sl-color-text-accent);
+  box-shadow: 0 3px 0 var(--dt-card-border);
+}
+.zd-klavisha.zakreslena {
+  background: var(--sl-color-gray-5);
+  color: var(--sl-color-gray-3);
+  text-decoration: line-through;
+  box-shadow: none;
+}
+
+/* ——— Судоку ——— */
+.zd-sud {
+  display: grid;
+  grid-template-columns: repeat(var(--n), minmax(0, var(--klitynka)));
+  overflow: hidden;
+  border: 3px solid var(--sl-color-gray-3);
+  border-radius: 0.8rem;
+}
+.zd-sud-kl {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  min-width: 0;
+  padding: 0;
+  border: 1px solid var(--dt-card-border) !important;
+  background: var(--sl-color-bg);
+  color: var(--sl-color-text-accent);
+  font-size: 1.5rem;
+}
+.zd-sud-kl.liva {
+  border-inline-start: 3px solid var(--sl-color-gray-3) !important;
+}
+.zd-sud-kl.verkh {
+  border-top: 3px solid var(--sl-color-gray-3) !important;
+}
+.zd-sud-kl.dano {
+  background: var(--sl-color-gray-6);
+  color: var(--sl-color-white);
+}
+.zd-sud-kl.taka-sama {
+  background: color-mix(in srgb, var(--dt-5) 25%, var(--sl-color-bg));
+}
+.zd-sud-kl.obrana {
+  box-shadow: inset 0 0 0 3px var(--sl-color-accent);
+  background: var(--sl-color-accent-low);
+}
+.zd-sud-kl.konflikt {
+  background: var(--dt-err-bg);
+  color: var(--dt-err);
+}
+.zd-sud-kl:focus-visible,
+.zd-sud-kl.zd-blym {
+  position: relative;
+  z-index: 1;
+}
+
+/* ——— Переливання ——— */
+.zd-hlechyky {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 0.75rem;
+  width: 100%;
+}
+.zd-hlechyk-blok {
+  display: grid;
+  gap: 0.45rem;
+  flex: 0 1 8.5rem;
+  min-width: 0;
+}
+.zd-hlechyk {
+  display: grid;
+  justify-items: center;
+  gap: 0.2rem;
+  padding: 0.5rem 0.25rem;
+  border: 3px solid transparent !important;
+  border-radius: 1rem;
+  background: var(--sl-color-bg);
+  color: var(--sl-color-white);
+  line-height: 1.25;
+}
+.zd-hlechyk.obrana {
+  border-color: var(--sl-color-accent) !important;
+}
+.zd-hlechyk.tsil {
+  border-color: var(--dt-ok) !important;
+}
+.zd-hlechyk svg {
+  width: 5rem;
+  max-width: 100%;
+  height: auto;
+}
+.zd-hlechyk b {
+  font-size: 1.35rem;
+}
+.zd-hlechyk span {
+  color: var(--sl-color-gray-3);
+  font-size: 0.9rem;
+}
+.zd-sklo {
+  fill: none;
+  stroke: var(--sl-color-gray-3);
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.zd-voda {
+  fill: var(--dt-5);
+  opacity: 0.75;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .zd-voda {
+    transition: height 0.35s ease, y 0.35s ease;
+  }
+  .zd-svit {
+    transition: background 0.2s ease, box-shadow 0.2s ease;
+  }
+}
+
+/* ——— Число дня і шифр ——— */
+.zd-vyraz {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(0.2rem, 1.2vw, 0.5rem);
+}
+.zd-chyslo {
+  font-size: 1.9rem;
+  font-weight: 800;
+  color: var(--sl-color-white);
+}
+.zd-misce {
+  display: grid;
+  place-items: center;
+  width: clamp(2.4rem, 11vw, 3rem);
+  height: 3rem;
+  padding: 0;
+  border: 2px dashed var(--sl-color-gray-3) !important;
+  border-radius: 0.8rem;
+  background: var(--sl-color-bg);
+  color: var(--sl-color-text-accent);
+  font-size: 1.6rem;
+}
+.zd-misce.shyfr {
+  width: 3.4rem;
+  height: 3.8rem;
+  font-size: 2rem;
+}
+.zd-misce.obrana {
+  border: 3px solid var(--sl-color-accent) !important;
+  background: var(--sl-color-accent-low);
+}
+.zd-sproby {
+  display: grid;
+  gap: 0.45rem;
+  width: 100%;
+  max-width: 32rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.zd-sproby li {
+  display: grid;
+  grid-template-columns: auto 1fr 1.4rem;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0.5rem 0.75rem;
+  border: 2px solid var(--dt-card-border);
+  border-radius: 0.9rem;
+  background: var(--sl-color-bg);
+  line-height: 1.35;
+}
+.zd-sproby li.tak {
+  border-color: var(--dt-ok);
+}
+.zd-sproby li.ni {
+  border-color: var(--dt-err);
+}
+.zd-sproba-tsyfry {
+  display: flex;
+  gap: 0.2rem;
+}
+.zd-sproba-tsyfry span {
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 2.1rem;
+  border-radius: 0.45rem;
+  background: var(--sl-color-accent-low);
+  color: var(--sl-color-white);
+  font-size: 1.2rem;
+  font-weight: 800;
+}
+.zd-sproba-opys {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.5rem;
+  font-size: 0.95rem;
+}
+.zd-sproba-znak {
+  font-size: 1.2rem;
+  font-weight: 800;
+}
+.tak > .zd-sproba-znak {
+  color: var(--dt-ok);
+}
+.ni > .zd-sproba-znak {
+  color: var(--dt-err);
+}
+
+/* ——— Світлячки ——— */
+.zd-svitliachky {
+  display: grid;
+  grid-template-columns: repeat(var(--n), minmax(0, 4.25rem));
+  gap: 0.6rem;
+  padding: 0.9rem;
+  border-radius: 1.2rem;
+  background: #1e1b4b;
+}
+.zd-svit {
+  aspect-ratio: 1;
+  min-width: 0;
+  padding: 0;
+  border: 3px solid #4c4a86 !important;
+  border-radius: 50%;
+  background: #2e2b66;
+}
+.zd-svit.svityt {
+  border-color: #fde68a !important;
+  background: radial-gradient(circle, #fffbeb 0 18%, #fde047 45%, #f59e0b 100%);
+  box-shadow: 0 0 16px 3px rgba(253, 224, 71, 0.55);
+}
+@media (hover: hover) {
+  .zd-svit.zachepyt {
+    border-color: #c4b5fd !important;
+  }
+}
+.zd-svit-skhema {
+  display: grid;
+  grid-template-columns: repeat(var(--n), 2.2rem);
+  gap: 0.3rem;
+  justify-content: center;
+  width: max-content;
+  margin-inline: auto;
+  padding: 0.5rem;
+  border-radius: 0.8rem;
+  background: #1e1b4b;
+}
+.zd-svit-skhema span {
+  display: grid;
+  place-items: center;
+  height: 2.2rem;
+  border-radius: 50%;
+  background: #2e2b66;
+  font-size: 1.1rem;
+}
+.zd-svit-skhema .svityt {
+  background: #f5b942;
+}
+
+/* ——— Роботи ——— */
+.zd-roboty {
+  display: grid;
+  gap: 0.6rem;
+  width: 100%;
+  max-width: 34rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.zd-roboty li {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 0.35rem 0.75rem;
+  margin: 0;
+  padding: 0.65rem 0.8rem;
+  border: 2px solid var(--dt-card-border);
+  border-inline-start: 8px solid var(--kolir);
+  border-radius: 1rem;
+  background: var(--sl-color-bg);
+}
+.zd-robot {
+  font-size: 2rem;
+  line-height: 1;
+}
+.zd-robot-slova {
+  line-height: 1.35;
+}
+.zd-robot-slova b {
+  color: var(--sl-color-white);
+}
+.zd-robot-slova p {
+  font-size: 1.05rem;
+}
+.zd-robot-vybir {
+  grid-column: 1 / -1;
+  display: flex;
+  gap: 0.5rem;
+}
+.zd-robot-vybir button {
+  flex: 1;
+}
+
+/* ——— Сірники ——— */
+.zd-sirnyky {
+  width: 100%;
+  height: auto;
+  cursor: pointer;
+  touch-action: manipulation;
+  overflow: visible;
+}
+.zd-sirnyk line {
+  stroke: #cf9a4e;
+  stroke-width: 5;
+  stroke-linecap: round;
+}
+.zd-sirnyk circle {
+  fill: #dc2626;
+}
+.zd-sirnyk.novyi line {
+  stroke: var(--dt-ok);
+}
+.zd-sirnyk.pidniatyi {
+  opacity: 0.35;
+}
+.zd-porozhnie line {
+  stroke: var(--sl-color-accent);
+  stroke-width: 3;
+  stroke-dasharray: 3 4;
+  opacity: 0.75;
+}
+.zd-sirnyky .zd-blym {
+  animation: zd-blym-sirnyk 0.55s ease 4;
+}
+@keyframes zd-blym-sirnyk {
+  50% {
+    stroke: var(--dt-star);
+    opacity: 0.35;
+  }
+}
+
+/* ——— Телефон ——— */
+@media (max-width: 36rem) {
+  .zd-tyzhden {
+    gap: 0.25rem;
+  }
+  .zd-tyzhden button {
+    border-radius: 0.8rem;
+  }
+  .zd-dt {
+    font-size: 0.75rem;
+  }
+  .zd-kartka {
+    padding: 1rem 0.75rem 1.1rem;
+  }
+  .zd-pravyla {
+    font-size: 0.97rem;
+  }
+  .zd-sproby li {
+    gap: 0.55rem;
+    padding: 0.45rem 0.5rem;
+  }
+  .zd-hlechyky {
+    gap: 0.4rem;
+  }
+  .zd-hlechyk-blok .zd-mala {
+    padding-inline: 0.3rem;
+  }
+}

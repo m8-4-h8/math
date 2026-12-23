@@ -1,6 +1,6 @@
 ---
 title: Привіт! Давай вчити математику 👋
-description: Математика для школярів — теми за класами з малюнками, завдання із зірочками, тренажер і загадки.
+description: Математика для школярів — теми за класами з малюнками, завдання із зірочками, тренажер, загадки й задача дня.
 template: splash
 # Головна — лише список розділів, у пошуку вона дублює самі теми.
 pagefind: false
@@ -15,6 +15,7 @@ import MiiKlas from '../../components/holovna/MiiKlas.astro';
 import Klasy from '../../components/holovna/Klasy.astro';
 import ShcheTut from '../../components/holovna/ShcheTut.astro';
 import Zahadka from '../../components/holovna/Zahadka.astro';
+import ZadachaDniaKartka from '../../components/holovna/ZadachaDniaKartka.astro';
 import YakVchytysia from '../../components/holovna/YakVchytysia.astro';
 
 <MiiKlas />
@@ -23,11 +24,15 @@ import YakVchytysia from '../../components/holovna/YakVchytysia.astro';
 
 <Klasy />
 
+## На сьогодні
+
+<ZadachaDniaKartka />
+
+<Zahadka />
+
 ## Що ще тут є
 
 <ShcheTut />
-
-<Zahadka />
 
 ## Як тут вчитися
 
