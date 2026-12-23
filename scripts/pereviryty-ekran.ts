@@ -98,6 +98,9 @@ async function hratyTemu({ tema, ihor, test }: { tema: string; ihor: number; tes
   // Після правильної відповіді тренажер чекає 0,6 с — тут не чекаємо.
   const spravzhnii = ((window as any).__setTimeout ??= window.setTimeout.bind(window));
   window.setTimeout = ((f: () => void, chas = 0) => spravzhnii(f, chas === 600 ? 0 : chas)) as typeof window.setTimeout;
+  // «Знайди прогалини» пів секунди після появи завдання не рахує дотиків (подвійне натискання) — і тут не чекаємо.
+  let hodynnyk = 0;
+  performance.now = () => (hodynnyk += 1000);
 
   const podiia = (nazva: 'tren-zavdannia' | 'tren-kinets') =>
     new Promise<any>((tak, ni) => {
@@ -205,6 +208,10 @@ async function proityProhalyny(storinka: Page): Promise<string | null> {
   const maie = async (shcho: string, umova: boolean | Promise<boolean>) => {
     if (!(await umova)) throw new Error(shcho);
   };
+  const natysnuty = async (s: string) => {
+    await storinka.waitForTimeout(550);
+    await vydno(s).click();
+  };
   /** Грає до кінця й рахує завдання: «+» — відповідаємо правильно, інакше «Не знаю». */
   const hratyDoKintsia = (virno: string) =>
     storinka.evaluate(async (virno) => {
@@ -215,6 +222,7 @@ async function proityProhalyny(storinka: Page): Promise<string | null> {
       };
       let k = 0;
       for (; $('.tren-kinets').hidden && k < 60; k++) {
+        await new Promise((r) => setTimeout(r, 550)); // дитина спершу читає: одразу після появи завдання дотики не рахуються
         const z = (window as any).__zavdannia;
         const pravylna = String([z.vidpovid].flat()[0]);
         if (virno[k] !== '+') $('.tren-pokazaty').click();
@@ -231,7 +239,11 @@ async function proityProhalyny(storinka: Page): Promise<string | null> {
     await storinka.goto(`${adresa}/prohalyny/`, { waitUntil: 'load' });
     await storinka.evaluate(() => {
       localStorage.clear();
-      document.querySelector('math-trenazher')!.addEventListener('tren-zavdannia', (e) => ((window as any).__zavdannia = (e as CustomEvent).detail));
+      (window as any).__krokiv = 0;
+      document.querySelector('math-trenazher')!.addEventListener('tren-zavdannia', (e) => {
+        (window as any).__zavdannia = (e as CustomEvent).detail;
+        (window as any).__krokiv++;
+      });
     });
     await maie('без класу тест не починається', vydno('.pro-pochaty').isDisabled());
     await vydno('[data-klas="4"]').click();
@@ -239,21 +251,29 @@ async function proityProhalyny(storinka: Page): Promise<string | null> {
     await vydno('.pro-pochaty').click();
     await vydno('.tren-hra').waitFor();
     // Десять тем: вісім правильно, дві — «Не знаю». Потім легші завдання цих двох: одне правильно, друге знову ні.
-    const krokiv = await hratyDoKintsia('++++++++--+-');
+    await storinka.waitForTimeout(550);
+    await vydno('.tren-pokazaty').dblclick();
+    await maie(
+      'подвійне натискання «Не знаю» перескочило завдання або завершило тест',
+      (await vydno('.tren-hra').count()) === 1 && (await storinka.evaluate(() => (window as any).__krokiv === 2)),
+    );
+    const krokiv = 1 + (await hratyDoKintsia('++++++++-+-'));
     await maie(`у тесті ${krokiv} завдань, а має бути 12`, krokiv === 12);
     await maie(`підсумок: «${await tekst('.tren-rezultat')}»`, (await tekst('.tren-rezultat')).startsWith('Перевірено 10 тем, з них знаєш 8'));
     for (const [stan, n] of [['prohalyna', 1], ['povtoryty', 1]] as const)
       await maie(`у підсумку тем «${stan}» не ${n}`, (await vydno(`.pro-pidsumok .${stan} a`).count()) === n);
-    await vydno('[data-diia="nazad"]').click();
+    await natysnuty('[data-diia="nazad"]');
     await maie(`карта: «${await tekst('.pro-lichylnyk')}»`, /^Перевірено 10 з \d+ тем/.test(await tekst('.pro-lichylnyk')));
     await storinka.reload({ waitUntil: 'load' });
     await maie('після перезавантаження карта зникла', (await vydno('.pro-karta .pro-spysok a').count()) === 2);
     await vydno('.pro-karta [data-diia="trenuvannia"]').click();
     await vydno('.tren-hra').waitFor();
     await maie('у тренуванні не 10 завдань', (await storinka.locator('.tren-krapky li').count()) === 10);
-    await vydno('.tren-zavershyty').click();
-    await vydno('[data-diia="sterty"]').click();
-    await vydno('[data-diia="tak"]').click();
+    await natysnuty('.tren-zavershyty');
+    await storinka.waitForTimeout(550);
+    await vydno('[data-diia="sterty"]').dblclick();
+    await maie('подвійне натискання «Стерти» стирає карту без запитання', (await vydno('.pro-karta').count()) === 1);
+    await natysnuty('[data-diia="tak"]');
     await maie('карта не стерлася', (await vydno('.pro-karta').count()) === 0);
     return null;
   } catch (e) {
