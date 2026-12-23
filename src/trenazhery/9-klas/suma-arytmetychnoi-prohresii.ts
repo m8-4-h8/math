@@ -182,7 +182,7 @@ function skilkyChleniv(r: Vypadok): TrenZavdannia {
       pytannia: `Скільки перших членів арифметичної прогресії ${perelik([a1, a1 + d, a1 + 2 * d].map(String))}; … треба додати, щоб отримати ${s}?`,
       vidpovid: n,
       nevidome: '$n$',
-      pidkazka: `Запиши $S_n = \\frac{2 \\cdot ${a1} + ${d}(n - 1)}{2} \\cdot n = ${s}$ і розв'яжи квадратне рівняння.`,
+      pidkazka: `Запиши $S_n = \\frac{2 \\cdot ${a1} + ${d === 1 ? '' : d}(n - 1)}{2} \\cdot n = ${s}$ і розв'яжи квадратне рівняння.`,
       rozviazok: `(2 · ${a1} + ${d === 1 ? '' : d}(n − 1)) · n : 2 = ${s}, тобто $${tex(q, 'n')} = 0$. Корені: $n = ${n}$ і $n = ${inshyiT}$; від'ємний не підходить. Перевірка: $${zaRiznytseiu(a1, d, n)}$ ✓`,
     };
   }

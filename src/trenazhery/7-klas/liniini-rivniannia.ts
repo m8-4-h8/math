@@ -1,7 +1,7 @@
 // Лінійні рівняння з однією змінною: ax = b; переносимо доданки; розкриваємо дужки; скільки коренів:
 // a ≠ 0 — один, 0 · x = 0 — безліч, 0 · x = b (b ≠ 0) — коренів немає.
 import { ch, type Henerator, type Vypadok, type TrenZavdannia } from '../dopomoha.ts';
-import { tex, tvd, tz } from '../alhebra.ts';
+import { podilyty, tekst, tex, tkoef, tvd, tvkoef, tz } from '../alhebra.ts';
 
 const VARIANTY = ['один корінь', 'коренів немає', 'безліч коренів'];
 
@@ -27,8 +27,8 @@ function perenos(r: Vypadok): TrenZavdannia {
     pytannia: 'Розв’яжи рівняння.',
     vyraz: `$${tex([b, a])} = ${tex([d, c])}$`,
     vidpovid: ch(x),
-    pidkazka: `Невідомі — ліворуч, числа — праворуч: ${ch(a)}x − ${tvd(c)}x = ${ch(d)} − ${tvd(b)}.`,
-    rozviazok: `${ch(a - c)}x = ${ch(d - b)}; x = ${ch(d - b)} : ${tvd(a - c)} = ${ch(x)}`,
+    pidkazka: `Невідомі — ліворуч, числа — праворуч: ${tkoef(a)} − ${tvkoef(c)} = ${ch(d)} − ${tvd(b)}.`,
+    rozviazok: `${tkoef(a - c)} = ${ch(d - b)}${podilyty(a - c, d - b, x)}`,
   };
 }
 
@@ -44,8 +44,8 @@ function duzhky(r: Vypadok): TrenZavdannia {
     pytannia: 'Розв’яжи рівняння.',
     vyraz: `$${a}x ${k < 0 ? '+' : '-'} ${Math.abs(k) === 1 ? '' : Math.abs(k)}(x ${m < 0 ? '+' : '-'} ${Math.abs(m)}) = ${tex([d, c])}$`,
     vidpovid: ch(x),
-    pidkazka: `Розкрий дужки: ${a}x ${-k < 0 ? '−' : '+'} ${Math.abs(k)}x ${k * m < 0 ? '−' : '+'} ${Math.abs(k * m)}.`,
-    rozviazok: `${ch(a - k)}x ${k * m < 0 ? '−' : '+'} ${Math.abs(k * m)} = ${tex([d, c]).replace(/-/g, '−')}; ${ch(a - k - c)}x = ${ch(d - k * m)}; x = ${ch(x)}`,
+    pidkazka: `Розкрий дужки: ${a}x ${-k < 0 ? '−' : '+'} ${tkoef(Math.abs(k))} ${k * m < 0 ? '−' : '+'} ${Math.abs(k * m)}.`,
+    rozviazok: `${tekst([k * m, a - k])} = ${tekst([d, c])}; ${tkoef(a - k - c)} = ${ch(d - k * m)}${a - k - c === 1 ? '' : `; x = ${ch(x)}`}`,
   };
 }
 
@@ -65,7 +65,7 @@ function skilkyKoreniv(r: Vypadok): TrenZavdannia {
     pidkazka: 'Розкрий дужки, перенеси x ліворуч. Що залишиться при x?',
     rozviazok:
       typ === 0
-        ? `Після спрощення ${ch(a - c)}x = …, коефіцієнт не нуль — один корінь.`
+        ? `Після спрощення ${tkoef(a - c)} = …, коефіцієнт не нуль — один корінь.`
         : `Ліворуч ${a}x ${a * m + s < 0 ? '−' : '+'} ${Math.abs(a * m + s)}, праворуч ${a}x ${t < 0 ? '−' : '+'} ${Math.abs(t)}: 0 · x = ${ch(t - a * m - s)} — ${typ === 1 ? 'правильно при будь-якому x, безліч коренів' : 'неможливо, коренів немає'}.`,
   };
 }

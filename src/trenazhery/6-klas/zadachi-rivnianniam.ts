@@ -2,6 +2,7 @@
 // складаємо рівняння за умовою; два числа із сумою й різницею, три величини («удвічі», «на … більше»), периметр,
 // перекладання (після змін стало порівну), вік, задумане число (корінь може бути від'ємним).
 import { ch, skilky, zVelykoi, type Henerator, type Vypadok, type TrenZavdannia } from '../dopomoha.ts';
+import { tkoef } from '../alhebra.ts';
 
 const URAZIV: Record<number, string> = { 2: 'удвічі', 3: 'утричі', 4: 'учетверо', 5: 'уп’ятеро' };
 const vd = (n: number) => (n < 0 ? `(${ch(n)})` : `${n}`);
@@ -49,7 +50,7 @@ function zadumane(r: Vypadok, obydvaBoky: boolean): TrenZavdannia {
       pytannia: `Якщо задумане число ${dia(a, b)}, вийде те саме, що й коли його ${dia(c, d)}. Яке число задумали?`,
       vidpovid: ch(x),
       pidkazka: `Нехай задумане число x: ${a}x ${b > 0 ? '+' : '−'} ${Math.abs(b)} = ${c === 1 ? '' : c}x ${d > 0 ? '+' : '−'} ${Math.abs(d)}.`,
-      rozviazok: `${a}x − ${c === 1 ? '' : c}x = ${ch(d)} − ${vd(b)}; ${a - c === 1 ? '' : a - c}x = ${ch(d - b)}; x = ${ch(x)}. Перевірка: ${a} · ${vd(x)} + ${vd(b)} = ${ch(a * x + b)} і ${c} · ${vd(x)} + ${vd(d)} = ${ch(c * x + d)}`,
+      rozviazok: `${a}x − ${c === 1 ? '' : c}x = ${ch(d)} − ${vd(b)}; ${tkoef(a - c)} = ${ch(d - b)}${a - c === 1 ? '' : `; x = ${ch(x)}`}. Перевірка: ${a} · ${vd(x)} + ${vd(b)} = ${ch(a * x + b)} і ${c} · ${vd(x)} + ${vd(d)} = ${ch(c * x + d)}`,
     };
   }
 }

@@ -1,7 +1,7 @@
 // Спосіб підстановки: з одного рівняння виражаємо змінну (зручно там, де коефіцієнт 1 або −1) і
 // підставляємо в друге — у дужках; знаходимо одну змінну, потім другу.
 import { ch, ZRAZKY, zrazok, type Henerator, type Vypadok, type TrenZavdannia } from '../dopomoha.ts';
-import { tex, tvd } from '../alhebra.ts';
+import { tex, tkoef, tvd } from '../alhebra.ts';
 import { cherez, para, rivniannia, systema } from '../systemy.ts';
 
 function vyrazheno(r: Vypadok): TrenZavdannia {
@@ -17,7 +17,7 @@ function vyrazheno(r: Vypadok): TrenZavdannia {
     vidpovid: ch(shukaiemoX ? x : y),
     nevidome: shukaiemoX ? '$x$' : '$y$',
     pidkazka: `y уже виражено: підстав (${tex([m, k]).replace(/-/g, '−')}) замість y у друге рівняння.`,
-    rozviazok: `${ch(r2.a)}x + ${tvd(r2.b)} · (${tex([m, k]).replace(/-/g, '−')}) = ${ch(r2.c)}; ${ch(r2.a + r2.b * k)}x = ${ch(r2.c - r2.b * m)}; x = ${ch(x)}${
+    rozviazok: `${tkoef(r2.a)} + ${tvd(r2.b)} · (${tex([m, k]).replace(/-/g, '−')}) = ${ch(r2.c)}; ${tkoef(r2.a + r2.b * k)} = ${ch(r2.c - r2.b * m)}${r2.a + r2.b * k === 1 ? '' : `; x = ${ch(x)}`}${
       shukaiemoX ? '' : `; y = ${ch(k)} · ${tvd(x)} + ${tvd(m)} = ${ch(y)}`
     }.`,
   };

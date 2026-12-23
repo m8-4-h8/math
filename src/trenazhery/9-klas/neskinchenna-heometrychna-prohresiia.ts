@@ -184,7 +184,7 @@ function zaChlenom(r: Vypadok): TrenZavdannia {
       pytannia: `У нескінченній геометричній прогресії $(${b}_n)$ $${b}_{${k}} = ${dTex(bk)}$, $q = ${dTex(q)}$. Знайди суму прогресії.`,
       ...vidpovidQ(S),
       nevidome: '$S$',
-      pidkazka: `Спершу знайди $${b}_1 = ${b}_{${k}} : q^{${k - 1}}$.`,
+      pidkazka: `Спершу знайди $${b}_1 = ${b}_{${k}} : ${k === 2 ? 'q' : `q^{${k - 1}}`}$.`,
       rozviazok: `${chl(b, 1)} = ${chl(b, k)} : q${stp(k - 1)}, тобто $${dTex(bk)} : ${dTexS(q)}^{${k - 1}} = ${dTex(b1)}$. S = b₁ : (1 − q), тобто $${lantsiuh(b1, q)}$.`,
     };
   }

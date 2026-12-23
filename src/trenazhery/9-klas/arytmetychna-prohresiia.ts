@@ -2,7 +2,7 @@
 // aₙ = a₁ + d(n − 1), вибір прогресії серед послідовностей, перший член і різниця за двома членами, чи містить
 // прогресія число, перший від'ємний член, середнє арифметичне сусідів, aₖ + aₗ = aₚ + aₛ, задачі.
 import { ch, des, tdes, skilky, type Henerator, type Vypadok, type TrenZavdannia } from '../dopomoha.ts';
-import { tex } from '../alhebra.ts';
+import { chlen, tex } from '../alhebra.ts';
 import { chl, perelik } from '../poslidovnosti.ts';
 
 // Значення зберігаємо в десятих частках: 328 — це 32,8. Так десяткові дроби рахуються без похибок.
@@ -246,7 +246,7 @@ function dvaChleny(r: Vypadok): TrenZavdannia {
     const ap = a1 + d * (p - 1);
     const shukaty = r.vybir(['a1', 'ap'] as const);
     if (Math.abs(ap) > 4000) continue;
-    const kroky = `$${b}_{${m}} - ${b}_{${k}} = ${m - k}d$, тобто $${T(am)} - ${TV(ak)} = ${m - k}d$, $d = ${T(d)}$`;
+    const kroky = `$${b}_{${m}} - ${b}_{${k}} = ${chlen(m - k, 'd', 1)}$, тобто $${T(am)} - ${TV(ak)} = ${chlen(m - k, 'd', 1)}$, $d = ${T(d)}$`;
     return {
       pytannia: `В арифметичній прогресії $${b}_{${k}} = ${T(ak)}$, $${b}_{${m}} = ${T(am)}$. Знайди $${shukaty === 'a1' ? `${b}_1` : `${b}_{${p}}`}$.`,
       vidpovid: D(shukaty === 'a1' ? a1 : ap),

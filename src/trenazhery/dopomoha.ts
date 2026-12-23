@@ -313,6 +313,9 @@ export function dviOsoby(r: Vypadok): [Osoba, Osoba] {
 /** Дієслово за родом: rid(osoba, 'купив', 'купила'). */
 export const rid = (o: Osoba, cholovichyi: string, zhinochyi: string) => (o.khlopets ? cholovichyi : zhinochyi);
 
+/** Скорочення в кінці речення: «100 см.», але «100 коп.» і «12 міс.», бо крапка в них уже є. */
+export const krapka = (s: string) => (s.endsWith('.') ? s : `${s}.`);
+
 /** Перша літера велика. */
 export const zVelykoi = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 

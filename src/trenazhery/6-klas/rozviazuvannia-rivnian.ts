@@ -1,6 +1,7 @@
 // Розв'язування рівнянь: доданки переносимо з протилежним знаком (невідомі — ліворуч, числа — праворуч),
 // ділимо на коефіцієнт; спершу розкриваємо дужки; перевірка підстановкою.
 import { ch, type Henerator, type Vypadok, type TrenZavdannia } from '../dopomoha.ts';
+import { podilyty, tkoef, tvkoef } from '../alhebra.ts';
 
 const tz = (n: number) => (n < 0 ? `-${-n}` : `${n}`);
 const koef = (k: number) => (k === 1 ? 'x' : k === -1 ? '-x' : `${tz(k)}x`);
@@ -39,8 +40,8 @@ function dviChastyny(r: Vypadok): TrenZavdannia {
     pytannia: 'Розв’яжи рівняння.',
     vyraz: `$${koef(a)}${dalі(b)} = ${koef(c)}${d ? dalі(d) : ''}$`,
     vidpovid: ch(x),
-    pidkazka: `Невідомі — ліворуч, числа — праворуч: ${ch(a)}x − ${vd(c)}x = ${ch(d)} − ${vd(b)}.`,
-    rozviazok: `${ch(a - c)}x = ${ch(d - b)}; x = ${ch(d - b)} : ${vd(a - c)} = ${ch(x)}`,
+    pidkazka: `Невідомі — ліворуч, числа — праворуч: ${tkoef(a)} − ${tvkoef(c)} = ${ch(d)} − ${vd(b)}.`,
+    rozviazok: `${tkoef(a - c)} = ${ch(d - b)}${podilyty(a - c, d - b, x)}`,
   };
 }
 
@@ -56,7 +57,7 @@ function zDuzhkamy(r: Vypadok): TrenZavdannia {
     vyraz: `$${tz(k)}(x${dalі(m)}) = ${koef(c)}${d ? dalі(d) : ''}$`,
     vidpovid: ch(x),
     pidkazka: `Розкрий дужки: ${ch(k)}x ${k * m < 0 ? '−' : '+'} ${Math.abs(k * m)}.`,
-    rozviazok: `${ch(k)}x ${k * m < 0 ? '−' : '+'} ${Math.abs(k * m)} = ${ch(c)}x ${d < 0 ? '−' : '+'} ${Math.abs(d)}; ${ch(k - c)}x = ${ch(d - k * m)}; x = ${ch(x)}. Перевірка: ${ch(k)} · ${vd(x + m)} = ${ch(k * (x + m))} і ${ch(c)} · ${vd(x)} + ${vd(d)} = ${ch(c * x + d)} ✓`,
+    rozviazok: `${ch(k)}x ${k * m < 0 ? '−' : '+'} ${Math.abs(k * m)} = ${tkoef(c)}${d ? ` ${d < 0 ? '−' : '+'} ${Math.abs(d)}` : ''}; ${tkoef(k - c)} = ${ch(d - k * m)}${k - c === 1 ? '' : `; x = ${ch(x)}`}. Перевірка: ${ch(k)} · ${vd(x + m)} = ${ch(k * (x + m))} і ${ch(c)} · ${vd(x)} + ${vd(d)} = ${ch(c * x + d)} ✓`,
   };
 }
 

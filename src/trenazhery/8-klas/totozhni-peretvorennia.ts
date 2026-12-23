@@ -2,6 +2,7 @@
 // множення чи ділення), пастка порядку дій, допустимі значення початкового виразу, вирази, що не залежать від
 // змінної, середня швидкість.
 import { type Henerator, type Vypadok, type TrenZavdannia } from '../dopomoha.ts';
+import { chlen } from '../alhebra.ts';
 
 const TN = ['Так', 'Ні'];
 const DII = ['додавання', 'віднімання', 'множення', 'ділення', 'піднесення до степеня'];
@@ -87,7 +88,7 @@ function dopustymi(r: Vypadok): TrenZavdannia {
     const c = r.shans() ? 0 : r.krim(-9, 9, [0]);
     const tak = c !== 0;
     return {
-      pytannia: `Вираз $\\frac{x^2 + ${a}x}{x}$ спростили до $x + ${a}$. Чи має початковий вираз зміст при $x = ${c < 0 ? `-${-c}` : c}$?`,
+      pytannia: `Вираз $\\frac{x^2 + ${chlen(a, 'x', 1)}}{x}$ спростили до $x + ${a}$. Чи має початковий вираз зміст при $x = ${c < 0 ? `-${-c}` : c}$?`,
       vidpovid: tak ? 'Так' : 'Ні',
       varianty: TN,
       pidkazka: 'Підстав це число в знаменник початкового виразу.',

@@ -1,5 +1,5 @@
 // Звичайні дроби: дріб за малюнком, чисельник і знаменник, порівняння, рівні дроби, яка частина цілого.
-import { mnozh, nsd, tdrib, tvidpovidDrib, vidpovidDrib, rivnyiDrib, ZRAZKY, zrazok, type Henerator, type Vypadok, type TrenZavdannia } from '../dopomoha.ts';
+import { krapka, mnozh, nsd, tdrib, tvidpovidDrib, vidpovidDrib, rivnyiDrib, ZRAZKY, zrazok, type Henerator, type Vypadok, type TrenZavdannia } from '../dopomoha.ts';
 import { smuzhka } from '../malunky.ts';
 
 function zaMalunkom(r: Vypadok): TrenZavdannia {
@@ -113,7 +113,7 @@ function chastynaVelychyny(r: Vypadok): TrenZavdannia {
     pytannia: `Яку частину ${v.nazva} становлять ${chastyna} ${v.odyn}? Запиши нескоротним дробом.`,
     vidpovid: vidpovidDrib(a, b)[0],
     perevirka: rivnyiDrib(a, b),
-    pidkazka: `${v.odna} = ${v.tsile} ${v.odyn}. Дріб: ${chastyna}/${v.tsile}, а тоді скороти.`,
+    pidkazka: `${v.odna} = ${v.tsile} ${krapka(v.odyn)} Дріб: ${chastyna}/${v.tsile}, а тоді скороти.`,
     rozviazok: `$\\frac{${chastyna}}{${v.tsile}} = ${tdrib(a, b)}$`,
   };
 }

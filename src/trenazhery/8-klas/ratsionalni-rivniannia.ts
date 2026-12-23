@@ -1,6 +1,7 @@
 // Раціональні рівняння: дріб дорівнює нулю (чисельник нуль, знаменник — ні), пропорція, однакові знаменники,
 // сторонні корені й рівняння без коренів («скільки коренів», «чи є число коренем»), задачі на рух і спільну роботу.
 import { ch, type Henerator, type Vypadok, type TrenZavdannia } from '../dopomoha.ts';
+import { chlen, tkoef } from '../alhebra.ts';
 
 const TN = ['Так', 'Ні'];
 /** x − a або x + a для запису в TeX і тексті. */
@@ -53,7 +54,7 @@ function proportsiia(r: Vypadok): TrenZavdannia {
       vyraz: `$\\frac{${p}}{x} = \\frac{${q}}{x + ${c}}$`,
       nevidome: '$x$',
       vidpovid: v,
-      pidkazka: `Основна властивість пропорції: ${p}(x + ${c}) = ${q}x.`,
+      pidkazka: `Основна властивість пропорції: ${p === 1 ? `x + ${c}` : `${p}(x + ${c})`} = ${q}x.`,
       rozviazok: `${p === 1 ? '' : p}x + ${p * c} = ${q}x, тож ${e === 1 ? `x = ${p * c}` : `${e}x = ${p * c}, x = ${v}`}. Знаменники ${v} і ${v + c} не нуль.`,
     };
   }
@@ -74,10 +75,10 @@ function storonnii(r: Vypadok): TrenZavdannia {
   }
   return {
     pytannia: 'Розв\'яжи рівняння.',
-    vyraz: `$\\frac{x^2 - ${a}x}{x - ${a}} = 0$`,
+    vyraz: `$\\frac{x^2 - ${chlen(a, 'x', 1)}}{x - ${a}} = 0$`,
     nevidome: '$x$',
     vidpovid: 0,
-    pidkazka: `x² − ${a}x = x(x − ${a}). Котрий множник можна прирівняти до нуля?`,
+    pidkazka: `x² − ${tkoef(a)} = x(x − ${a}). Котрий множник можна прирівняти до нуля?`,
     rozviazok: `Чисельник x(x − ${a}) нуль при x = 0 і при x = ${a}. Але x = ${a} обнуляє знаменник — сторонній корінь. Відповідь: 0.`,
   };
 }

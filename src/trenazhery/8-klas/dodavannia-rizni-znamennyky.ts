@@ -2,6 +2,7 @@
 // множник, число в квадратику, «чи правильна рівність» (не додаємо знаменники), знаменники-многочлени (різниця
 // квадратів, винесення множника), ціле мінус дріб, задачі на спільну роботу.
 import { ch, nsd, nsk, type Henerator, type Vypadok, type TrenZavdannia } from '../dopomoha.ts';
+import { chlen, tkoef } from '../alhebra.ts';
 
 const TN = ['Так', 'Ні'];
 const BUKVA = ['x', 'a', 'y', 'm'];
@@ -99,7 +100,7 @@ function riznytsiaKvadrativ(r: Vypadok): TrenZavdannia {
       pytannia: `Спрости вираз $\\frac{${k}}{x - ${a}} - \\frac{${2 * a * k}}{x^2 - ${a * a}}$ і знайди його значення при $x = ${v}$.`,
       vidpovid: ch(t),
       pidkazka: `x² − ${a * a} = (x − ${a})(x + ${a}). Додатковий множник першого дробу — x + ${a}.`,
-      rozviazok: `Чисельник ${k}(x + ${a}) − ${2 * a * k} = ${k}x − ${a * k} = ${k}(x − ${a}), тож вираз дорівнює ${k} : (x + ${a}). При x = ${ch(v)}: ${k} : ${s < 0 ? `(${ch(s)})` : s} = ${ch(t)}.`,
+      rozviazok: `Чисельник ${k === 1 ? `x + ${a}` : `${k}(x + ${a})`} − ${2 * a * k} = ${tkoef(k)} − ${a * k}${k === 1 ? '' : ` = ${k}(x − ${a})`}, тож вираз дорівнює ${k} : (x + ${a}). При x = ${ch(v)}: ${k} : ${s < 0 ? `(${ch(s)})` : s} = ${ch(t)}.`,
     };
   }
 }
@@ -114,9 +115,9 @@ function vynesennia(r: Vypadok): TrenZavdannia {
     const p = t * s;
     if (p > 60 || v === a) continue;
     return {
-      pytannia: `Спрости вираз $\\frac{${p}}{x} - \\frac{${p * a}}{x^2 + ${a}x}$ і знайди його значення при $x = ${v}$.`,
+      pytannia: `Спрости вираз $\\frac{${p}}{x} - \\frac{${p * a}}{x^2 + ${chlen(a, 'x', 1)}}$ і знайди його значення при $x = ${v}$.`,
       vidpovid: t,
-      pidkazka: `x² + ${a}x = x(x + ${a}). Додатковий множник першого дробу — x + ${a}.`,
+      pidkazka: `x² + ${tkoef(a)} = x(x + ${a}). Додатковий множник першого дробу — x + ${a}.`,
       rozviazok: `Чисельник ${p}(x + ${a}) − ${p * a} = ${p}x, тож вираз дорівнює ${p}x : (x(x + ${a})) = ${p} : (x + ${a}). При x = ${v}: ${p} : ${s} = ${t}.`,
     };
   }

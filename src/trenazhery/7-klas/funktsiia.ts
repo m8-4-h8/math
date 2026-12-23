@@ -1,7 +1,7 @@
 // Функція: кожному x — одне y; значення функції за формулою (підставляємо x, від’ємне — в дужках);
 // аргумент за значенням (розв’язуємо рівняння); область визначення (знаменник не дорівнює нулю).
 import { ch, type Henerator, type Vypadok, type TrenZavdannia } from '../dopomoha.ts';
-import { tex, tvd, tz, znachennia, type Mnohochlen } from '../alhebra.ts';
+import { podilyty, tex, tkoef, tvd, tz, znachennia, type Mnohochlen } from '../alhebra.ts';
 
 function liniina(r: Vypadok): Mnohochlen {
   return [r.krim(-9, 9, [0]), r.krim(-6, 6, [0])];
@@ -29,7 +29,7 @@ function arhument(r: Vypadok): TrenZavdannia {
     pytannia: `$y = ${tex(p)}$. При якому $x$ значення функції дорівнює $${tz(y)}$?`,
     vidpovid: ch(x),
     pidkazka: `Розв’яжи рівняння ${tex(p).replace(/-/g, '−')} = ${ch(y)}.`,
-    rozviazok: `${ch(p[1])}x = ${ch(y)} − ${tvd(p[0])} = ${ch(y - p[0])}; x = ${ch(y - p[0])} : ${tvd(p[1])} = ${ch(x)}`,
+    rozviazok: `${tkoef(p[1])} = ${ch(y)} − ${tvd(p[0])} = ${ch(y - p[0])}${podilyty(p[1], y - p[0], x)}`,
   };
 }
 
