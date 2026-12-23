@@ -14,8 +14,9 @@
 //
 // Порожній рядок перед <span slot="rozviazok"> обов'язковий, інакше розв'язок потрапить у текст умови.
 //
-// Відповідь порівнюємо без урахування пробілів, великих літер і розділових знаків. Якщо у правильній
-// відповіді є числа, достатньо ввести ті самі числа: «36 км» і «36» — обидві правильні.
+// Вписану відповідь порівнюємо без урахування пробілів, великих літер і розділових знаків. Якщо у правильній
+// відповіді є числа, достатньо ввести ті самі числа: «36 км» і «36» — обидві правильні (src/scripts/perevirka.ts).
+// Кнопка правильна, лише якщо точно збігається з `vidpovid`.
 interface Props {
   vidpovid: string | number | (string | number)[]; // правильна відповідь (або кілька варіантів запису)
   varianty?: string[]; // якщо задано — кнопки вибору замість поля
@@ -23,6 +24,9 @@ interface Props {
 }
 const { vidpovid, varianty, pidkazka } = Astro.props;
 const vidpovidi = (Array.isArray(vidpovid) ? vidpovid : [vidpovid]).map(String);
+const pravylnykh = varianty?.filter((v) => vidpovidi.includes(String(v))).length;
+if (varianty && pravylnykh !== 1)
+  throw new Error(`Zavdannia на ${Astro.url.pathname}: серед кнопок «${varianty.join(' | ')}» правильних ${pravylnykh}, а має бути одна («${vidpovidi.join(' | ')}»).`);
 const maRozviazok = Astro.slots.has('rozviazok');
 ---
 
@@ -63,37 +67,7 @@ const maRozviazok = Astro.slots.has('rozviazok');
 <script>
   import { dodatyZirku, pokhvala, salut, zirkyStorinky } from '../scripts/zirky';
   import { nerozryvno } from '../scripts/nerozryvno';
-
-  // «9 (ост. 2)» → ['9', 'ост', '2']; «3 200 005» → ['3200005'].
-  // Кома буває і десятковою («3,5» → ['3.5']), і роздільником («0,1,2» → ['0', '1', '2']) — пробуємо обидва.
-  function slova(tekst: string, desiatkova: boolean) {
-    const t = tekst
-      .toLowerCase()
-      .replace(/’|ʼ/g, "'")
-      .replace(/(\d)\s+(?=\d{3}(?!\d))/g, '$1')
-      .replace(/(мм|см|дм|км|м)\s*[23²³]/g, '$1'); // «см2» і «см²» — це одиниця, а не число 2
-    // Мінус перед числом (не між числами, як у «10-15») — частина числа: «−2» і «2» різні відповіді.
-    const chyslo = desiatkova
-      ? /(?:(?<![\d\p{L}])[-−])?\d+(?:[.,]\d+)?|[\p{L}']+/gu
-      : /(?:(?<![\d\p{L}])[-−])?\d+(?:\.\d+)?|[\p{L}']+/gu;
-    return t.match(chyslo)?.map((s) => s.replace(',', '.').replace('−', '-')) || [];
-  }
-  const chysla = (s: string[]) => s.filter((x) => /^-?\d/.test(x)).join(' ');
-
-  function pravylno(vvid: string, vidpovidi: string[]) {
-    // Відповідь без букв і цифр (знаки «>», «<», «=») порівнюємо як є.
-    if (vidpovidi.some((pr) => pr.trim() === vvid.trim())) return true;
-    return [true, false].some((desiatkova) => {
-      const v = slova(vvid, desiatkova);
-      if (!v.length) return false;
-      return vidpovidi.some((pr) => {
-        const p = slova(pr, desiatkova);
-        if (v.join(' ') === p.join(' ')) return true;
-        // У відповіді є числа — одиниці виміру й слова на кшталт «ост.» можна не писати.
-        return chysla(p) !== '' && chysla(v) === chysla(p);
-      });
-    });
-  }
+  import { pravylno } from '../scripts/perevirka';
 
   class MathZavdannia extends HTMLElement {
     connectedCallback() {
@@ -158,7 +132,8 @@ const maRozviazok = Astro.slots.has('rozviazok');
       this.querySelectorAll<HTMLButtonElement>('.zavd-variant').forEach((b) =>
         b.addEventListener('click', () => {
           sprobuvav(b.dataset.variant || '');
-          if (pravylno(b.dataset.variant || '', vidpovidi)) {
+          // Точно, а не через pravylno(): у «−2x + 8» і «−2x − 8» числа однакові, а правильна лише одна.
+          if (vidpovidi.includes(b.dataset.variant || '')) {
             b.classList.add('virno');
             rozviazano(true);
           } else {
