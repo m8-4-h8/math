@@ -1,0 +1,22 @@
+---
+// Бісектриса AL трикутника ABC ділить сторону BC на частини, пропорційні сторонам AB і AC (8 клас). `ab`, `ac`, `bc` —
+// довжини сторін: форма й точка L справжні. Підписи відрізків («?» — шукане), уся сторона BC — розмірною лінією.
+// `seredyna` — середина сторони BC і медіана пунктиром: видно, що бісектриса — не медіана. `dovedennia` — добудова для
+// доведення: пряма CK, паралельна AL, і AK = AC. Малюнок той самий, що в тренажерах (src/trenazhery/bisektrysa.ts).
+//   <BisektrysaTrykutnyka ab={6} ac={9} bc={10} pidpysy={{ AB: '6 см', AC: '9 см', BC: '10 см', BL: '?' }} />
+//   <BisektrysaTrykutnyka ab={40} ac={60} bc={50} seredyna="M" />
+//   <BisektrysaTrykutnyka ab={6} ac={4} bc={8} dovedennia />
+import { bisektrysaTrykutnyka, type BisektrysaOpts } from '../trenazhery/bisektrysa.ts';
+
+interface Props extends BisektrysaOpts {
+  /** Підпис під малюнком. */
+  pidpys?: string;
+}
+const { pidpys, ...opts } = Astro.props;
+const svg = bisektrysaTrykutnyka(opts);
+---
+
+<figure class="ill not-content">
+  <div class="ill-scroll" set:html={svg} />
+  {pidpys && <p class="ill-caption" set:html={pidpys} />}
+</figure>

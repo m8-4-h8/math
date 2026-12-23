@@ -251,6 +251,17 @@ export function zrazok(kandydaty: readonly string[], vidpovid: TrenZavdannia['vi
   return z;
 }
 
+/** Віконце у формулі: поле стоїть окремим рядком «□ = [ ]». */
+export const VIKNO = '$\\square$';
+/** Відповідь через π — число перед ним: «S = □π см²». Дробове число — рядком через `des`: '4,5'. */
+export const zPi = (nazva: string, k: number | string, od = 'см²'): Pick<TrenZavdannia, 'vidpovid' | 'vyraz' | 'nevidome'> => ({
+  vyraz: `$${nazva} = \\square\\pi$ ${od}`,
+  vidpovid: k,
+  nevidome: VIKNO,
+});
+/** Те саме число з π у розв'язку: 1 → «\pi», 12 → «12\pi». */
+export const kPi = (k: number) => (k === 1 ? '\\pi' : `${k}\\pi`);
+
 /** Випадковий нескоротний дріб a/b із заданим знаменником (a < b). */
 export function neskorotnyiChyselnyk(r: Vypadok, b: number) {
   for (;;) {
@@ -273,6 +284,8 @@ export function mnozh(n: number, odyn: string, dva: string, piat: string) {
 
 /** «5 яблук». */
 export const skilky = (n: number, odyn: string, dva: string, piat: string) => `${ch(n)} ${mnozh(n, odyn, dva, piat)}`;
+/** «рази» чи «разів» після числа: «у 4 рази», «у 9 разів», «у 64 рази». */
+export const raziv = (n: number) => mnozh(n, 'раз', 'рази', 'разів');
 
 export interface Osoba {
   imia: string;

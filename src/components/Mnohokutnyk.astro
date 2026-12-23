@@ -1,0 +1,40 @@
+---
+// Довільний многокутник (8 клас). Один із малюнків:
+//   (типово)     — многокутник за вершинами `t` (y — донизу) або за кутами `zaKutamy` (тоді він у справжньому масштабі): букви,
+//                  діагоналі, кути й зовнішні кути з підписами ('?' — шукане), прямі кути, пряма через сторону, поділ на
+//                  трикутники діагоналями з однієї вершини (`zVershyny`) або з точки всередині (`zTochky`);
+//   elementy     — п'ятикутник з назвами елементів;
+//   rozbyttia    — ряд многокутників, поділених діагоналями з однієї вершини, з підписами.
+// Малюнок той самий, що в тренажерах (src/trenazhery/mnohokutnyk.ts).
+//   <Mnohokutnyk zaKutamy={[105, 125, 95, 130, 85]} kuty={['105°', '125°', '95°', '130°', '?']} />
+//   <Mnohokutnyk t={[[0, 10], [2, 2], [8, 0], [14, 5], [11, 11]]} zVershyny={0} nomery />
+//   <Mnohokutnyk elementy />
+//   <Mnohokutnyk rozbyttia={[4, 5, 6, 7]} />
+import { elementy, mnohokutnyk, ryadRozbyttiv, zaKutamy as pobuduvaty, type MnohokutnykOpts } from '../trenazhery/mnohokutnyk.ts';
+
+interface Props extends Partial<MnohokutnykOpts> {
+  zaKutamy?: number[];
+  elementy?: boolean;
+  rozbyttia?: number[];
+  ramka?: boolean;
+  /** Підпис під малюнком. */
+  pidpys?: string;
+}
+const { zaKutamy, elementy: nazvy, rozbyttia, ramka = true, pidpys, ...o } = Astro.props;
+const svg = nazvy ? elementy() : rozbyttia ? ryadRozbyttiv(rozbyttia) : mnohokutnyk({ ...o, t: zaKutamy ? pobuduvaty(zaKutamy) : (o.t ?? []) });
+---
+
+<figure class={ramka ? 'ill not-content' : 'not-content'}>
+  <div class="ill-scroll" set:html={svg} />
+  {pidpys && <p class="ill-caption" set:html={pidpys} />}
+</figure>
+
+<style>
+  /* Без рамки (у пораді чи в Ryad) правил .ill svg немає, тож повторюємо їх тут. */
+  .ill-scroll > :global(svg) {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    margin-inline: auto;
+  }
+</style>

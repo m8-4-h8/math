@@ -1,0 +1,30 @@
+---
+// Теорема Піфагора (8 клас). Один із чотирьох малюнків:
+//   kvadraty  — квадрати на сторонах прямокутного трикутника (a, b — катети), поділені на клітинки;
+//   dokaz     — доведення перекладанням: чотири однакові трикутники у двох однакових великих квадратах;
+//   trykutnyk — прямокутний трикутник з підписами: a = BC, b = AC, c — гіпотенуза AB; `vuzly` — мотузка з вузлами;
+//   zhyttia   — драбина, трос, шлях через парк або екран.
+// Катет a — зелений, b — помаранчевий, гіпотенуза c — синя. Невідоме підписуємо «?».
+// Малюнок той самий, що в тренажерах (src/trenazhery/pifahor.ts).
+//   <Pifahor kvadraty={{ a: 3, b: 4, pidpysy: { a: '9', b: '16', c: '25' } }} />
+//   <Pifahor dokaz />
+//   <Pifahor trykutnyk={{ a: 6, b: 8, pidpysy: { a: '6 см', b: '8 см', c: '?' } }} />
+//   <Pifahor zhyttia={{ stsena: 'drabyna', a: 1.5, b: 3.6, pidpysy: { a: '1,5 м', b: '?', c: '3,9 м' } }} />
+import { dokaz, kvadraty, priamokutnyi, zhyttia, type KvadratyOpts, type PriamokutnyiOpts, type ZhyttiaOpts } from '../trenazhery/pifahor.ts';
+
+interface Props {
+  kvadraty?: KvadratyOpts;
+  dokaz?: boolean;
+  trykutnyk?: PriamokutnyiOpts;
+  zhyttia?: ZhyttiaOpts;
+  /** Підпис під малюнком. */
+  pidpys?: string;
+}
+const o = Astro.props;
+const svg = o.dokaz ? dokaz() : o.trykutnyk ? priamokutnyi(o.trykutnyk) : o.zhyttia ? zhyttia(o.zhyttia) : kvadraty(o.kvadraty ?? { a: 3, b: 4 });
+---
+
+<figure class="ill not-content">
+  <div class="ill-scroll" set:html={svg} />
+  {o.pidpys && <p class="ill-caption" set:html={o.pidpys} />}
+</figure>

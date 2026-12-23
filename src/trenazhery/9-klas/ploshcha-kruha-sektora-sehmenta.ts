@@ -2,16 +2,9 @@
 // площею, площа сектора πr²α : 360; радіус і кут за площею сектора, площа за довжиною кола, у скільки разів зростає
 // площа, кільце; площа сегмента (сектор мінус чи плюс трикутник AOB; з π ≈ 3,14 або частинами в рамці),
 // круги, вписані й описані навколо многокутників, заміна двох труб однією.
-import { des, mnozh, type Henerator, type Vypadok, type TrenZavdannia } from '../dopomoha.ts';
+import { des, kPi, mnozh, VIKNO, zPi, type Henerator, type Vypadok, type TrenZavdannia } from '../dopomoha.ts';
 import { kolo } from '../kolo.ts';
 
-const VIKNO = '$\\square$';
-const zPi = (nazva: string, k: number, od = 'см²'): Pick<TrenZavdannia, 'vidpovid' | 'vyraz' | 'nevidome'> => ({
-  vyraz: `$${nazva} = \\square\\pi$ ${od}`,
-  vidpovid: k,
-  nevidome: VIKNO,
-});
-const kPi = (k: number) => (k === 1 ? '\\pi' : `${k}\\pi`);
 const KUTY = [10, 15, 18, 20, 30, 36, 40, 45, 60, 72, 75, 90, 120, 135, 150, 180, 210, 225, 240, 270, 300, 315, 330];
 
 /** Круг із сектором чи сегментом AB у α° (симетрично відносно вертикалі). */

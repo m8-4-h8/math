@@ -1,0 +1,20 @@
+---
+// Подібні трикутники зі спільним кутом (8 клас): трикутник ABC і точка D на стороні AB, для якої кут ACD дорівнює куту
+// B. Менший трикутник ACD зафарбовано, рівні кути — з дугами. `ab`, `ac`, `bc` — довжини сторін: форма й точка D
+// справжні (AD = AC² : AB). Підписи відрізків («?» — шукане), уся сторона AB — розмірною лінією.
+// Малюнок той самий, що в тренажерах (src/trenazhery/podibnist.ts).
+//   <SpilnyiKut ab={9} ac={6} bc={7} pidpysy={{ AC: '6 см', AB: '9 см', AD: '?' }} />
+import { spilnyiKut, type SpilnyiKutOpts } from '../trenazhery/podibnist.ts';
+
+interface Props extends SpilnyiKutOpts {
+  /** Підпис під малюнком. */
+  pidpys?: string;
+}
+const { pidpys, ...opts } = Astro.props;
+const svg = spilnyiKut(opts);
+---
+
+<figure class="ill not-content">
+  <div class="ill-scroll" set:html={svg} />
+  {pidpys && <p class="ill-caption" set:html={pidpys} />}
+</figure>

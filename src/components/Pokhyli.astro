@@ -1,0 +1,22 @@
+---
+// Перпендикуляр AH і похилі AB, AC, проведені з точки A до прямої (8 клас), у справжніх пропорціях. `h` — перпендикуляр,
+// `hb` і `hc` — проєкції похилих (без `hc` — одна похила); `odynBik` — основи похилих по один бік від перпендикуляра.
+// `kolory` — похила і її проєкція одним кольором, `rivni` — рисочки на рівних похилих. «?» — шукане.
+// Малюнок той самий, що в тренажерах (src/trenazhery/pokhyli.ts).
+//   <Pokhyli h={8} hb={6} hc={15} kolory priama="a" />
+//   <Pokhyli h={8} hb={15} hc={6} pidpysy={{ AH: '8 см', AB: '17 см', AC: '10 см', BC: '?' }} />
+//   <Pokhyli h={12} hb={5} hc={16} odynBik pidpysy={{ AH: '12 см', AB: '13 см', AC: '20 см', BC: '?' }} />
+import { pokhyli, type PokhyliOpts } from '../trenazhery/pokhyli.ts';
+
+interface Props extends PokhyliOpts {
+  /** Підпис під малюнком. */
+  pidpys?: string;
+}
+const { pidpys, ...opts } = Astro.props;
+const svg = pokhyli(opts);
+---
+
+<figure class="ill not-content">
+  <div class="ill-scroll" set:html={svg} />
+  {pidpys && <p class="ill-caption" set:html={pidpys} />}
+</figure>

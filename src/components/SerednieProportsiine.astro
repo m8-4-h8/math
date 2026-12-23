@@ -1,0 +1,69 @@
+---
+// Середнє пропорційне двох чисел a і b (8 клас): прямокутник a × b і квадрат такої самої площі, обидва з клітинок.
+// Сторона квадрата — це середнє пропорційне: 4 · 9 = 6 · 6. Добуток a · b має бути точним квадратом.
+//   <SerednieProportsiine a={4} b={9} />
+//   <SerednieProportsiine a={4} b={9} pidpys="Площі однакові — по 36 клітинок" />
+interface Props {
+  a: number;
+  b: number;
+  pidpys?: string;
+}
+const { a, b, pidpys } = Astro.props;
+const S = a * b;
+const c = Math.round(Math.sqrt(S));
+if (!Number.isInteger(a) || !Number.isInteger(b) || a < 1 || b < 1 || c * c !== S) {
+  throw new Error(`SerednieProportsiine: ${a} · ${b} — не квадрат цілого числа`);
+}
+const [mensha, bilsha] = [Math.min(a, b), Math.max(a, b)];
+const mizh = 62; // місце для знака «=» і підпису сторони квадрата
+const lyvo = 26;
+const verkh = 26;
+const nyz = 26;
+const k = Math.min(20, (340 - lyvo - mizh - 6) / (bilsha + c));
+const f = (v: number) => v.toFixed(1);
+const vys = Math.max(mensha, c) * k;
+const fihury = [
+  { x: lyvo, y: verkh + vys - mensha * k, w: bilsha, h: mensha, kolir: 'var(--ill-ink)' },
+  { x: lyvo + bilsha * k + mizh, y: verkh + vys - c * k, w: c, h: c, kolir: 'var(--ill-2)' },
+];
+const W = lyvo + bilsha * k + mizh + c * k + 6;
+const H = verkh + vys + nyz;
+const opys = `Прямокутник ${mensha} на ${bilsha} і квадрат ${c} на ${c} клітинок: площі однакові, по ${S}`;
+---
+
+<figure class="ill not-content sepr">
+  <div class="ill-scroll">
+    <svg viewBox={`0 0 ${f(W)} ${f(H)}`} width={f(W)} height={f(H)} role="img" aria-label={opys}>
+      {
+        fihury.map((q) => (
+          <g>
+            <rect x={f(q.x)} y={f(q.y)} width={f(q.w * k)} height={f(q.h * k)} fill="var(--ill-1)" fill-opacity="0.22" />
+            <g stroke="var(--ill-1)" stroke-opacity="0.5" stroke-width="1">
+              {Array.from({ length: q.w - 1 }, (_, i) => (
+                <line x1={f(q.x + (i + 1) * k)} y1={f(q.y)} x2={f(q.x + (i + 1) * k)} y2={f(q.y + q.h * k)} />
+              ))}
+              {Array.from({ length: q.h - 1 }, (_, i) => (
+                <line x1={f(q.x)} y1={f(q.y + (i + 1) * k)} x2={f(q.x + q.w * k)} y2={f(q.y + (i + 1) * k)} />
+              ))}
+            </g>
+            <rect x={f(q.x)} y={f(q.y)} width={f(q.w * k)} height={f(q.h * k)} fill="none" stroke="var(--ill-1)" stroke-width="2" />
+            <g font-weight="700" text-anchor="middle">
+              <text x={f(q.x + (q.w * k) / 2)} y={f(q.y - 8)} font-size="13" fill="var(--ill-1)">{`S = ${S}`}</text>
+              <text x={f(q.x + (q.w * k) / 2)} y={f(q.y + q.h * k + 18)} font-size="14" fill={q.kolir}>{q.w}</text>
+              <text x={f(q.x - 12)} y={f(q.y + (q.h * k) / 2)} font-size="14" fill={q.kolir} dominant-baseline="central">{q.h}</text>
+            </g>
+          </g>
+        ))
+      }
+      <text x={f(lyvo + bilsha * k + (mizh - 24) / 2)} y={f(verkh + vys - (mensha * k) / 2)} text-anchor="middle" dominant-baseline="central" font-size="20" font-weight="700" fill="var(--ill-muted)">=</text>
+    </svg>
+  </div>
+  {pidpys && <p class="ill-caption" set:html={pidpys} />}
+</figure>
+
+<style>
+  .sepr svg {
+    display: block;
+    margin-inline: auto;
+  }
+</style>

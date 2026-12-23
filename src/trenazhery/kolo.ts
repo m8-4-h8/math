@@ -43,8 +43,8 @@ export interface KoloOpts {
   vidrizky?: VidrizokKola[];
   /** Прямі кути: [вершина, точка на одному промені, точка на іншому]. Для дотичної в A — [A, O, 'дотA']. */
   priamiKuty?: [string, string, string][];
-  /** Дуги кутів: вершина, точки на променях, підпис, кількість дуг. */
-  kuty?: { v: string; a: string; b: string; pidpys?: string; n?: number; r?: number }[];
+  /** Дуги кутів: вершина, точки на променях, підпис, кількість дуг, колір (типово 2). */
+  kuty?: { v: string; a: string; b: string; pidpys?: string; n?: number; r?: number; k?: number }[];
   /** Точки, які не підписуємо буквою. */
   bezLiter?: string[];
   /** Куди відсунути букву від точки: буква → кут у градусах (0 — праворуч, 90 — угору). */
@@ -57,9 +57,9 @@ export interface KoloOpts {
   kolirKola?: number;
   /** Многокутник (трикутник) через точки — синій контур із заливкою. */
   mnohokutnyk?: string[];
-  /** Трикутник, описаний навколо кола: vershyny[i] — перетин дотичних у точках dotyku[i] і dotyku[i + 1]
-   *  (точки дотику йдуть проти годинникової стрілки, кути — у градусах). */
-  opysanyi?: { vershyny: [string, string, string]; dotyku: [string, string, string]; kuty: [number, number, number] };
+  /** Многокутник, описаний навколо кола: vershyny[i] — перетин дотичних у точках dotyku[i] і dotyku[i + 1]
+   *  (точки дотику йдуть проти годинникової стрілки, кути — у градусах; для відомих відрізків дотичних — kutyDotyku). */
+  opysanyi?: { vershyny: string[]; dotyku: string[]; kuty: number[] };
   /** Основа перпендикуляра: буква → [з якої точки, пряма через a, b]. */
   proektsii?: Record<string, [string, string, string]>;
   /** Промені: з a через b і далі на `dali` радіусів. */
@@ -70,6 +70,45 @@ export interface KoloOpts {
   dugy?: { a: string; b: string; k?: number; pidpys?: string; /** Де на дузі підпис: 0 — біля a, 1 — біля b (типово 0.5). */ t?: number }[];
   W?: number;
   H?: number;
+}
+
+/**
+ * Кути точок дотику для описаного многокутника з відомими відрізками дотичних t[i] (від вершини i до двох точок дотику):
+ * радіус підбираємо так, щоб центральні кути 2·arctg(t[i] / r) склали 360°. Тоді малюнок — у справжніх пропорціях.
+ */
+export function kutyDotyku(t: number[], pochatok = 270): number[] {
+  let [lo, hi] = [1e-6, 1e6];
+  for (let i = 0; i < 80; i++) {
+    const r = Math.sqrt(lo * hi);
+    if (t.reduce((a, x) => a + Math.atan(x / r), 0) > Math.PI) lo = r;
+    else hi = r;
+  }
+  const kuty = [pochatok];
+  for (const x of t.slice(0, -1)) kuty.push((kuty[kuty.length - 1] + (2 * Math.atan(x / lo) * 180) / Math.PI) % 360);
+  return kuty;
+}
+
+/**
+ * Описаний чотирикутник ABCD за відрізками дотичних з вершин A, B, C, D — для `opysanyi`. A — внизу ліворуч, далі за
+ * годинниковою стрілкою; `dotyku` — букви точок дотику на сторонах AB, BC, CD, DA.
+ */
+export function opysanyiABCD([a, b, c, d]: number[], [k, l, m, n] = ['K', 'L', 'M', 'N']) {
+  return { vershyny: ['D', 'C', 'B', 'A'], dotyku: [n, m, l, k], kuty: kutyDotyku([d, c, b, a]) };
+}
+
+/**
+ * Точки вписаного чотирикутника ABCD з кутами A і B (градуси): дуги AB, BC, CD, DA беремо якомога рівнішими.
+ * Вершини йдуть за годинниковою стрілкою від A; сторона AD — внизу, горизонтально, `povorot` повертає все (градуси).
+ */
+export function vpysanyiABCD(kutA: number, kutB: number, povorot = 0): Record<'A' | 'B' | 'C' | 'D', number> {
+  // CD = x: BC = 2A − x, DA = 2B − x, AB = 360° − 2A − 2B + x; найменшу дугу робимо якомога більшою.
+  const duhy = (x: number) => [360 - 2 * kutA - 2 * kutB + x, 2 * kutA - x, x, 2 * kutB - x];
+  let x = 0;
+  for (let v = 1; v < 360; v++) if (Math.min(...duhy(v)) > Math.min(...duhy(x))) x = v;
+  const [ab, bc, cd, da] = duhy(x);
+  const pochatok = 270 - da / 2 + povorot;
+  const norm = (g: number) => ((g % 360) + 360) % 360;
+  return { A: norm(pochatok), B: norm(pochatok - ab), C: norm(pochatok - ab - bc), D: norm(pochatok - ab - bc - cd) };
 }
 
 export function kolo(o: KoloOpts = {}) {
@@ -99,7 +138,7 @@ export function kolo(o: KoloOpts = {}) {
       naK.add(l);
     });
     op.vershyny.forEach((l, i) => {
-      const [g1, g2] = [op.kuty[i], op.kuty[(i + 1) % 3]];
+      const [g1, g2] = [op.kuty[i], op.kuty[(i + 1) % op.kuty.length]];
       const rizn = (((g2 - g1) % 360) + 360) % 360; // дуга між точками дотику проти годинникової стрілки
       const d = 1 / Math.cos(rad(rizn / 2));
       pt[l] = [d * Math.cos(rad(g1 + rizn / 2)), d * Math.sin(rad(g1 + rizn / 2))];
@@ -176,10 +215,17 @@ export function kolo(o: KoloOpts = {}) {
     }
     opysDuh.push(`виділено дугу ${d.a}${d.b}${d.pidpys && d.pidpys !== '?' ? ` = ${d.pidpys}` : ''}`);
   }
+  const bez = new Set(o.bezLiter ?? []);
   const opys: string[] = o.bezKola ? [] : [O ? `Коло з центром ${O}` : 'Коло'];
   opys.push(...opysZalyvok, ...opysDuh);
-  if (o.mnohokutnyk) opys.push(`${o.mnohokutnyk.length === 3 ? 'трикутник' : 'многокутник'} ${o.mnohokutnyk.join('')}${o.bezKola ? '' : ', вершини на колі'}`);
-  if (op) opys.push(`трикутник ${op.vershyny.join('')} описано навколо кола, точки дотику ${op.dotyku.join(', ')}`);
+  const kutnyk = (n: number) => (n === 3 ? 'трикутник' : n === 4 ? 'чотирикутник' : 'многокутник');
+  if (o.mnohokutnyk) opys.push(`${kutnyk(o.mnohokutnyk.length)} ${o.mnohokutnyk.join('')}${o.bezKola ? '' : o.mnohokutnyk.every((l) => naK.has(l)) ? ', вершини на колі' : ''}`);
+  if (op) {
+    // Вершини задано проти годинникової стрілки, а многокутник називають за нею: [D, C, B, A] → ABCD.
+    const zaPoriadkom = (v: string[]) => (v.length >= 4 ? [...v].reverse() : v);
+    const dotyku = zaPoriadkom(op.dotyku).filter((l) => !bez.has(l));
+    opys.push(`${kutnyk(op.vershyny.length)} ${zaPoriadkom(op.vershyny).join('')} описано навколо кола${dotyku.length ? `, точки дотику ${dotyku.join(', ')}` : ''}`);
+  }
   const vidomi: string[] = [];
   for (const v of o.vidrizky ?? []) {
     tilo += vidrizok(M[v.a], M[v.b], { k: v.k ?? 0, shtrykh: v.shtrykh });
@@ -187,7 +233,7 @@ export function kolo(o: KoloOpts = {}) {
   }
   for (const [v, a, b] of o.priamiKuty ?? []) tilo += priamyi(M[v], M[a], M[b]);
   for (const k of o.kuty ?? []) {
-    tilo += duga(M[k.v], M[k.a], M[k.b], { n: k.n ?? 1, r: k.r ?? 20, pidpys: k.pidpys, zalyvka: !!k.pidpys || !!k.n });
+    tilo += duga(M[k.v], M[k.a], M[k.b], { n: k.n ?? 1, r: k.r ?? 20, k: k.k ?? 2, pidpys: k.pidpys, zalyvka: !!k.pidpys || !!k.n });
     if (k.pidpys && k.pidpys !== '?') vidomi.push(`кут ${k.a}${k.v}${k.b} = ${k.pidpys}`);
   }
   for (const v of o.vidrizky ?? []) {
@@ -195,10 +241,9 @@ export function kolo(o: KoloOpts = {}) {
     const [a, b] = [M[v.a], M[v.b]];
     const k = 2 * (v.t ?? 0.5) - 1; // підпис — посередині відрізка від a + k·(b − a) до b
     const a1: P = [a[0] + k * (b[0] - a[0]), a[1] + k * (b[1] - a[1])];
-    tilo += pidpysStorony(a1, b, v.pidpys, v.vid ? M[v.vid] : C);
+    tilo += pidpysStorony(a1, b, v.pidpys, v.vid ? M[v.vid] : C, undefined, v.rysky ? 4 : 0);
     if (v.pidpys !== '?') vidomi.push(`${v.a}${v.b} — ${v.pidpys}`);
   }
-  const bez = new Set(o.bezLiter ?? []);
   for (const [l, p] of Object.entries(M)) {
     if (l.startsWith('дот') || l === '_O') continue;
     if (l !== O || o.tochkaTsentru !== false) tilo += tochka(p);

@@ -39,11 +39,21 @@ const { nazva } = Astro.props;
   .pravylo-tekst :global(table + p) {
     margin-top: 0.4rem;
   }
+  .pravylo-tekst :global(:is(ul, ol)) {
+    margin-block: 0.3rem;
+  }
+  .pravylo-tekst :global(li + li) {
+    margin-top: 0.3rem;
+  }
   /* Таблиця в правилі: дрібніший шрифт, а якщо все одно не влазить — гортається вбік. */
   .pravylo-tekst :global(table) {
     display: block;
     overflow-x: auto;
     margin: 0 0 0.4rem;
     font-size: var(--sl-text-base);
+  }
+  .pravylo-tekst :global(:is(th, td)) {
+    padding: 0.25rem 0.55rem;
+    border-bottom: 1px solid var(--sl-color-hairline-light);
   }
 </style>

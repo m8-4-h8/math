@@ -139,7 +139,7 @@ function yakyiVyraz(r: Vypadok): TrenZavdannia {
   const vsi = r.peremishaty([pravylnyi, ...khybni]);
   const bukvy = ['А', 'Б', 'В'];
   return {
-    pytannia: `${s.umova(a, b, c, d)} ${s.vsi} Який вираз розв'язує задачу? ${vsi.map((v, i) => `${bukvy[i]}) ${v}`).join('  ')}`,
+    pytannia: `${s.umova(a, b, c, d)} ${s.vsi} Який вираз розв'язує задачу? ${vsi.map((v, i) => `${bukvy[i]}) ${v}`).join('; ')}`,
     vidpovid: bukvy[vsi.indexOf(pravylnyi)],
     varianty: bukvy,
     pidkazka: 'У кожній групі множимо свої числа: по скільки на скільки разів. Потім додаємо.',

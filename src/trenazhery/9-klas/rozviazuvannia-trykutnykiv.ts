@@ -4,6 +4,7 @@
 // (до десятих), прикладні задачі: відстань між двома точками на дорогах, що розходяться, відстань до недоступної точки.
 import { ch, desZNuliamy, tdes, type Henerator, type Vypadok, type TrenZavdannia } from '../dopomoha.ts';
 import { trykutnykZaKutamy } from '../trykutnyky.ts';
+import { cosT, doDesiatykh, perevirkaChysla, pryblyzno, RAD, sinT, tTys } from '../tryhonometriia.ts';
 
 const NAZVY = [['A', 'B', 'C'], ['K', 'L', 'M'], ['M', 'N', 'P'], ['D', 'E', 'F'], ['P', 'Q', 'R'], ['S', 'T', 'K']];
 const vidrizok = (r: Vypadok, a: string, b: string) => (r.shans() ? a + b : b + a);
@@ -14,34 +15,8 @@ function nazva(r: Vypadok): [string, string, string, string] {
   return [n.join(''), a, b, c];
 }
 
-const RAD = Math.PI / 180;
-/** Значення з таблиці в тисячних: sin 40° ≈ 0,643 → 643. */
-const sinT = (kut: number) => Math.round(Math.sin(kut * RAD) * 1000);
-const cosT = (kut: number) => Math.round(Math.cos(kut * RAD) * 1000);
-const tTys = (n: number) => (n === 1000 ? '1' : tdes(n, 3));
 /** Десятковий дріб з усіма знаками для формули: 12,0 → «12{,}0». */
 const tdesZ = (cile: number, znakiv: number) => desZNuliamy(cile, znakiv).replace(',', '{,}');
-/** «≈ 0,643» або «= 1» для формули. */
-const pryblyzno = (n: number) => (n === 1000 || n === 0 ? `= ${n / 1000}` : `\\approx ${tdes(n, 3)}`);
-
-/**
- * Округлення до десятих (у десятих), якщо за табличними значеннями (x) і точно (y) виходить те саме і число не
- * лежить біля «половинки» — тоді відповідь не залежить від того, як дитина округлювала по дорозі.
- */
-function doDesiatykh(x: number, y: number, krok = 10): number | null {
-  const a = Math.round(x * krok);
-  if (a !== Math.round(y * krok)) return null;
-  for (const v of [x, y]) {
-    const f = v * krok - Math.floor(v * krok);
-    if (f > 0.35 && f < 0.65) return null;
-  }
-  return a;
-}
-const chysloZ = (vvid: string) => {
-  const m = vvid.replace(/\s/g, '').replace(',', '.').match(/^[≈~]?(\d+(?:\.\d+)?)/);
-  return m ? Number(m[1]) : NaN;
-};
-const perevirkaChysla = (znach: number) => (vvid: string) => Math.abs(chysloZ(vvid) - znach) < 1e-9;
 
 /** Цілі трикутники з кутом 60° чи 120° між сторонами a < b: c² = a² + b² ∓ ab. */
 const TRIIKY: { a: number; b: number; kut: number; c: number }[] = [];

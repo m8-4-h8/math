@@ -1,0 +1,97 @@
+---
+// Площі фігур (8 клас). Один із малюнків:
+//   fihura         — будь-яка фігура за точками (y — угору) з висотами, підписами, зафарбованими частинами й сіткою;
+//   paralelohram   — паралелограм за сторонами a, b і висотою h до сторони a, у справжньому масштабі; `vysoty` — які провести;
+//   pereklasty     — трикутник з одного боку паралелограма переходить на другий: виходить прямокутник;
+//   mizParalelnymy — фігури зі спільною основою і рівними висотами між двома паралельними прямими;
+//   sharnir        — рамка з планок: ті самі сторони, менша висота — менша площа;
+//   trykutnyk      — трикутник ABC за основою a, висотою h і відступом x (AH), з медіаною й другою висотою;
+//   trapetsiia     — трапеція за основами a, b, висотою h і відступом x, із середньою лінією чи діагоналлю;
+//   podvoity       — 'trykutnyk' | 'trapetsiia': дві однакові фігури складають паралелограм (звідки у формулі половина);
+//   uPriamokutnyk  — куточки трапеції повернуто навколо кінців середньої лінії: вийшов прямокутник m × h;
+//   diahonali      — ромб (чи чотирикутник з перпендикулярними діагоналями, `cha`) у прямокутнику d₁ × d₂;
+//   priamokutnyk   — прямокутник [a, b] з підписами сторін (`pidpysy`);
+//   kutova         — фігура у формі літери Г [ширина, висота, виріз по ширині, виріз по висоті], розрізана на прямокутники;
+//   klityntsi      — кілька фігур на спільній сітці.
+// Невідоме підписуємо «?». Малюнок той самий, що в тренажерах (src/trenazhery/ploshchi.ts).
+//   <Ploshcha paralelohram={{ a: 10, b: 7, h: 6, pidpysy: { a: '10 см', ha: '6 см' } }} />
+//   <Ploshcha paralelohram={{ a: 10, b: 8, h: 6, vysoty: ['a', 'b'], pidpysy: { a: '10 см', b: '8 см', ha: '6 см', hb: '?' } }} />
+//   <Ploshcha pereklasty />
+//   <Ploshcha trykutnyk={{ a: 6, h: 5, x: -3, pidpysy: { a: '6 см', h: '5 см' } }} />
+//   <Ploshcha trapetsiia={{ a: 10, b: 6, h: 5, x: 1.5, pidpysy: { a: '10 см', b: '6 см', h: '5 см' } }} />
+//   <Ploshcha diahonali={{ d: [14, 10], pidpysy: ['14 см', '10 см'] }} />
+//   <Ploshcha kutova={{ r: [8, 6, 3, 4], rozriz: 1, sitka: true }} />
+//   <Ploshcha klityntsi={{ cols: 12, rows: 6, fihury: [{ t: [[1, 1], [4, 1], [4, 3], [1, 3]], pidpys: 'S = 6' }], opys: 'Прямокутник 3 на 2' }} />
+import {
+  diahonali as diahonaliMal, fihura, kutova as kutovaMal, mizParalelnymy as mizMal, naKlityntsi, paralelohram as paralelohramMal, pereklasty as pereklastyMal, podvoity as podvoityMal,
+  priamokutnyk as priamokutnykMal, sharnir as sharnirMal, trapetsiia as trapetsiiaMal, trapetsiiaVPriamokutnyk, trykutnyk as trykutnykMal,
+  type FihuraNaKlityntsi, type FihuraOpts, type ParalelohramOpts, type TrapetsiiaOpts, type TrykutnykMalOpts,
+} from '../trenazhery/ploshchi.ts';
+
+type KutovaOpts = NonNullable<Parameters<typeof kutovaMal>[4]>;
+type KlityntsiOpts = NonNullable<Parameters<typeof naKlityntsi>[4]>;
+type DiahonaliOpts = NonNullable<Parameters<typeof diahonaliMal>[3]>;
+interface Props {
+  fihura?: FihuraOpts;
+  paralelohram?: ParalelohramOpts;
+  pereklasty?: boolean;
+  mizParalelnymy?: { vyd: 'paralelohram' | 'trykutnyk'; a?: number; h?: number; zsuvy?: number[] };
+  sharnir?: { a: number; b: number; h: number };
+  trykutnyk?: TrykutnykMalOpts;
+  trapetsiia?: TrapetsiiaOpts;
+  podvoity?: 'trykutnyk' | 'trapetsiia';
+  uPriamokutnyk?: boolean;
+  diahonali?: { d: [number, number]; pidpysy?: [string?, string?] } & DiahonaliOpts;
+  priamokutnyk?: { r: [number, number]; pidpysy?: [string?, string?]; kvadrat?: boolean; diahonal?: string; bukvy?: boolean };
+  kutova?: { r: [number, number, number, number] } & KutovaOpts;
+  klityntsi?: { cols: number; rows: number; fihury: FihuraNaKlityntsi[]; opys: string } & KlityntsiOpts;
+  ramka?: boolean;
+  /** Підпис під малюнком. */
+  pidpys?: string;
+}
+const p = Astro.props;
+const { ramka = true, pidpys } = p;
+function namaliuvaty() {
+  if (p.fihura) return fihura(p.fihura);
+  if (p.paralelohram) return paralelohramMal(p.paralelohram);
+  if (p.mizParalelnymy) return mizMal(p.mizParalelnymy.vyd, p.mizParalelnymy.a, p.mizParalelnymy.h, p.mizParalelnymy.zsuvy);
+  if (p.sharnir) return sharnirMal(p.sharnir.a, p.sharnir.b, p.sharnir.h);
+  if (p.trykutnyk) return trykutnykMal(p.trykutnyk);
+  if (p.trapetsiia) return trapetsiiaMal(p.trapetsiia);
+  if (p.podvoity) return podvoityMal(p.podvoity);
+  if (p.uPriamokutnyk) return trapetsiiaVPriamokutnyk();
+  if (p.diahonali) {
+    const { d, pidpysy, ...o } = p.diahonali;
+    return diahonaliMal(d[0], d[1], pidpysy, o);
+  }
+  if (p.priamokutnyk) {
+    const { r, pidpysy, ...o } = p.priamokutnyk;
+    return priamokutnykMal(r[0], r[1], pidpysy, o);
+  }
+  if (p.kutova) {
+    const { r, ...o } = p.kutova;
+    return kutovaMal(...r, o);
+  }
+  if (p.klityntsi) {
+    const { cols, rows, fihury, opys, ...o } = p.klityntsi;
+    return naKlityntsi(cols, rows, fihury, opys, o);
+  }
+  return pereklastyMal();
+}
+const svg = namaliuvaty();
+---
+
+<figure class={ramka ? 'ill not-content' : 'not-content'}>
+  <div class="ill-scroll" set:html={svg} />
+  {pidpys && <p class="ill-caption" set:html={pidpys} />}
+</figure>
+
+<style>
+  /* Без рамки (у пораді чи в Ryad) правил .ill svg немає, тож повторюємо їх тут. */
+  .ill-scroll > :global(svg) {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    margin-inline: auto;
+  }
+</style>

@@ -146,7 +146,7 @@ h1#_top {
 .katex-display > .katex > .katex-html {
   white-space: normal;
 }
-.katex-display > .katex > .katex-html > .katex-base {
+.katex-display > .katex > .katex-html .katex-base {
   margin-block: 0.2rem;
 }
 
@@ -205,6 +205,15 @@ h1#_top {
     linear-gradient(to left, var(--sl-color-bg), var(--sl-color-bg)) right / 1.5rem 100% no-repeat local,
     radial-gradient(farthest-side at 0 50%, rgba(0, 0, 0, 0.18), transparent) left / 0.75rem 100% no-repeat scroll,
     radial-gradient(farthest-side at 100% 50%, rgba(0, 0, 0, 0.18), transparent) right / 0.75rem 100% no-repeat scroll;
+}
+
+/* Рамки без переносів (ставить perenosy-formul.mjs): навколо короткої формули чи шматка довгої («(x + 9)») і навколо
+   формули з «сусідами» — одиницею («16 см»), крапкою чи дужкою. Між рамками довга формула переноситься, як і раніше. */
+.formula-znak {
+  white-space: nowrap;
+}
+.formula-znak > .katex {
+  white-space: normal;
 }
 
 /* У таблицях короткі формули не розриваємо — краще посунути таблицю пальцем. */

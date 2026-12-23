@@ -104,7 +104,7 @@ function tablychne(r: Vypadok): TrenZavdannia {
   const poriadok = r.peremishaty(usi);
   const i = poriadok.indexOf(pravylnyi);
   return {
-    pytannia: `Чому дорівнює ${f} ${kut}°? ${poriadok.map((t, j) => `${LITERY[j]}) $${t}$`).join('   ')}`,
+    pytannia: `Чому дорівнює ${f} ${kut}°? ${poriadok.map((t, j) => `${LITERY[j]}) $${t}$`).join('; ')}`,
     vidpovid: LITERY[i],
     varianty: LITERY,
     pidkazka,
@@ -123,7 +123,7 @@ function zvedennia(r: Vypadok): TrenZavdannia {
     const g: Fn = f === 'sin' ? 'cos' : 'sin';
     const varianty = [`${f} ${b}° = ${g} ${90 - b}°`, `${f} ${b}° = −${g} ${90 - b}°`, `${f} ${b}° = ${f} ${90 - b}°`];
     return {
-      pytannia: `Який запис правильний? А) ${varianty[0]}   Б) ${varianty[1]}   В) ${varianty[2]}`,
+      pytannia: `Який запис правильний? А) ${varianty[0]}; Б) ${varianty[1]}; В) ${varianty[2]}`,
       vidpovid: 'А',
       varianty: ['А', 'Б', 'В'],
       pidkazka: 'sin(90° − α) = cos α і cos(90° − α) = sin α: у прямокутному трикутнику протилежний катет для одного гострого кута — прилеглий для другого.',
@@ -134,7 +134,7 @@ function zvedennia(r: Vypadok): TrenZavdannia {
   const a = 180 - b;
   const pravylno = f === 'sin' ? 'А' : 'Б';
   return {
-    pytannia: `Який запис правильний? А) ${f} ${b}° = ${f} ${a}°   Б) ${f} ${b}° = −${f} ${a}°`,
+    pytannia: `Який запис правильний? А) ${f} ${b}° = ${f} ${a}°; Б) ${f} ${b}° = −${f} ${a}°`,
     vidpovid: pravylno,
     varianty: ['А', 'Б'],
     pidkazka: 'Точки півкола для кутів α і 180° − α симетричні відносно осі y: ордината (синус) та сама, абсциса (косинус) — протилежна.',

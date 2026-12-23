@@ -1,0 +1,22 @@
+---
+// Вимірювання на місцевості за подібністю трикутників (8 клас): тіні, ліхтар, дзеркало, ширина річки, жердина, лінійка
+// на витягнутій руці, кут книжки. H і S — катети великого трикутника, h і s — малого, e — висота очей, d — від ліхтаря
+// до людини; «?» — шукане. `nakhyl` — відношення H : S, воно задає справжню форму трикутників.
+// Малюнок той самий, що в тренажерах (src/trenazhery/mistsevist.ts).
+//   <NaMistsevosti stsena="tin" nakhyl={0.8} pidpysy={{ H: '?', S: '15 м', h: '1,6 м', s: '2 м' }} />
+//   <NaMistsevosti stsena="richka" nakhyl={0.6} pidpysy={{ H: '?', S: '40 м', h: '6 м', s: '10 м' }} />
+//   <NaMistsevosti stsena="liniika" pidpysy={{ H: '?', S: '30 м', h: '12 см', s: '60 см' }} />
+import { mistsevist, type MistsevistOpts } from '../trenazhery/mistsevist.ts';
+
+interface Props extends MistsevistOpts {
+  /** Підпис під малюнком. */
+  pidpys?: string;
+}
+const { pidpys, ...opts } = Astro.props;
+const svg = mistsevist(opts);
+---
+
+<figure class="ill not-content">
+  <div class="ill-scroll" set:html={svg} />
+  {pidpys && <p class="ill-caption" set:html={pidpys} />}
+</figure>

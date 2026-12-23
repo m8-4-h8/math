@@ -1,0 +1,28 @@
+---
+// Прямокутний трикутник ABC з прямим кутом C і висотою CD, проведеною до гіпотенузи (8 клас). `ad` і `db` — частини
+// гіпотенузи: вони задають справжню форму. Підписи відрізків («?» — шукане), катет і його проєкція одним кольором
+// (`proektsiia`), дуги рівних гострих кутів (`dugy`). З `okremo` — цей трикутник і два менші, на які його ділить
+// висота, окремо й в однаковому положенні: лівий катет зелений, правий помаранчевий, гіпотенуза синя.
+// Малюнок той самий, що в тренажерах (src/trenazhery/priamokutnyi.ts).
+//   <VysotaDoHipotenuzy ad={9} db={16} pidpysy={{ AD: '9 см', DB: '16 см', CD: '?' }} />
+//   <VysotaDoHipotenuzy ad={9} db={16} proektsiia="AC" pidpysy={{ AD: '9', AB: '25', AC: '?' }} />
+//   <VysotaDoHipotenuzy ad={9} db={16} dugy />
+//   <VysotaDoHipotenuzy ad={9} db={16} okremo dovzhyny />
+import { tryPodibni, vysotaDoHipotenuzy, type VysotaOpts } from '../trenazhery/priamokutnyi.ts';
+
+interface Props extends VysotaOpts {
+  /** Три подібні трикутники окремо замість одного малюнка. */
+  okremo?: boolean;
+  /** З `okremo`: підписати довжини всіх сторін. */
+  dovzhyny?: boolean;
+  /** Підпис під малюнком. */
+  pidpys?: string;
+}
+const { okremo, dovzhyny, pidpys, ...opts } = Astro.props;
+const svg = okremo ? tryPodibni({ ad: opts.ad, db: opts.db, litery: opts.litery, dovzhyny }) : vysotaDoHipotenuzy(opts);
+---
+
+<figure class="ill not-content">
+  <div class="ill-scroll" set:html={svg} />
+  {pidpys && <p class="ill-caption" set:html={pidpys} />}
+</figure>

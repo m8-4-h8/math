@@ -1,0 +1,66 @@
+---
+// Гострий кут прямокутного трикутника: синус, косинус, тангенс, розв'язування трикутників (8 клас). Один із малюнків:
+//   roli       — той самий трикутник двічі: ролі сторін («протилежний катет», «прилеглий катет») для кута A і для кута B;
+//   trykutnyk  — один трикутник: `kut` — кут A в градусах (малюнок справжній), a = BC, b = AC, c = AB; `kuty` — підписи
+//                кутів; `vid` — сторони кольорами ролей відносно кута A чи B; `povorot`, `dzerkalo` — інше положення;
+//   hirky      — дві гірки однакової крутості (подібні трикутники);
+//   pobudova   — побудова кута за синусом, косинусом чи тангенсом n/d;
+//   osoblyvyi  — половина квадрата ('kvadrat', 45°) або рівностороннього трикутника ('trykutnyk', 30° і 60°);
+//   zhyttia    — дерево, драбина, повітряний змій, пандус, маяк;
+//   vydy       — чотири види задач на розв'язування прямокутного трикутника.
+// Протилежний катет — зелений, прилеглий — помаранчевий, гіпотенуза — синя. Невідоме підписуємо «?».
+// Малюнок той самий, що в тренажерах (src/trenazhery/hostryi-kut.ts).
+//   <HostryiKut roli />
+//   <HostryiKut trykutnyk={{ kut: 36.87, vid: 'A', kuty: { A: 'α' }, pidpysy: { a: '3', b: '4', c: '5' } }} />
+//   <HostryiKut zhyttia={{ stsena: 'derevo', kut: 35, pidpysy: { a: '?', b: '20 м' } }} />
+import {
+  hirky, hostryiKut, osoblyvyi, pobudova, stsenaKuta, vydyZadach,
+  type HirkyOpts, type HostryiKutOpts, type OsoblyvyiOpts, type PobudovaOpts, type StsenaKutaOpts,
+} from '../trenazhery/hostryi-kut.ts';
+
+interface Props {
+  roli?: boolean;
+  trykutnyk?: HostryiKutOpts;
+  hirky?: HirkyOpts;
+  pobudova?: PobudovaOpts;
+  osoblyvyi?: OsoblyvyiOpts | OsoblyvyiOpts[];
+  zhyttia?: StsenaKutaOpts;
+  vydy?: boolean;
+  /** Підпис під малюнком. */
+  pidpys?: string;
+}
+const o = Astro.props;
+const malunky: string[] = o.roli
+  ? [hostryiKut({ kut: 36.87, vid: 'A', nazvy: true, kuty: { A: 'α' } }), hostryiKut({ kut: 36.87, vid: 'B', nazvy: true, kuty: { B: 'β' } })]
+  : o.trykutnyk
+    ? [hostryiKut(o.trykutnyk)]
+    : o.hirky
+      ? [hirky(o.hirky)]
+      : o.pobudova
+        ? [pobudova(o.pobudova)]
+        : o.osoblyvyi
+          ? [o.osoblyvyi].flat().map(osoblyvyi)
+          : o.zhyttia
+            ? [stsenaKuta(o.zhyttia)]
+            : [vydyZadach()];
+---
+
+<figure class="ill not-content">
+  <div class="riadok">
+    {malunky.map((svg) => <div class="ill-scroll" set:html={svg} />)}
+  </div>
+  {o.pidpys && <p class="ill-caption" set:html={o.pidpys} />}
+</figure>
+
+<style>
+  .riadok {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: end;
+    gap: 0.75rem 1.5rem;
+  }
+  .riadok > :global(.ill-scroll) {
+    max-width: 100%;
+  }
+</style>
