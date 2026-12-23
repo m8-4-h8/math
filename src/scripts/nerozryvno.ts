@@ -63,6 +63,10 @@ export const nerozryvno = (tekst: string) =>
     // Після «|» браузер рве рядок навіть перед нерозривним пробілом («|x| = 5»), тож додаємо невидимий «з'єднувач слів».
     .replace(/\|(?=\u00a0)/g, '|\u2060');
 
+// «4 грн 64 коп. □ 464 коп.»: що порівнюємо. Переноситься після віконця, а не всередині «464 коп.».
+const PORIVNIANNIA = /^([^=□]+) □ ([^=□]+)$/u;
+const storona = (tekst: string) => (tekst.length <= SHMATOK.vyraz ? zliplyty(tekst) : odynytsi(tekst));
+
 /** Великий вираз тренажера («8 sin 30° + 5 cos 60° =»): переноситься після знака, а останнє «=» не лишається саме в рядку. */
 export const vyrazBezRozryviv = (vyraz: string) =>
-  vyraz.includes('$') ? vyraz : skleity(funktsii(vyraz).replace(DUZHKY, zliplyty).replace(/ ([=≈])$/u, '\u00a0$1'), SHMATOK.vyraz);
+  vyraz.includes('$') ? vyraz : PORIVNIANNIA.test(vyraz) ? vyraz.replace(PORIVNIANNIA, (_, l, p) => `${storona(l)}\u00a0□ ${storona(p)}`) : skleity(funktsii(vyraz).replace(DUZHKY, zliplyty).replace(/ ([=≈])$/u, '\u00a0$1'), SHMATOK.vyraz);
