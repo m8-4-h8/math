@@ -38,6 +38,9 @@ function bezRozryviv(formula: string, pered = '', pislia = '') {
 
 export const ekran = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
 
+// «$1$ м² $= 100$ дм²»: «=» стоїть в одній рамці з «1 м²», а не на початку рядка (як vidokremytyZnak на сторінках).
+const ZNAK_NA_POCHATKU = /^\s*(?:[=<>]|\\(?:approx|neq?|leq?|geq?|sim|cong)(?![a-z]))\s*(?=\S)/;
+
 /**
  * Текст завдання → HTML: `$…$` — формули, «\n» — новий рядок (варіанти А) … Г)). `abzats` — звичайний текст (умова, підказка,
  * розв'язок), у якому не рвуться й короткі вирази без TeX (див. nerozryvno.ts). Без `katex` формули лишаються текстом.
@@ -46,15 +49,25 @@ export function zFormulamy(tekst: string, katex: typeof import('katex').default 
   const prostyi = (s: string) => ekran(abzats ? nerozryvno(s) : s).replace(/\n/g, '<br />');
   const chastyny = tekst.split(/(\$[^$]+\$)/); // текст, формула, текст, формула, …, текст
   if (!katex) return chastyny.map(prostyi).join('');
-  let rezultat = '';
+  /** Готові шматки: текст, формула, текст, формула… */
+  const html: string[] = [];
   for (let i = 1; i < chastyny.length; i += 2) {
+    const znak = chastyny[i].slice(1, -1).match(ZNAK_NA_POCHATKU)?.[0];
+    const slovo = chastyny[i - 1].match(/\S+(?= $)/)?.[0];
+    if (znak && chastyny[i - 1].endsWith(' ') && (slovo || html.length)) {
+      const pered = slovo ? prostyi(chastyny[i - 1].slice(0, -slovo.length - 1)) : '';
+      const zlyva = slovo ? ekran(slovo) : html.pop();
+      html.push(`${pered}<span class="formula-znak">${zlyva}\u00a0${katex.renderToString(`${znak}{}`, { throwOnError: false })}</span>`);
+      chastyny[i - 1] = '';
+      chastyny[i] = `$${chastyny[i].slice(1 + znak.length)}`;
+    }
     // Літера варіанта чи дужка перед формулою, одиниця, кома чи крапка після неї не лишаються в іншому рядку: беремо їх з
     // формулою в рамку без переносів. Довга формула в рамці все одно переноситься після «=».
     const [pered, pislia] = susidy(chastyny[i - 1], chastyny[i + 1]);
     const formula = bezRozryviv(katex.renderToString(chastyny[i].slice(1, -1), { throwOnError: false }), pered, pislia);
-    rezultat += prostyi(chastyny[i - 1].slice(0, chastyny[i - 1].length - pered.length));
-    rezultat += pered || pislia ? `<span class="formula-znak">${ekran(prykleity(pered))}${formula}${ekran(prykleity(pislia))}</span>` : formula;
+    html.push(prostyi(chastyny[i - 1].slice(0, chastyny[i - 1].length - pered.length)));
+    html.push(pered || pislia ? `<span class="formula-znak">${ekran(prykleity(pered))}${formula}${ekran(prykleity(pislia))}</span>` : formula);
     chastyny[i + 1] = chastyny[i + 1].slice(pislia.length);
   }
-  return rezultat + prostyi(chastyny.at(-1)!);
+  return html.join('') + prostyi(chastyny.at(-1)!);
 }

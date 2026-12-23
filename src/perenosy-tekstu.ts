@@ -16,7 +16,10 @@ type Pravylo = (tekst: string) => string;
 const uTeksti: Pravylo = (t) =>
   nerozryvno(t)
     // Текст поруч із <b>…</b>: «<b>12</b> = 3 · 4» і «3 · 4 = <b>12</b>» теж не рвуться перед знаком.
-    .replace(/^ (?=[=≈<>+−·:×—] )| (?=[=≈<>+−·:×—] ?$)/g, '\u00a0');
+    .replace(/^ (?=[=≈<>+−·:×—] )| (?=[=≈<>+−·:×—] ?$)/g, '\u00a0')
+    // «сім-<b>на</b>-дцять», «<b>три</b>-кутник» — одне слово.
+    .replace(/^-(?=\p{L})/u, '\u2060-\u2060')
+    .replace(/(?<=\p{L}-)$/u, '\u2060');
 const zminyty = (t: string, pravylo: Pravylo) =>
   pravylo(t.replace(/\s*\n\s*/g, ' ').replace(/&(?:lt|#x3c);/gi, '<').replace(/&(?:gt|#x3e);/gi, '>'))
     .replace(/</g, '&lt;')

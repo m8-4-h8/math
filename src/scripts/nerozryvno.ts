@@ -10,6 +10,10 @@ const SHMATOK = { tekst: 18, vyraz: 14 };
 const VYRAZ = /[^ \n]+(?: [=≈≠<>≤≥∼~⊥∥+−·×:] [^ \n]+)+/gu;
 const ODYNYTSIA_PISLIA_CHYSLA = new RegExp(`(\\d) (?=${ODYNYTSIA}|%)`, 'gu');
 const U_ODYNYTSIAKH = new RegExp(`\\(([ув]) (?=${ODYNYTSIA}\\))`, 'gu');
+// «(у градусах)», «9 клас», «n-кутник», «5-й», «7-А»: перша частина з однієї літери чи числа не лишається в кінці рядка сама.
+const U_SLOVI = /(?<=\([ув]) (?=\p{L}{1,12}\))/gu;
+const KLAS = /(?<=(?<!\d)\d{1,2}) (?=клас)/gu;
+const DEFIS = /(?<=(?<![\p{L}\d-])(?:\p{L}|\d+)-)(?=\p{L})/gu;
 const PARA = /([([][^ ()[\]]{1,7}[;,]) (?=[^ ()[\]]{1,7}[)\]])/g;
 // «sin 30°», «cos² 22°», «tg A» і число перед функцією: «5 cos²α».
 const KUT_FUNKTSII = /(?<=(?<!\p{L})(?:sin|cos|c?tg)[²³]?) (?=[\d(□]|[A-ZΑ-Ωα-ω](?!\p{L}))/gu;
@@ -50,6 +54,9 @@ export const nerozryvnoUTablytsi = (tekst: string) => odynytsi(poznachky(tekst))
 export const nerozryvno = (tekst: string) =>
   odynytsi(
     poznachky(funktsii(tekst).replace(IMIA, '\u00a0').replace(PERED_TYRE, '\u00a0').replace(PARA, '$1\u00a0'))
+      .replace(U_SLOVI, '\u00a0')
+      .replace(KLAS, '\u00a0')
+      .replace(DEFIS, '\u2060')
       .replace(DUZHKY, zliplyty)
       .replace(VYRAZ, (v) => skleity(v, SHMATOK.tekst)),
   )

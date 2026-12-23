@@ -3,7 +3,9 @@
 // важко, тому блоки, які мають стояти разом, беремо в рамки .formula-znak (у них немає переносів, див. dytiacha-tema.css):
 //   — коротка формула («BL = 6») не рветься зовсім;
 //   — довша переноситься після «=», «<» і подібних знаків; завеликий шматок — ще й після «+» та «−», потім після «·»;
-//   — одиниця («16 см»), крапка, кома, дужка, лапка, літера варіанта («Б) …») чи ✓ лишаються поруч із формулою.
+//   — одиниця («16 см»), кінець слова («n-кутник»), крапка, кома, дужка, лапка, літера варіанта («Б) …») чи ✓ лишаються поруч
+//     із формулою;
+//   — рядок не починається зі знака: у «1 м² = 100 дм²» він рветься після «=».
 // Звичайний текст навколо формул — ./perenosy-tekstu.ts.
 import { ODYNYTSIA } from './odynytsi.mjs';
 
@@ -104,9 +106,9 @@ const zhrupuvaty = (html, mezha) => {
 };
 
 // ——— Сусіди формули ———
-// Що тримаємо разом з формулою: після неї — одиниця («16 см», «60 км/год», «25 %»), розділові знаки, лапка, дужка чи ✓;
-// перед нею — дужка, лапка, літера чи номер варіанта («Б) 5 · 3», «2) 5 · 3»).
-const PISLIA = new RegExp(`^(?:[ \\u00a0\\n](?:${ODYNYTSIA}|%))?[,.;:!?)»…]*(?:\\s[✓✗])?`, 'u');
+// Що тримаємо разом з формулою: після неї — кінець слова («n-кутник», «5-й»), одиниця («16 см», «60 км/год», «25 %»), розділові
+// знаки, лапка, дужка чи ✓; перед нею — дужка, лапка, літера чи номер варіанта («Б) 5 · 3», «2) 5 · 3»).
+const PISLIA = new RegExp(`^(?:-\\p{L}+|[ \\u00a0\\n](?:${ODYNYTSIA}|%))?[,.;:!?)»…]*(?:\\s[✓✗])?`, 'u');
 const PERED = /(?:(?<!\S)[А-Га-г1-9]\)\s)?[(«]*$/u;
 /** Кінець тексту перед формулою і початок тексту після неї, які стоять з нею в одній рамці. */
 export const susidy = (doFormuly = '', pisliaFormuly = '') => [doFormuly.match(PERED)[0], pisliaFormuly.match(PISLIA)[0]];
@@ -114,6 +116,24 @@ export const susidy = (doFormuly = '', pisliaFormuly = '') => [doFormuly.match(P
 export const prykleity = (znaky) => znaky.replace(/\s/g, '\u00a0').replace(/^…/, '\u2060…');
 /** Найширший шматок формули, перед якою стоїть `pered`: «Б) » чи дужка теж займає місце в рядку. */
 export const mezhaPislia = (pered) => SHMATOK.riadok - shyryna({ type: 'text', value: pered });
+
+// «$1$ м² $= 100$ дм²»: рядок не має починатися з «=». Знак з початку формули ставимо в одну рамку з попереднім словом чи
+// формулою, тоді рядок рветься вже після нього. Читачі екрана беруть формулу з MathML, а вона лишається цілою.
+const vidokremytyZnak = (formula, dity) => {
+  const html = formula.children.find((x) => maKlas(x, 'katex-html'));
+  if (!html || html.children.length < 2 || !html.children.every((b) => maKlas(b, 'katex-base'))) return; // «знак $<$» — окрема річ
+  const znak = html.children[0].children.filter((x) => !maKlas(x, 'katex-strut') && !maKlas(x, 'mspace'));
+  if (znak.length !== 1 || !maKlas(znak[0], 'mrel') || tekst(znak[0]) === ':') return;
+  const tekstPered = dity.at(-1);
+  if (tekstPered?.type !== 'text' || !/\s$/.test(tekstPered.value)) return;
+  const slovo = tekstPered.value.match(/\S+(?=\s+$)/)?.[0];
+  if (!slovo && !['katex', 'formula-znak'].some((k) => dity.length > 1 && maKlas(dity.at(-2), k))) return;
+  if (slovo) tekstPered.value = tekstPered.value.slice(0, tekstPered.value.lastIndexOf(slovo));
+  else dity.pop();
+  const pered = slovo ? { type: 'text', value: slovo } : dity.pop();
+  const lyshe = { ...formula, children: [{ ...html, children: [html.children.shift()] }] };
+  dity.push(ramka([pered, { type: 'text', value: '\u00a0' }, lyshe]));
+};
 
 export default function rehypePerenosyFormul() {
   const obiity = (vuzol, mezha = SHMATOK.riadok) => {
@@ -127,6 +147,7 @@ export default function rehypePerenosyFormul() {
     if (!vuzol.children) return;
     const dity = [];
     vuzol.children.forEach((d, i) => {
+      if (maKlas(d, 'katex') && !maKlas(vuzol, 'katex-display')) vidokremytyZnak(d, dity);
       const [poperednii, nastupnyi] = [dity.at(-1), vuzol.children[i + 1]];
       const tekstVuzla = (v) => (maKlas(d, 'katex') && v?.type === 'text' ? v.value : undefined);
       const [pered, pislia] = susidy(tekstVuzla(poperednii), tekstVuzla(nastupnyi));
