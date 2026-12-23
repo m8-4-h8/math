@@ -7,6 +7,8 @@
 //   <Trenazher tema="5-klas/vidsotky" /> — тренажер іншої теми
 //   <Trenazher klas={5} />               — усі теми класу впереміш, дитина може обрати, які саме
 //   <Trenazher temy={['5-klas/vidsotky', '6-klas/proportsii']} /> — обрані теми впереміш
+//   <Trenazher zovni />                  — теми й рівні обирає інший компонент (див. src/scripts/hra.ts); свій початок
+//                                          і кінець гри він кладе в slot="start" і slot="kinets"
 //
 // «Показати відповідь» відмикається лише після першої спроби (як у <Zavdannia>): спершу дитина пробує сама.
 import { getCollection } from 'astro:content';
@@ -17,8 +19,9 @@ interface Props {
   temy?: string[];
   klas?: number;
   riven?: 1 | 2 | 3;
+  zovni?: boolean;
 }
-const { tema, temy, klas, riven = 1 } = Astro.props;
+const { tema, temy, klas, riven = 1, zovni = false } = Astro.props;
 
 const heneratory = import.meta.glob<{ default: Henerator }>('../trenazhery/*-klas/*.ts', { eager: true });
 const henerator = new Map(
@@ -29,14 +32,16 @@ const storinky = await getCollection('docs');
 const poriadok = (id: string) => storinky.find((s) => s.id === id)?.data.sidebar.order ?? Infinity;
 
 let ids: string[];
-if (klas !== undefined) {
+if (zovni) {
+  ids = [];
+} else if (klas !== undefined) {
   ids = [...henerator.keys()].filter((id) => id.startsWith(`${klas}-klas/`)).sort((a, b) => poriadok(a) - poriadok(b));
 } else if (temy) {
   ids = temy;
 } else {
   ids = [tema ?? Astro.url.pathname.slice(baza.length + 1).replace(/\/$/, '')];
 }
-if (!ids.length) throw new Error(`Trenazher: для ${klas} класу ще немає жодного генератора.`);
+if (!ids.length && !zovni) throw new Error(`Trenazher: для ${klas} класу ще немає жодного генератора.`);
 
 const spysok = ids.map((id) => {
   const h = henerator.get(id);
@@ -53,52 +58,66 @@ const RIVNI = [
 ];
 ---
 
-<math-trenazher class="tren not-content" data-temy={JSON.stringify(spysok)} data-riven={riven} data-pagefind-ignore>
-  <div class="tren-ekran tren-start">
-    {
-      kilka && (
-        <div class="tren-temy-blok">
-          {/* На телефоні список тем згорнутий за цією кнопкою, щоб «Рівень» і «Почати» були одразу видно. */}
-          <button type="button" class="tren-temy-perem" aria-expanded="false">
-            <span class="tren-temy-pidsumok" />
-            <span class="tren-temy-strilka" aria-hidden="true">
-              ▾
-            </span>
-          </button>
-          <div class="tren-temy-vmist">
-            <p class="tren-pidpys">Які теми тренуємо?</p>
-            <div class="tren-vybir tren-temy" role="group" aria-label="Теми">
-              {spysok.map((t) => (
-                <button type="button" class="tren-tema" data-id={t.id} aria-pressed="true">
-                  <span aria-hidden="true">{t.ikonka}</span> {t.nazva}
-                </button>
-              ))}
+<math-trenazher
+  class="tren not-content"
+  data-temy={JSON.stringify(spysok)}
+  data-riven={riven}
+  data-zovni={zovni ? '' : undefined}
+  data-pagefind-ignore
+>
+  {
+    zovni ? (
+      <div class="tren-ekran tren-start">
+        <slot name="start" />
+      </div>
+    ) : (
+      <div class="tren-ekran tren-start">
+        {
+          kilka && (
+            <div class="tren-temy-blok">
+              {/* На телефоні список тем згорнутий за цією кнопкою, щоб «Рівень» і «Почати» були одразу видно. */}
+              <button type="button" class="tren-temy-perem" aria-expanded="false">
+                <span class="tren-temy-pidsumok" />
+                <span class="tren-temy-strilka" aria-hidden="true">
+                  ▾
+                </span>
+              </button>
+              <div class="tren-temy-vmist">
+                <p class="tren-pidpys">Які теми тренуємо?</p>
+                <div class="tren-vybir tren-temy" role="group" aria-label="Теми">
+                  {spysok.map((t) => (
+                    <button type="button" class="tren-tema" data-id={t.id} aria-pressed="true">
+                      <span aria-hidden="true">{t.ikonka}</span> {t.nazva}
+                    </button>
+                  ))}
+                </div>
+                <p class="tren-vsi">
+                  <button type="button" class="tren-usi">Усі теми</button>
+                  <button type="button" class="tren-zhodnoi">Зняти всі</button>
+                </p>
+              </div>
             </div>
-            <p class="tren-vsi">
-              <button type="button" class="tren-usi">Усі теми</button>
-              <button type="button" class="tren-zhodnoi">Зняти всі</button>
-            </p>
-          </div>
+          )
+        }
+        <p class="tren-pidpys">Рівень</p>
+        <div class="tren-vybir tren-rivni" role="group" aria-label="Рівень">
+          {
+            RIVNI.map(({ kod, ikonka, nazva }) => (
+              <button type="button" class="tren-riven" data-kod={kod} aria-pressed={kod === riven ? 'true' : 'false'}>
+                <span class="tren-riven-ikonka" aria-hidden="true">
+                  {ikonka}
+                </span>{' '}
+                {nazva}
+              </button>
+            ))
+          }
         </div>
-      )
-    }
-    <p class="tren-pidpys">Рівень</p>
-    <div class="tren-vybir tren-rivni" role="group" aria-label="Рівень">
-      {
-        RIVNI.map(({ kod, ikonka, nazva }) => (
-          <button type="button" class="tren-riven" data-kod={kod} aria-pressed={kod === riven ? 'true' : 'false'}>
-            <span class="tren-riven-ikonka" aria-hidden="true">
-              {ikonka}
-            </span>{' '}
-            {nazva}
-          </button>
-        ))
-      }
-    </div>
-    {!kilka && <p class="tren-opys-rivnia" aria-live="polite">{spysok[0].rivni[riven - 1]}</p>}
-    <button type="button" class="tren-hraty">▶ Почати</button>
-    <p class="tren-rekord" hidden></p>
-  </div>
+        {!kilka && <p class="tren-opys-rivnia" aria-live="polite">{spysok[0].rivni[riven - 1]}</p>}
+        <button type="button" class="tren-hraty">▶ Почати</button>
+        <p class="tren-rekord" hidden></p>
+      </div>
+    )
+  }
 
   <div class="tren-ekran tren-hra" hidden>
     <div class="tren-verh">
@@ -124,17 +143,25 @@ const RIVNI = [
       <button type="button" class="tren-pokazaty" disabled>🔒 Відповідь — після твоєї спроби</button>
       <button type="button" class="tren-dali" hidden>Далі →</button>
     </div>
+    {zovni && <button type="button" class="tren-zavershyty">Завершити раніше</button>}
   </div>
 
   <div class="tren-ekran tren-kinets" hidden>
     <p class="tren-zirky" aria-hidden="true"></p>
     <p class="tren-rezultat"></p>
+    {zovni && <slot name="kinets" />}
     <details class="tren-pomylky" hidden>
       <summary></summary>
       <ol></ol>
     </details>
-    <button type="button" class="tren-znovu">🔄 Ще раз</button>
-    <button type="button" class="tren-nalashtuvannia">⚙️ Змінити рівень</button>
+    {
+      !zovni && (
+        <>
+          <button type="button" class="tren-znovu">🔄 Ще раз</button>
+          <button type="button" class="tren-nalashtuvannia">⚙️ Змінити рівень</button>
+        </>
+      )
+    }
   </div>
 </math-trenazher>
 
@@ -143,7 +170,8 @@ const RIVNI = [
   import { pravylno } from '../scripts/perevirka';
   import { nerozryvno, vyrazBezRozryviv } from '../scripts/nerozryvno';
   import { ekran, zFormulamy } from '../scripts/formuly';
-  import { shukane, stvorytyVypadok, type Henerator, type Riven, type TrenZavdannia } from '../trenazhery/dopomoha';
+  import { shukane, skilky, stvorytyVypadok, type Henerator, type Riven, type TrenZavdannia } from '../trenazhery/dopomoha';
+  import type { Hra, TemaHry, TrenazherElement, VidpovidNaKrok } from '../scripts/hra';
 
   const KILKIST = 10;
   // Кожен генератор — окремий маленький файл, який завантажується лише тоді, коли потрібен.
@@ -184,32 +212,34 @@ const RIVNI = [
     }
   }
 
-  interface Tema {
-    id: string;
-    nazva: string;
-    shliakh: string;
+  interface Tema extends TemaHry {
     rivni: [string, string, string];
   }
   interface Krok {
-    tema: Tema;
+    tema: TemaHry;
+    riven: Riven;
     z: TrenZavdannia;
     vidpovidi: string[];
+    /** Номер крапки вгорі: у тесті друге завдання теми стоїть на тій самій крапці, що й перше. */
+    krapka: number;
+    druhe?: boolean;
     sprob: number;
     sproba?: string; // остання відповідь дитини: з нею порівнюємо правильну
     pidsumok?: 'tak' | 'maizhe' | 'ne';
   }
 
-  class MathTrenazher extends HTMLElement {
+  class MathTrenazher extends HTMLElement implements TrenazherElement {
+    /** Почати гру (для `zovni` її викликає інший компонент). */
+    zapustyty!: (hra: Hra) => Promise<void>;
+    /** Повернутися з гри до її початку. */
+    doPochatku!: () => void;
+
     connectedCallback() {
+      const zovni = this.dataset.zovni !== undefined;
       const $ = <T extends HTMLElement>(s: string) => this.querySelector<T>(s)!;
       const ekrany = { start: $('.tren-start'), hra: $('.tren-hra'), kinets: $('.tren-kinets') };
       const pokazaty = (nazva: keyof typeof ekrany) =>
         Object.entries(ekrany).forEach(([k, el]) => (el.hidden = k !== nazva));
-      const temy: Tema[] = JSON.parse(this.dataset.temy || '[]');
-      const knopkyTem = [...this.querySelectorAll<HTMLButtonElement>('.tren-tema')];
-      const rivni = [...this.querySelectorAll<HTMLButtonElement>('.tren-riven')];
-      const opysRivnia = this.querySelector<HTMLElement>('.tren-opys-rivnia');
-      const hraty = $<HTMLButtonElement>('.tren-hraty');
       const krapky = $('.tren-krapky');
       const malunokEl = $('.tren-malunok');
       const pytanniaEl = $('.tren-pytannia');
@@ -225,23 +255,10 @@ const RIVNI = [
       const pokazatyVidpovid = $<HTMLButtonElement>('.tren-pokazaty');
       const dali = $<HTMLButtonElement>('.tren-dali');
       const seriiaEl = $('.tren-seriia');
-      const rekordEl = $('.tren-rekord');
-      const blokTem = this.querySelector<HTMLElement>('.tren-temy-blok');
-      const peremykachTem = this.querySelector<HTMLButtonElement>('.tren-temy-perem');
-      const pidsumokTem = this.querySelector<HTMLElement>('.tren-temy-pidsumok');
 
       const id = 'tren-' + Math.random().toString(36).slice(2);
       pole.id = id;
       vyrazEl.setAttribute('for', id);
-      if (blokTem && peremykachTem) {
-        $('.tren-temy-vmist').id = id + '-temy';
-        peremykachTem.setAttribute('aria-controls', id + '-temy');
-        peremykachTem.addEventListener('click', () => {
-          const vidkryty = peremykachTem.getAttribute('aria-expanded') !== 'true';
-          peremykachTem.setAttribute('aria-expanded', String(vidkryty));
-          blokTem.classList.toggle('vidkryto', vidkryty);
-        });
-      }
 
       // На телефоні тренажер вищий за екран, а знизу ще й клавіатура. Прокручуємо так, щоб було видно
       // частину від `vid` до `doEl`; якщо вся не влазить — головне видно `holovne`. Межі — те, що справді
@@ -267,61 +284,33 @@ const RIVNI = [
         pidihnatyPole();
       });
 
+      let hra: Hra = { plan: [] };
       let kroky: Krok[] = [];
       let krok = 0;
       let seriia = 0;
       let zakinchene = false;
+      let taimer = 0;
+      /** Рекорд: запам'ятовує результат гри й повертає, що дописати до підсумку. Для `zovni` його немає. */
+      let pislia: ((virno: number) => string) | undefined;
 
-      const obrani = () =>
-        knopkyTem.length ? temy.filter((t) => knopkyTem.find((b) => b.dataset.id === t.id)?.getAttribute('aria-pressed') === 'true') : temy;
-      const riven = () => Number(rivni.find((b) => b.getAttribute('aria-pressed') === 'true')?.dataset.kod || 1) as Riven;
-      const kluchRekordu = () => `math-trenazher:${obrani().map((t) => t.id).join('+')}:${riven()}`;
-      const onovyty = () => {
-        const r = chytaty(kluchRekordu());
-        rekordEl.hidden = !r;
-        rekordEl.textContent = `🏆 Твій рекорд тут: ${r} з ${KILKIST}`;
-        if (opysRivnia) opysRivnia.textContent = temy[0].rivni[riven() - 1];
-        if (pidsumokTem) {
-          const n = obrani().length;
-          pidsumokTem.textContent =
-            n === temy.length ? `📚 Теми: усі ${n}` : n ? `📚 Теми: ${n} з ${temy.length}` : '📚 Теми: жодної не обрано';
-        }
-        hraty.disabled = !obrani().length;
-        hraty.textContent = obrani().length ? '▶ Почати' : 'Обери хоча б одну тему';
-      };
-
-      knopkyTem.forEach((b) =>
-        b.addEventListener('click', () => {
-          b.setAttribute('aria-pressed', String(b.getAttribute('aria-pressed') !== 'true'));
-          onovyty();
-        }),
-      );
-      this.querySelector('.tren-usi')?.addEventListener('click', () => {
-        knopkyTem.forEach((b) => b.setAttribute('aria-pressed', 'true'));
-        onovyty();
-      });
-      this.querySelector('.tren-zhodnoi')?.addEventListener('click', () => {
-        knopkyTem.forEach((b) => b.setAttribute('aria-pressed', 'false'));
-        onovyty();
-      });
-      rivni.forEach((b) =>
-        b.addEventListener('click', () => {
-          rivni.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
-          onovyty();
-        }),
-      );
-
-      const krapka = () => krapky.children[krok];
+      const krapka = () => krapky.children[kroky[krok].krapka];
       const zakinchytyKrok = (pidsumok: 'tak' | 'maizhe' | 'ne') => {
-        kroky[krok].pidsumok = pidsumok;
-        krapka().classList.remove('zaraz');
-        krapka().classList.add(pidsumok);
+        const k = kroky[krok];
+        k.pidsumok = pidsumok;
+        // У тесті крапка — це тема: жовта, якщо вийшло лише легше завдання, червона — якщо й воно ні.
+        const virno = pidsumok === 'tak';
+        const kolir = !hra.test ? pidsumok : virno && !k.druhe ? 'tak' : !virno && k.druhe ? 'ne' : 'maizhe';
+        krapka().classList.remove('zaraz', 'maizhe');
+        krapka().classList.add(kolir);
         zakinchene = true;
         // Не disabled, а readOnly: поле лишається у фокусі, і клавіатура телефона не ховається й не
         // вискакує знову між завданнями (від цього сторінка щоразу стрибала б).
         pole.readOnly = true;
         variantyEl.querySelectorAll('button').forEach((b) => (b.disabled = true));
         pokazatyVidpovid.hidden = true;
+        // Не вийшло в тесті — у кінці буде легше завдання з цієї самої теми.
+        if (hra.test && !virno && !k.druhe) kroky.push(skladtyKrok(k.tema, k.riven > 1 ? ((k.riven - 1) as Riven) : 1, k.krapka, true));
+        this.dispatchEvent(new CustomEvent<VidpovidNaKrok>('tren-krok', { detail: { id: k.tema.id, riven: k.riven, virno } }));
       };
       const vidkrytyRozviazok = (zVidpovid: boolean) => {
         const { z, vidpovidi } = kroky[krok];
@@ -336,8 +325,12 @@ const RIVNI = [
         dovesty(vidhuk, dali, 'vid');
       };
 
-      const nastupnyi = () => {
-        if (krok >= KILKIST) return kinets();
+      const nastupnyi = async () => {
+        if (krok >= kroky.length) return kinets();
+        if (!katex && zFormuloiu(kroky[krok])) {
+          await pidhotuvatyKatex().catch(() => null);
+          if (ekrany.hra.hidden) return; // поки вантажилося, гру завершили
+        }
         const { z, vidpovidi } = kroky[krok];
         zakinchene = false;
         malunokEl.innerHTML = z.malunok || '';
@@ -349,10 +342,11 @@ const RIVNI = [
         vidhuk.textContent = '';
         vidhuk.classList.remove('dobre', 'pohano', 'pidkazka');
         rozviazokEl.hidden = true;
-        // Кнопка видна одразу, але відмикається лише після першої власної спроби.
+        // Кнопка видна одразу, але відмикається лише після першої власної спроби. У тесті відповіді не буде:
+        // замість неї «Не знаю», щоб не доводилося вгадувати.
         pokazatyVidpovid.hidden = false;
-        pokazatyVidpovid.disabled = true;
-        pokazatyVidpovid.textContent = '🔒 Відповідь — після твоєї спроби';
+        pokazatyVidpovid.disabled = !hra.test;
+        pokazatyVidpovid.textContent = hra.test ? '🤷 Не знаю' : '🔒 Відповідь — після твоєї спроби';
         dali.hidden = true;
         krapka().classList.add('zaraz');
         if (z.varianty) {
@@ -373,7 +367,8 @@ const RIVNI = [
           // На телефоні: короткі варіанти («>», «Так», «12») — в один рядок, довші — по два в рядку,
           // зовсім довгі («за катетом і гострим кутом») — стовпчиком на всю ширину.
           const dovzhyna = Math.max(...z.varianty.map((v) => String(v).replace(/\\[a-z]+|[$\\{}]/gi, '').length));
-          variantyEl.dataset.vyd = dovzhyna <= 4 ? 'riadok' : dovzhyna <= 10 ? 'dva' : 'stovpchyk';
+          const vRiadok = z.varianty.length > 3 ? 3 : 4; // чотири чотирицифрові числа на 320 px уже тісно
+          variantyEl.dataset.vyd = dovzhyna <= vRiadok ? 'riadok' : dovzhyna <= 10 ? 'dva' : 'stovpchyk';
           variantyEl.style.setProperty('--kilkist', String(Math.min(z.varianty.length, 4)));
           (variantyEl.firstElementChild as HTMLElement | null)?.focus({ preventScroll: true });
           dovesty(this, variantyEl, 'do');
@@ -425,7 +420,7 @@ const RIVNI = [
           vidhuk.textContent = pershaSproba ? '✅ Так!' : '✅ Тепер правильно!';
           vidhuk.classList.add('dobre');
           if (pershaSproba) {
-            setTimeout(() => {
+            taimer = window.setTimeout(() => {
               krok++;
               nastupnyi();
             }, 600);
@@ -446,7 +441,16 @@ const RIVNI = [
           pole.classList.remove('nevirno');
           void pole.offsetWidth;
           pole.classList.add('nevirno');
-          pole.select();
+          if (!hra.test) pole.select();
+        }
+        if (hra.test) {
+          zakinchytyKrok('ne');
+          vidhuk.textContent = 'Поки не вийшло. Розберемо в кінці 🙂';
+          vidhuk.classList.add('pohano');
+          dali.hidden = false;
+          dali.focus({ preventScroll: true });
+          dovesty(vidhuk, dali, 'vid');
+          return;
         }
         const zPidkazkoiu = k.sprob >= 2 && !!k.z.pidkazka;
         if (zPidkazkoiu) vidhuk.innerHTML = '💡 <strong>Підказка:</strong> ' + html(k.z.pidkazka!, true);
@@ -467,8 +471,13 @@ const RIVNI = [
         if (vvid) vidpovisty(vvid);
       });
       pokazatyVidpovid.addEventListener('click', () => {
-        if (zakinchene || !kroky[krok].sprob) return;
+        if (zakinchene || (!hra.test && !kroky[krok].sprob)) return;
         zakinchytyKrok('ne');
+        if (hra.test) {
+          krok++;
+          nastupnyi();
+          return;
+        }
         vidhuk.textContent = `Порівняй зі своєю відповіддю «${nerozryvno(kroky[krok].sproba)}» і розбери розв'язок — наступне вийде! 🙂`;
         vidhuk.classList.remove('pohano', 'pidkazka');
         vidkrytyRozviazok(true);
@@ -478,60 +487,90 @@ const RIVNI = [
         nastupnyi();
       });
 
-      const pochaty = async () => {
-        const vybrani = obrani();
-        if (!vybrani.length) return;
-        hraty.disabled = true;
-        const r = stvorytyVypadok();
-        const rv = riven();
-        const heneratory = new Map(await Promise.all(vybrani.map(async (t) => [t.id, await zavantazhyty(t.id)] as const)));
-        // Теми по черзі (кожна приблизно порівну), потім перемішуємо — так завдання йдуть упереміш.
-        const cherha: Tema[] = [];
-        while (cherha.length < KILKIST) cherha.push(...r.peremishaty(vybrani));
-        const bachyly = new Set<string>();
-        kroky = r.peremishaty(cherha.slice(0, KILKIST)).map((tema) => {
-          let z: TrenZavdannia | undefined;
-          for (let sproba = 0; sproba < 30; sproba++) {
-            try {
-              z = heneratory.get(tema.id)!.zavdannia(r, rv);
-            } catch (pomylka) {
-              console.error(`Тренажер ${tema.id}:`, pomylka);
-              continue;
-            }
-            const kluch = `${z.pytannia}|${z.vyraz}|${z.malunok ?? ''}`;
-            if (!bachyly.has(kluch)) {
-              bachyly.add(kluch);
-              break;
-            }
+      const r = stvorytyVypadok();
+      const bachyly = new Set<string>();
+      const heneratory = new Map<string, Henerator>();
+      let modulVariantiv: typeof import('../trenazhery/varianty') | undefined;
+      const zFormuloiu = (k: Krok) => tekstyZavdannia(k.z).includes('$') || k.vidpovidi[0].includes('$');
+
+      const skladtyKrok = (tema: TemaHry, riven: Riven, krapka: number, druhe = false): Krok => {
+        let z: TrenZavdannia | undefined;
+        for (let sproba = 0; sproba < 30; sproba++) {
+          try {
+            z = heneratory.get(tema.id)!.zavdannia(r, riven);
+          } catch (pomylka) {
+            console.error(`Тренажер ${tema.id}:`, pomylka);
+            continue;
           }
-          const vidpovidi = (Array.isArray(z!.vidpovid) ? z!.vidpovid : [z!.vidpovid]).map(String);
-          return { tema, z: z!, vidpovidi, sprob: 0 };
-        });
-        if (kroky.some((k) => tekstyZavdannia(k.z).includes('$') || k.vidpovidi[0].includes('$'))) await pidhotuvatyKatex();
+          // «Так» чи «ні» легко вгадати, тож для тесту по змозі беремо інше завдання.
+          if (hra.test && z.varianty && z.varianty.length < 3 && sproba < 20) continue;
+          const kluch = `${z.pytannia}|${z.vyraz}|${z.malunok ?? ''}`;
+          if (!bachyly.has(kluch)) {
+            bachyly.add(kluch);
+            break;
+          }
+        }
+        const v = !z!.varianty && modulVariantiv?.variantyVidpovidi(z!, parseInt(tema.id, 10), r);
+        if (v) {
+          const pytannia = z!.pytannia && modulVariantiv!.bezVkazivky(z!.pytannia);
+          z = { ...z!, pytannia, varianty: v.varianty, vidpovid: v.pravylnyi, pokaz: undefined, odynytsi: undefined };
+        }
+        const vidpovidi = (Array.isArray(z!.vidpovid) ? z!.vidpovid : [z!.vidpovid]).map(String);
+        return { tema, riven, z: z!, vidpovidi, krapka, druhe, sprob: 0 };
+      };
+
+      this.zapustyty = async (novaHra) => {
+        const temyHry = [...new Set(novaHra.plan.map(({ tema }) => tema.id))];
+        [modulVariantiv] = await Promise.all([
+          novaHra.varianty ? import('../trenazhery/varianty') : undefined,
+          ...temyHry.map(async (id) => heneratory.set(id, await zavantazhyty(id))),
+        ]);
+        hra = novaHra;
+        bachyly.clear();
+        kroky = hra.plan.map(({ tema, riven }, i) => skladtyKrok(tema, riven, i));
+        if (kroky.some(zFormuloiu)) await pidhotuvatyKatex().catch(() => null); // без KaTeX формули лишаться текстом
         krok = seriia = 0;
-        krapky.innerHTML = '<li></li>'.repeat(KILKIST);
+        krapky.innerHTML = '<li></li>'.repeat(kroky.length);
         seriiaEl.textContent = '';
-        hraty.disabled = false;
         pokazaty('hra');
         nastupnyi();
       };
 
+      this.querySelector('.tren-zavershyty')?.addEventListener('click', () => {
+        clearTimeout(taimer);
+        kroky = kroky.filter((k) => k.pidsumok);
+        if (kroky.length) kinets();
+        else this.doPochatku();
+      });
+      this.doPochatku = () => {
+        pokazaty('start');
+        this.dispatchEvent(new CustomEvent('tren-pochatok'));
+        dovesty(this, this.querySelector('.tren-hraty') ?? $('.tren-start'), 'vid');
+      };
+
       const kinets = () => {
-        const virno = kroky.filter((k) => k.pidsumok === 'tak').length;
-        const zirok = virno === KILKIST ? 3 : virno >= 7 ? 2 : virno >= 4 ? 1 : 0;
+        // У тесті рахуємо теми, а не завдання: друге, легше завдання теми нічого не додає.
+        const osnovni = kroky.filter((k) => !k.druhe);
+        const virno = osnovni.filter((k) => k.pidsumok === 'tak').length;
+        const usioho = hra.plan.length;
+        const dohrano = kroky.length >= usioho; // ні, якщо натиснули «Завершити раніше»
+        const zirok = virno === usioho ? 3 : virno >= usioho * 0.7 ? 2 : virno >= usioho * 0.4 ? 1 : 0;
         $('.tren-zirky').textContent = '⭐'.repeat(zirok) + '☆'.repeat(3 - zirok);
-        const stary = chytaty(kluchRekordu());
+        $('.tren-zirky').hidden = zirok < 3 && (!!hra.test || !dohrano);
         const tekst =
-          virno === KILKIST
+          virno === usioho
             ? 'Усі завдання правильно з першої спроби! Ти чемпіон! 🏆'
-            : virno >= 7
-              ? 'Дуже добре! Ще трішки — і буде ідеально.'
-              : virno >= 4
-                ? 'Непогано! Зіграй ще раз, і вийде краще.'
-                : 'Не здавайся! Розбери помилки або спробуй рівень легше 💪';
-        $('.tren-rezultat').textContent =
-          `Правильно з першої спроби: ${virno} з ${KILKIST}. ${tekst}` + (virno > stary && stary ? ' Новий рекорд!' : '');
-        if (virno > stary) zapysaty(kluchRekordu(), virno);
+            : !dohrano
+              ? "Решту розв'яжеш іншим разом."
+              : zirok === 2
+                ? 'Дуже добре! Ще трішки — і буде ідеально.'
+                : zirok === 1
+                  ? 'Непогано! Зіграй ще раз, і вийде краще.'
+                  : 'Не здавайся! Розбери помилки або спробуй рівень легше 💪';
+        $('.tren-rezultat').textContent = hra.test
+          ? `Перевірено ${skilky(osnovni.length, 'тему', 'теми', 'тем')}` +
+            (virno === osnovni.length ? ' — жодної прогалини! 🏆' : `${virno ? `, з них знаєш ${virno}` : ''}. Тепер ясно, що повторити 💪`)
+          : `Правильно з першої спроби: ${virno} з ${kroky.length}. ${tekst}${pislia?.(virno) ?? ''}`;
 
         // Розбір: завдання, де була помилка, з правильною відповіддю і розв'язком.
         const pomylky = kroky.filter((k) => k.pidsumok !== 'tak');
@@ -539,27 +578,107 @@ const RIVNI = [
         rozbir.hidden = !pomylky.length;
         rozbir.open = pomylky.length > 0 && pomylky.length <= 3;
         rozbir.querySelector('summary')!.textContent = `Розбери помилки (${pomylky.length})`;
+        const kilkaTem = new Set(kroky.map((k) => k.tema.id)).size > 1 || zovni;
         rozbir.querySelector('ol')!.innerHTML = pomylky
-          .map(({ tema, z, vidpovidi }) => {
+          .map(({ tema, z, vidpovidi, sproba }) => {
             const umova = (z.malunok || '') + [z.pytannia, z.vyraz].filter(Boolean).map((t) => html(t!, true)).join(' ');
             const vidpovid = pidpysVidpovidi(z) + html(z.pokaz ?? rozbyty(vidpovidi[0])) + odynytsi(z.odynytsi);
-            const posylannia = temy.length > 1 ? ` <a href="${tema.shliakh}">Повторити тему «${ekran(tema.nazva)}» →</a>` : '';
-            return `<li><div>${umova}</div><div><strong>Відповідь:</strong> ${vidpovid}</div>${
+            // У тесті правильної відповіді ще не було видно, тож показуємо і свою, щоб порівняти.
+            const svoia = hra.test && sproba ? `<div>Твоя відповідь: ${html(sproba)}</div>` : '';
+            const posylannia = kilkaTem ? ` <a href="${tema.shliakh}">Повторити тему «${ekran(tema.nazva)}» →</a>` : '';
+            return `<li><div>${umova}</div>${svoia}<div><strong>Відповідь:</strong> ${vidpovid}</div>${
               z.rozviazok ? `<div class="tren-poyasnennia">${html(z.rozviazok, true)}</div>` : ''
             }${posylannia}</li>`;
           })
           .join('');
+        this.dispatchEvent(new CustomEvent('tren-kinets'));
         pokazaty('kinets');
-        dovesty(this, $('.tren-znovu'), 'vid');
+        dovesty(this, this.querySelector('.tren-znovu') ?? $('.tren-kinets'), 'vid');
         if (zirok === 3) salut($('.tren-zirky'));
+      };
+
+      if (zovni) return;
+
+      // ——— Свій початок гри: теми, рівень, рекорд ———
+      const temy: Tema[] = JSON.parse(this.dataset.temy || '[]');
+      const knopkyTem = [...this.querySelectorAll<HTMLButtonElement>('.tren-tema')];
+      const rivni = [...this.querySelectorAll<HTMLButtonElement>('.tren-riven')];
+      const opysRivnia = this.querySelector<HTMLElement>('.tren-opys-rivnia');
+      const hraty = $<HTMLButtonElement>('.tren-hraty');
+      const rekordEl = $('.tren-rekord');
+      const blokTem = this.querySelector<HTMLElement>('.tren-temy-blok');
+      const peremykachTem = this.querySelector<HTMLButtonElement>('.tren-temy-perem');
+      const pidsumokTem = this.querySelector<HTMLElement>('.tren-temy-pidsumok');
+      if (blokTem && peremykachTem) {
+        $('.tren-temy-vmist').id = id + '-temy';
+        peremykachTem.setAttribute('aria-controls', id + '-temy');
+        peremykachTem.addEventListener('click', () => {
+          const vidkryty = peremykachTem.getAttribute('aria-expanded') !== 'true';
+          peremykachTem.setAttribute('aria-expanded', String(vidkryty));
+          blokTem.classList.toggle('vidkryto', vidkryty);
+        });
+      }
+
+      const obrani = () =>
+        knopkyTem.length ? temy.filter((t) => knopkyTem.find((b) => b.dataset.id === t.id)?.getAttribute('aria-pressed') === 'true') : temy;
+      const riven = () => Number(rivni.find((b) => b.getAttribute('aria-pressed') === 'true')?.dataset.kod || 1) as Riven;
+      const kluchRekordu = () => `math-trenazher:${obrani().map((t) => t.id).join('+')}:${riven()}`;
+      const onovyty = () => {
+        const r = chytaty(kluchRekordu());
+        rekordEl.hidden = !r;
+        rekordEl.textContent = `🏆 Твій рекорд тут: ${r} з ${KILKIST}`;
+        if (opysRivnia) opysRivnia.textContent = temy[0].rivni[riven() - 1];
+        if (pidsumokTem) {
+          const n = obrani().length;
+          pidsumokTem.textContent =
+            n === temy.length ? `📚 Теми: усі ${n}` : n ? `📚 Теми: ${n} з ${temy.length}` : '📚 Теми: жодної не обрано';
+        }
+        hraty.disabled = !obrani().length;
+        hraty.textContent = obrani().length ? '▶ Почати' : 'Обери хоча б одну тему';
+      };
+
+      knopkyTem.forEach((b) =>
+        b.addEventListener('click', () => {
+          b.setAttribute('aria-pressed', String(b.getAttribute('aria-pressed') !== 'true'));
+          onovyty();
+        }),
+      );
+      this.querySelector('.tren-usi')?.addEventListener('click', () => {
+        knopkyTem.forEach((b) => b.setAttribute('aria-pressed', 'true'));
+        onovyty();
+      });
+      this.querySelector('.tren-zhodnoi')?.addEventListener('click', () => {
+        knopkyTem.forEach((b) => b.setAttribute('aria-pressed', 'false'));
+        onovyty();
+      });
+      rivni.forEach((b) =>
+        b.addEventListener('click', () => {
+          rivni.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+          onovyty();
+        }),
+      );
+
+      const pochaty = async () => {
+        const vybrani = obrani();
+        if (!vybrani.length) return;
+        hraty.disabled = true;
+        // Теми по черзі (кожна приблизно порівну), потім перемішуємо — так завдання йдуть упереміш.
+        const cherha: Tema[] = [];
+        while (cherha.length < KILKIST) cherha.push(...r.peremishaty(vybrani));
+        const plan = r.peremishaty(cherha.slice(0, KILKIST)).map((tema) => ({ tema, riven: riven() }));
+        await this.zapustyty({ plan }).finally(() => (hraty.disabled = false));
+      };
+      pislia = (virno) => {
+        const stary = chytaty(kluchRekordu());
+        if (virno > stary) zapysaty(kluchRekordu(), virno);
+        return virno > stary && stary ? ' Новий рекорд!' : '';
       };
 
       hraty.addEventListener('click', pochaty);
       $('.tren-znovu').addEventListener('click', pochaty);
       $('.tren-nalashtuvannia').addEventListener('click', () => {
         onovyty();
-        pokazaty('start');
-        dovesty(this, hraty, 'vid');
+        this.doPochatku();
       });
       onovyty();
     }
@@ -643,12 +762,19 @@ const RIVNI = [
   .tren-usi,
   .tren-zhodnoi,
   .tren-nalashtuvannia,
+  .tren-zavershyty,
   .tren-pokazaty {
     padding: 0.4rem 0.8rem;
     background: transparent;
     color: var(--sl-color-text-accent);
     font-weight: 700 !important;
     text-decoration: underline dotted;
+  }
+  .tren-zavershyty {
+    display: block;
+    margin: 0.75rem auto 0;
+    color: var(--sl-color-gray-3);
+    font-size: 0.9rem !important;
   }
   .tren-opys-rivnia {
     margin: -0.4rem 0 1rem;
@@ -682,6 +808,8 @@ const RIVNI = [
   }
   .tren-krapky {
     display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
     gap: 0.35rem;
     margin: 0;
     padding: 0;

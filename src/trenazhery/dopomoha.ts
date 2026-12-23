@@ -64,7 +64,7 @@ export function stvorytyVypadok(zerno?: number): Vypadok {
   let s = (zerno ?? Math.floor(Math.random() * 2 ** 32)) >>> 0;
   const vypadkove =
     zerno === undefined
-      ? Math.random
+      ? () => Math.random() // не сама Math.random: перевірка в браузері підміняє її вже після завантаження сторінки
       : () => {
           // mulberry32
           s = (s + 0x6d2b79f5) >>> 0;
