@@ -30,6 +30,8 @@ jobs:
       - run: npm run build
       # Кожен тренажер у справжньому браузері (Chrome на ubuntu-latest уже є): чи видно на екрані всю умову.
       - run: npm run test:ekran
+      # Так само «Задача дня» і загадки: усі сім головоломок і кожна загадка.
+      - run: npm run test:zadacha-ekran
       - if: github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v3
         with:

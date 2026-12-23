@@ -1,0 +1,195 @@
+---
+// «Задача дня»: щодня інша головоломка, однакова для всіх, на двох рівнях. Яка саме — рахує браузер за датою
+// (src/zadacha-dnia/), тож сайт не треба перезбирати щодня. Екран кожного виду — у src/zadacha-dnia/ekran/.
+import '../styles/zadacha-dnia.css';
+---
+
+<math-zadacha-dnia class="zd not-content">
+  <div class="zd-tyzhden" role="group" aria-label="Останні сім днів"></div>
+  <div class="zd-kartka">
+    <p class="zd-den"></p>
+    <p class="zd-nazva" role="heading" aria-level="2"></p>
+    <div class="zd-rivni" role="group" aria-label="Рівень">
+      <button type="button" data-riven="1">🌱 Розминка <span class="zd-zirka" aria-hidden="true">⭐</span></button>
+      <button type="button" data-riven="2">🌳 Виклик <span class="zd-zirka" aria-hidden="true">⭐</span></button>
+    </div>
+    <p class="zd-pravyla"></p>
+    <div class="zd-pole"></div>
+    <p class="zd-vidhuk" aria-live="polite"></p>
+    <div class="zd-knopky">
+      <button type="button" class="zd-knopka" data-diia="pidkazka">💡 Підказка</button>
+      <button type="button" class="zd-knopka" data-diia="spochatku">↺ Спочатку</button>
+      <button type="button" class="zd-tykho" data-diia="rozviazok" disabled></button>
+    </div>
+    <div class="zd-kinets" hidden></div>
+  </div>
+  <noscript>Щоб побачити задачу, увімкни в браузері JavaScript.</noscript>
+</math-zadacha-dnia>
+
+<script>
+  import { pokhvala, salut } from '../scripts/zirky';
+  import { nerozryvno } from '../scripts/nerozryvno';
+  import { cherezDniv, DNI, DNI_KOROTKO, denTyzhnia, pidpysDnia, siohodni } from '../zadacha-dnia/dni';
+  import { el, knopka, type Ekran, type Hra } from '../zadacha-dnia/ekran/dopomoha';
+  import { ekranPerelyvannia } from '../zadacha-dnia/ekran/perelyvannia';
+  import { ekranRoboty } from '../zadacha-dnia/ekran/roboty';
+  import { ekranShyfr } from '../zadacha-dnia/ekran/shyfr';
+  import { ekranSirnyky } from '../zadacha-dnia/ekran/sirnyky';
+  import { ekranSudoku } from '../zadacha-dnia/ekran/sudoku';
+  import { ekranSvitliachky } from '../zadacha-dnia/ekran/svitliachky';
+  import { ekranZnaky } from '../zadacha-dnia/ekran/znaky';
+  import { rozviazaniDni, zapamiatatyDen } from '../zadacha-dnia/pamiat';
+  import type { Riven } from '../zadacha-dnia/vydy';
+  import { vydDnia, zadachaDnia, type Zadachi } from '../zadacha-dnia/zadacha';
+
+  const EKRANY: { [V in keyof Zadachi]: Ekran<V> } = {
+    sudoku: ekranSudoku,
+    perelyvannia: ekranPerelyvannia,
+    znaky: ekranZnaky,
+    shyfr: ekranShyfr,
+    svitliachky: ekranSvitliachky,
+    roboty: ekranRoboty,
+    sirnyky: ekranSirnyky,
+  };
+  const TYZHDEN = 7;
+
+  class MathZadachaDnia extends HTMLElement {
+    connectedCallback() {
+      const $ = <T extends HTMLElement>(s: string) => this.querySelector<T>(s)!;
+      const pole = $('.zd-pole');
+      const vidhuk = $('.zd-vidhuk');
+      const kinets = $('.zd-kinets');
+      const rozviazok = $<HTMLButtonElement>('[data-diia="rozviazok"]');
+      const rivni = [...this.querySelectorAll<HTMLButtonElement>('[data-riven]')];
+      let siohodnishnii = siohodni();
+      let den = siohodnishnii;
+      let riven: Riven = 1;
+      let hra: Hra;
+      let zakincheno = false;
+      // Без сховища (приватне вікно) пам'ятаємо хоча б до закриття сторінки.
+      const narazi: Record<string, Riven[]> = {};
+      const rozviazano = (d: string) => new Set([...(rozviazaniDni()[d] ?? []), ...(narazi[d] ?? [])]);
+
+      const skazaty = (tekst: string, vyd = '') => {
+        vidhuk.textContent = tekst && `${vyd === 'pidkazka' ? '💡 ' : ''}${nerozryvno(tekst)}`;
+        vidhuk.dataset.vyd = vyd;
+      };
+
+      const maliuvatyDni = () => {
+        $('.zd-tyzhden').replaceChildren(
+          ...Array.from({ length: TYZHDEN }, (_, i) => cherezDniv(siohodnishnii, i - TYZHDEN + 1)).map((d) => {
+            const vyd = vydDnia(d);
+            const zirok = rozviazano(d).size;
+            const kn = knopka('', () => pochaty(d, 1), {
+              class: d === den ? 'obrana' : '',
+              'aria-pressed': d === den ? 'true' : 'false',
+              'aria-label': `${pidpysDnia(d)}: ${vyd.nazva}, зірочок: ${zirok} з 2`,
+            });
+            kn.append(
+              el('span', { class: 'zd-dt' }, d === siohodnishnii ? 'Нині' : DNI_KOROTKO[denTyzhnia(d)]),
+              el('span', { class: 'zd-dz' }, vyd.znachok),
+              el('span', { class: 'zd-ds' }, zirok ? '⭐'.repeat(zirok) : '·'),
+            );
+            return kn;
+          }),
+        );
+        for (const b of rivni) {
+          const r = Number(b.dataset.riven) as Riven;
+          b.classList.toggle('obrana', r === riven);
+          b.classList.toggle('rozviazano', rozviazano(den).has(r));
+          b.setAttribute('aria-pressed', String(r === riven));
+        }
+      };
+
+      const zavershyty = (vyhrano: boolean, tekst?: string) => {
+        zakincheno = true;
+        pole.inert = true;
+        this.classList.add('zakincheno');
+        this.classList.toggle('vyhrano', vyhrano);
+        const vyd = vydDnia(den);
+        if (vyhrano) {
+          (narazi[den] ??= []).push(riven);
+          zapamiatatyDen(den, riven);
+          vidhuk.textContent = `⭐ ${tekst ?? pokhvala()}`;
+          vidhuk.dataset.vyd = 'dobre';
+          salut(vidhuk);
+        } else skazaty('Ось розв\'язок. Розбери його й спробуй ще раз: кнопка «Спочатку» поверне задачу.');
+        rozviazok.hidden = $<HTMLButtonElement>('[data-diia="pidkazka"]').hidden = true;
+
+        const zavtra = vydDnia(cherezDniv(siohodnishnii, 1));
+        const dali = el('div', { class: 'zd-dali' });
+        if (riven === 1) dali.append(knopka('🌳 Спробувати виклик', () => pochaty(den, 2), { class: 'zd-holovna' }));
+        else if (!rozviazano(den).has(1)) dali.append(knopka('🌱 Розв\'язати розминку', () => pochaty(den, 1), { class: 'zd-holovna' }));
+        dali.append(el('p', {}, `Завтра тут буде ${zavtra.znachok} «${zavtra.nazva}».`));
+        kinets.replaceChildren(
+          el('p', { class: 'zd-kinets-nazva' }, 'Як міркувати'),
+          ...hra.poiasnennia().map((p) => (typeof p === 'string' ? el('p', {}, nerozryvno(p)) : p)),
+          el('p', { class: 'zd-porada' }, `💡 ${nerozryvno(vyd.porada)}`),
+          dali,
+        );
+        kinets.hidden = false;
+        maliuvatyDni();
+      };
+
+      const pochaty = (d: string, r: Riven) => {
+        den = d;
+        riven = r;
+        const vyd = vydDnia(den);
+        $('.zd-den').textContent = `${den === siohodnishnii ? 'Сьогодні, ' : ''}${pidpysDnia(den)}`;
+        $('.zd-nazva').textContent = `${vyd.znachok} ${vyd.nazva}`;
+        const z = zadachaDnia(den, riven);
+        const zmist = el('div');
+        hra = (EKRANY[z.vyd] as Ekran<any>)(zmist, z.dani, {
+          vyhrash: (tekst) => void (zakincheno || zavershyty(true, tekst)),
+          skazaty,
+          khid: () => {
+            rozviazok.disabled = false;
+            rozviazok.textContent = 'Показати розв\'язок';
+          },
+        });
+        zmist.dataset.vyd = z.vyd;
+        pole.replaceChildren(zmist);
+        $('.zd-pravyla').textContent = nerozryvno(hra.pravyla);
+        rozviazok.disabled = true;
+        rozviazok.textContent = '🔒 Розв\'язок — після твоєї спроби';
+        zanovo();
+        maliuvatyDni();
+      };
+
+      /** Знову до гри: ховаємо пояснення й повертаємо кнопки. */
+      const zanovo = () => {
+        zakincheno = false;
+        pole.inert = false;
+        this.classList.remove('zakincheno', 'vyhrano');
+        kinets.hidden = true;
+        rozviazok.hidden = $<HTMLButtonElement>('[data-diia="pidkazka"]').hidden = false;
+        skazaty('');
+      };
+
+      this.addEventListener('click', (e) => {
+        const kn = (e.target as Element).closest<HTMLButtonElement>('button');
+        if (kn?.dataset.riven) pochaty(den, Number(kn.dataset.riven) as Riven);
+        else if (kn?.dataset.diia === 'pidkazka') hra.pidkazka();
+        else if (kn?.dataset.diia === 'spochatku') {
+          zanovo();
+          hra.spochatku();
+        } else if (kn?.dataset.diia === 'rozviazok') {
+          hra.rozviazok();
+          zavershyty(false);
+        }
+      });
+      // Сторінка лишилася відкритою до завтра: показуємо нову задачу, коли до неї повернуться.
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden || siohodni() === siohodnishnii) return;
+        siohodnishnii = siohodni();
+        pochaty(siohodnishnii, 1);
+      });
+
+      // «#вівторок» чи «#2026-12-22» відкриває задачу минулого дня, якщо вона ще є в смужці.
+      const zAdresy = decodeURIComponent(location.hash.slice(1));
+      const dni = Array.from({ length: TYZHDEN }, (_, i) => cherezDniv(siohodnishnii, -i));
+      pochaty(dni.find((d) => d === zAdresy || DNI[denTyzhnia(d)] === zAdresy) ?? siohodnishnii, 1);
+    }
+  }
+  if (!customElements.get('math-zadacha-dnia')) customElements.define('math-zadacha-dnia', MathZadachaDnia);
+</script>

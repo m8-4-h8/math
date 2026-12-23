@@ -6,8 +6,11 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "test": "npm run test:varianty && node scripts/pereviryty-trenazhery.ts",
+    "test": "npm run test:zahadky && npm run test:zadacha && npm run test:varianty && node scripts/pereviryty-trenazhery.ts",
     "test:varianty": "node scripts/pereviryty-varianty.ts",
+    "test:zahadky": "node scripts/pereviryty-zahadky.ts",
+    "test:zadacha": "node scripts/pereviryty-zadachu-dnia.ts",
+    "test:zadacha-ekran": "node scripts/pereviryty-zadachu-ekran.ts",
     "test:ekran": "node scripts/pereviryty-ekran.ts"
   },
   "dependencies": {

@@ -1,0 +1,104 @@
+---
+// Картка «Задача дня» на головній. Яка сьогодні гра і чи її вже розв'язано, дописує браузер: сайт збирається не щодня.
+const baza = import.meta.env.BASE_URL.replace(/\/$/, '');
+---
+
+<a class="zd-kartka-holovna not-content" id="zadacha-dnia-kartka" href={`${baza}/zadacha-dnia/`}>
+  <span class="zk-znachok" aria-hidden="true">🧩</span>
+  <span class="zk-tilo">
+    <span class="zk-verkh">Задача дня</span>
+    <b class="zk-nazva">Нова головоломка</b>
+    <span class="zk-tekst">Щодня інша: розминка для дитини, виклик для дорослого.</span>
+  </span>
+  <span class="zk-stan"></span>
+</a>
+
+<script>
+  import { siohodni } from '../../zadacha-dnia/dni';
+  import { rozviazaniDni } from '../../zadacha-dnia/pamiat';
+  import { VYDY } from '../../zadacha-dnia/vydy';
+  import { denTyzhnia } from '../../zadacha-dnia/dni';
+
+  const kartka = document.getElementById('zadacha-dnia-kartka');
+  if (kartka) {
+    const den = siohodni();
+    const vyd = VYDY[denTyzhnia(den)];
+    const zirok = rozviazaniDni()[den]?.length ?? 0;
+    const $ = (s: string) => kartka.querySelector<HTMLElement>(s)!;
+    $('.zk-znachok').textContent = vyd.znachok;
+    $('.zk-nazva').textContent = vyd.nazva;
+    $('.zk-tekst').textContent = vyd.korotko;
+    $('.zk-stan').textContent = zirok ? '⭐'.repeat(zirok) : 'Грати';
+    kartka.classList.toggle('hrano', zirok > 0);
+  }
+</script>
+
+<style>
+  .zd-kartka-holovna {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin: 1rem 0;
+    padding: 1.1rem 1.4rem;
+    border-radius: calc(var(--dt-radius) * 1.2);
+    background: linear-gradient(100deg, #6d28d9, #be185d);
+    color: #fff;
+    line-height: 1.35;
+    text-decoration: none;
+    box-shadow: var(--dt-shadow);
+    transition: transform 0.15s ease;
+  }
+  .zd-kartka-holovna:hover,
+  .zd-kartka-holovna:focus-visible {
+    transform: translateY(-2px);
+  }
+  .zk-znachok {
+    flex: none;
+    font-size: 2.6rem;
+    line-height: 1;
+  }
+  .zk-tilo {
+    flex: 1;
+    min-width: 0;
+  }
+  .zk-verkh {
+    display: block;
+    font-size: 0.85rem;
+    font-weight: 800;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+  .zk-nazva {
+    display: block;
+    font-size: 1.35rem;
+    font-weight: 800;
+  }
+  .zk-tekst {
+    display: block;
+  }
+  .zk-stan {
+    flex: none;
+    font-weight: 800;
+  }
+  .zk-stan:not(:empty) {
+    padding: 0.5rem 1.1rem;
+    border-radius: 999px;
+    background: #fff;
+    color: #6d28d9;
+  }
+  .hrano .zk-stan {
+    background: rgba(255, 255, 255, 0.2);
+  }
+  @media (max-width: 36rem) {
+    .zd-kartka-holovna {
+      gap: 0.75rem;
+      padding: 1rem;
+    }
+    .zk-znachok {
+      font-size: 2.1rem;
+    }
+    .zk-stan:not(:empty) {
+      padding: 0.45rem 0.8rem;
+    }
+  }
+</style>

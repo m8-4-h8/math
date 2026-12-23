@@ -14,36 +14,11 @@
 //   IHOR=10 npm run test:ekran -- 4-klas/drobi        — більше ігор на рівень (гра — 10 завдань)
 //
 // Потрібен Chrome: свій можна вказати змінною CHROME=/шлях/до/chrome.
-import { createServer } from 'node:http';
-import { existsSync, readFileSync, statSync } from 'node:fs';
-import { extname } from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { chromium, type Page } from 'playwright-core';
+import type { Page } from 'playwright-core';
+import { adresa, server, zapustytyBrauzer } from './zibranyi-sait.ts';
 
-const DIST = process.env.DIST ?? fileURLToPath(new URL('../dist', import.meta.url));
 const IHOR = Number(process.env.IHOR || 3);
 const STORINOK = 4;
-const BAZA = '/math';
-
-if (!existsSync(`${DIST}/trenazher/index.html`)) {
-  console.error('Немає зібраного сайту (dist): спершу `npm run build`.');
-  process.exit(1);
-}
-
-// ——— Зібраний сайт на вільному порту ———
-const TYPY: Record<string, string> = {
-  '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8',
-  '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.json': 'application/json',
-};
-const server = createServer((zapyt, vidpovid) => {
-  let shliakh = decodeURIComponent(new URL(zapyt.url!, 'http://x').pathname);
-  shliakh = DIST + (shliakh.startsWith(BAZA) ? shliakh.slice(BAZA.length) : shliakh);
-  if (existsSync(shliakh) && statSync(shliakh).isDirectory()) shliakh = `${shliakh.replace(/\/$/, '')}/index.html`;
-  if (shliakh.includes('..') || !existsSync(shliakh)) return void vidpovid.writeHead(404).end();
-  vidpovid.writeHead(200, { 'content-type': TYPY[extname(shliakh)] ?? 'application/octet-stream' }).end(readFileSync(shliakh));
-});
-await new Promise<void>((r) => server.listen(0, '127.0.0.1', r));
-const adresa = `http://127.0.0.1:${(server.address() as { port: number }).port}${BAZA}`;
 
 // ——— Код для сторінки: одна тема, усі рівні ———
 interface Rezultat {
@@ -282,8 +257,7 @@ async function proityProhalyny(storinka: Page): Promise<string | null> {
 }
 
 // ——— Запуск ———
-const chrome = [process.env.CHROME, '/opt/pw-browsers/chromium'].find((p) => p && existsSync(p));
-const brauzer = await chromium.launch(chrome ? { executablePath: chrome } : { channel: 'chrome' });
+const brauzer = await zapustytyBrauzer();
 const vidkryty = async (): Promise<Page> => {
   const kontekst = await brauzer.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
   const storinka = await kontekst.newPage();
