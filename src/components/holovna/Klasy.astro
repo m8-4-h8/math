@@ -1,0 +1,95 @@
+---
+// Плитки класів на головній: усі класи видно одразу, без гортання. Теми — на сторінці класу
+// (src/pages/[klas].astro). Нова папка `<N>-klas` у src/content/docs з'являється тут сама.
+import { papkyKlasiv, znachokKlasu } from '../../klasy.mjs';
+
+const baza = import.meta.env.BASE_URL.replace(/\/$/, '');
+const klasy = papkyKlasiv();
+---
+
+<ul class="klasy not-content" id="klasy">
+  {
+    klasy.map(({ papka, nomer }) => (
+      <li>
+        <a href={`${baza}/${papka}/`} style={`--shapka: var(--dt-h-${((nomer - 1) % 6) + 1})`}>
+          <span class="klas-znachok" aria-hidden="true">
+            {znachokKlasu(nomer)}
+          </span>
+          <span class="klas-nazva">
+            <b>{nomer}</b> клас
+          </span>
+        </a>
+      </li>
+    ))
+  }
+</ul>
+
+<script>
+  // Колишні адреси /#klas-5 (список тем класу був на головній) ведуть на сторінку класу.
+  const staryi = location.hash.match(/^#klas-(\d+)$/)?.[1];
+  const klas = document.querySelector<HTMLAnchorElement>(`#klasy a[href$="/${staryi}-klas/"]`);
+  if (klas) location.replace(klas.href);
+</script>
+
+<style>
+  .klasy {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+    gap: 1rem;
+    margin: 1rem 0 2rem;
+    padding: 0;
+    list-style: none;
+  }
+  .klasy li {
+    margin: 0;
+  }
+  .klasy a {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 1rem 0.5rem;
+    border-radius: calc(var(--dt-radius) * 1.2);
+    background: linear-gradient(135deg, var(--shapka), color-mix(in srgb, var(--shapka) 82%, #fff));
+    box-shadow: 0 5px 0 color-mix(in srgb, var(--shapka) 45%, transparent);
+    color: #fff;
+    text-decoration: none;
+    transition: transform 0.15s ease;
+  }
+  .klasy a:hover,
+  .klasy a:focus-visible {
+    transform: translateY(-3px);
+  }
+  .klas-znachok {
+    font-size: 2.6rem;
+    line-height: 1.1;
+  }
+  .klas-nazva {
+    font-size: 1.15rem;
+    font-weight: 800;
+    line-height: 1;
+  }
+  .klas-nazva b {
+    font-size: 1.9rem;
+    font-weight: 800;
+  }
+  /* Телефон: три класи в ряд, тож дев'ять класів поміщаються на одному екрані. */
+  @media (max-width: 36rem) {
+    .klasy {
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.75rem 0.6rem;
+    }
+    .klasy a {
+      padding: 0.7rem 0.25rem;
+    }
+    .klas-znachok {
+      font-size: 2rem;
+    }
+    .klas-nazva {
+      font-size: 1rem;
+    }
+    .klas-nazva b {
+      font-size: 1.6rem;
+    }
+  }
+</style>

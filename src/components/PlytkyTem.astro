@@ -1,0 +1,101 @@
+---
+// Теми плитками: значок, назва і скільки зірочок уже зібрано. Для сторінок класів і розділів (Поради…).
+// Зірочки дописує скрипт сторінки (scripts/plytky.ts): вони зберігаються в браузері дитини.
+import type { Tema } from '../temy';
+
+interface Props {
+  temy: Tema[];
+}
+const { temy } = Astro.props;
+---
+
+<ul class="plytky">
+  {
+    temy.map((t) => (
+      <li>
+        <a id={t.slug} href={t.shliakh} data-shliakh={t.shliakh} data-zavdan={t.zavdan}>
+          <span class="plytka-ikonka" aria-hidden="true">
+            {t.ikonka}
+          </span>
+          <span class="plytka-nazva">{t.nazva}</span>
+          <span class="plytka-zirky" hidden />
+        </a>
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  .plytky {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 17.5rem), 1fr));
+    gap: 0.6rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .plytky li {
+    display: grid;
+    margin: 0;
+  }
+  .plytky a {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-height: 3.5rem;
+    padding: 0.5rem 0.75rem;
+    border: 2px solid color-mix(in srgb, var(--kolir) 22%, transparent);
+    border-radius: 1rem;
+    background: color-mix(in srgb, var(--kolir) 7%, var(--dt-card));
+    color: var(--sl-color-white);
+    font-weight: 700;
+    line-height: 1.3;
+    text-decoration: none;
+    scroll-margin-top: calc(var(--sl-nav-height) + 5rem);
+    transition: border-color 0.15s ease, transform 0.15s ease;
+  }
+  .plytky a:hover,
+  .plytky a:focus-visible {
+    border-color: var(--kolir);
+    transform: translateY(-2px);
+  }
+  .plytky a:focus-visible {
+    outline: 3px solid var(--kolir);
+    outline-offset: 2px;
+  }
+  /* Тема, на якій дитина зупинилась. */
+  .plytky a.tut {
+    border-color: var(--kolir);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--kolir) 25%, transparent);
+  }
+  .plytka-ikonka {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 0.75rem;
+    background: color-mix(in srgb, var(--kolir) 18%, transparent);
+    font-size: 1.4rem;
+  }
+  .plytka-nazva {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: break-word;
+  }
+  .plytka-zirky {
+    flex: none;
+    padding: 0.1rem 0.5rem;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--dt-star) 20%, transparent);
+    font-size: 0.85rem;
+    font-weight: 800;
+  }
+  .plytka-zirky[hidden] {
+    display: none;
+  }
+  .plytka-zirky.vsi {
+    background: var(--dt-h-6);
+    color: #fff;
+  }
+</style>

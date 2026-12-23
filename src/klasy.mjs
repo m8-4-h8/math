@@ -1,7 +1,7 @@
-// Список класів для меню і головної сторінки.
+// Список класів для меню, головної сторінки і сторінок класів.
 // Клас = папка `src/content/docs/<N>-klas`. Нову папку підхоплюємо автоматично,
 // тож у конфігурацію нічого дописувати не треба.
-import { readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 
 // Кольори й значки класів ідуть по колу, тому вистачить на будь-яку кількість класів.
 export const ZNACHKY = ['🐣', '🦊', '🐼', '🦁', '🐬', '🦉', '🚀', '🧠', '🏆', '🎓', '🌟'];
@@ -15,6 +15,11 @@ export function papkyKlasiv(kornevaPapka = './src/content/docs') {
     .filter((f) => f.isDirectory() && /^\d+-klas$/.test(f.name))
     .map((f) => ({ papka: f.name, nomer: parseInt(f.name, 10) }))
     .sort((a, b) => a.nomer - b.nomer);
+}
+
+// Чи є в src/content/docs сторінка з такою назвою: пункт меню на ще не додану сторінку не показуємо.
+export function yeStorinka(nazva, kornevaPapka = './src/content/docs') {
+  return ['mdx', 'md'].some((r) => existsSync(`${kornevaPapka}/${nazva}.${r}`));
 }
 
 // Пункти меню одного класу. Якщо в темах класу є поле `rozdil` (наприклад, `rozdil: 1. Звичайні дроби`),

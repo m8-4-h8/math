@@ -2,37 +2,33 @@
 title: Привіт! Давай вчити математику 👋
 description: Математика для школярів — теми за класами з малюнками, завдання із зірочками, тренажер і загадки.
 template: splash
-# Головна — лише список тем, у пошуку вона дублює самі теми.
+# Головна — лише список розділів, у пошуку вона дублює самі теми.
 pagefind: false
 hero:
-  tagline: Обери свій клас і тему. Читай правило, розв'язуй завдання й збирай зірочки ⭐
+  tagline: Обери свій клас і тему, розв'язуй завдання й збирай зірочки ⭐
   image:
     file: ../../assets/sova.svg
     alt: Сова-відмінниця
-  actions:
-    - text: Обрати клас
-      link: '#klasy'
-      icon: down-arrow
-    - text: 🎮 Грати в тренажер
-      link: /math/trenazher/
-      variant: secondary
 ---
 
-import KlasyITemy from '../../components/holovna/KlasyITemy.astro';
-import YakVchytysia from '../../components/holovna/YakVchytysia.astro';
+import MiiKlas from '../../components/holovna/MiiKlas.astro';
+import Klasy from '../../components/holovna/Klasy.astro';
+import ShcheTut from '../../components/holovna/ShcheTut.astro';
 import Zahadka from '../../components/holovna/Zahadka.astro';
+import YakVchytysia from '../../components/holovna/YakVchytysia.astro';
 
-## Обери свій клас
+<MiiKlas />
 
-<KlasyITemy />
+## Обери клас
+
+<Klasy />
+
+## Що ще тут є
+
+<ShcheTut />
+
+<Zahadka />
 
 ## Як тут вчитися
 
 <YakVchytysia />
-
-<Zahadka />
-
-## 🎮 Потренуйся
-
-У кожної теми є свій тренажер: приклади щоразу нові, три рівні складності. Знайди його внизу сторінки теми
-(розділ «Потренуйся») або обери клас і кілька тем упереміш на сторінці [Тренажер](/math/trenazher/).
