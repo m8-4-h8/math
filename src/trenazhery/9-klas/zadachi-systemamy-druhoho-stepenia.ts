@@ -2,7 +2,7 @@
 // від'ємні), вибір системи до умови, прямокутник за периметром і площею, катети за сумою й гіпотенузою, різниця
 // й сума квадратів, ділянка після зміни сторін; робота (принтери, задачі), зустріч, кінотеатр, двоцифрове число.
 import { skilky, skorotyty, type Henerator, type Vypadok, type TrenZavdannia } from '../dopomoha.ts';
-import { tz, vd } from '../alhebra.ts';
+import { tkoef, tz, vd } from '../alhebra.ts';
 import { liva } from '../kvadratni.ts';
 import { forma } from '../systemy.ts';
 
@@ -24,7 +24,7 @@ function sumaDobutok(r: Vypadok, vidiemni = false): TrenZavdannia {
     return {
       pytannia: `Сума двох чисел дорівнює ${chT(s)}, а їхній добуток — ${chT(d)}. Знайди ${bilshe ? 'більше' : 'менше'} з цих чисел.`,
       vidpovid: chT(v),
-      pidkazka: `Склади систему x + y = ${chT(s)}, xy = ${chT(d)}. Числа x і y — корені рівняння t² ${s > 0 ? '−' : '+'} ${Math.abs(s)}t ${d < 0 ? '−' : '+'} ${Math.abs(d)} = 0.`,
+      pidkazka: `Склади систему x + y = ${chT(s)}, xy = ${chT(d)}. Числа x і y — корені рівняння t² ${s > 0 ? '−' : '+'} ${tkoef(Math.abs(s), 't')} ${d < 0 ? '−' : '+'} ${Math.abs(d)} = 0.`,
       rozviazok: `$${sys(`x + y = ${tz(s)}`, `xy = ${tz(d)}`)}$, тож $x$ і $y$ — корені рівняння $${kv(s, d)} = 0$: $${tz(p)}$ і $${tz(q)}$. ${bilshe ? 'Більше' : 'Менше'} — $${tz(v)}$. Перевірка: $${tz(p)} + ${vd(q)} = ${tz(s)}$ ✓`,
     };
   }

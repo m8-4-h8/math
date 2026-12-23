@@ -2,6 +2,7 @@
 // відповідних лінійних розмірів; відношення площ за сторонами і навпаки, площа за відношенням сторін, масштаб і площа,
 // сума й різниця площ, трикутник, відтятий прямою, паралельною стороні, піца.
 import { nsd, tch, tdes, zrazok, ZRAZKY, type Henerator, type TrenZavdannia, type Vypadok } from '../dopomoha.ts';
+import { chlen } from '../alhebra.ts';
 
 /** Нескоротне відношення p : q, p ≠ q, обидва від 1 до 9. */
 function vidnoshennia(r: Vypadok, mensheSpochatku?: boolean): [number, number] {
@@ -153,8 +154,8 @@ function sumaChyRiznytsia(r: Vypadok): TrenZavdannia {
     pytannia: `${rozmir === 'периметри' ? 'Периметри' : 'Відповідні сторони'} двох подібних многокутників відносяться як $${p} : ${q}$, а ${scho} дорівнює $${dano}$ см². Знайди площу ${bilshu ? 'більшого' : 'меншого'} многокутника.`,
     vidpovid: bilshu ? S2 : S1,
     odynytsi: 'см²',
-    pidkazka: `Площі відносяться як $${p * p} : ${q * q}$. Познач їх $${p * p}x$ і $${q * q}x$.`,
-    rozviazok: `Площі $${p * p}x$ і $${q * q}x$; $${chastyn}x = ${dano}$, $x = ${t}$. Площі $${S1}$ см² і $${S2}$ см². Перевірка: $${suma ? `${S1} + ${S2}` : `${S2} - ${S1}`} = ${dano}$ ✓`,
+    pidkazka: `Площі відносяться як $${p * p} : ${q * q}$. Познач їх $${chlen(p * p, 'x', 1)}$ і $${q * q}x$.`,
+    rozviazok: `Площі $${chlen(p * p, 'x', 1)}$ і $${q * q}x$; $${chastyn}x = ${dano}$, $x = ${t}$. Площі $${S1}$ см² і $${S2}$ см². Перевірка: $${suma ? `${S1} + ${S2}` : `${S2} - ${S1}`} = ${dano}$ ✓`,
   };
 }
 

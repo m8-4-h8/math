@@ -103,7 +103,7 @@ function sprosty(r: Vypadok): TrenZavdannia {
     if (k.every((x) => x > 0)) continue;
     const dobutok = k[0] * k[1] * k[2];
     const vd = (x: number, pershyi: boolean) => (x < 0 && !pershyi ? `(${tz(x)})` : tz(x));
-    const chleny = [`${tz(k[0])}${b1}`, k[1] < 0 ? `(${tz(k[1])}${b2})` : `${k[1]}${b2}`];
+    const chleny = [koef(k[0], b1), k[1] < 0 ? `(${koef(k[1], b2)})` : koef(k[1], b2)];
     if (tryMnozhnyky) chleny.push(vd(k[2], false));
     const minusiv = k.filter((x) => x < 0).length;
     const rozv = `${k.filter((_, i) => i < 2 || tryMnozhnyky).map((x, i) => (x < 0 && i > 0 ? `(${ch(x)})` : ch(x))).join(' · ')} = ${ch(dobutok)} (${minusy(minusiv)}), букви ${b1}${b2}: ${tekst(koef(dobutok, b1 + b2))}.`;

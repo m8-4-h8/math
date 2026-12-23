@@ -9,7 +9,8 @@ function suma(r: Vypadok, max: number): TrenZavdannia {
   const a = r.chyslo(Math.floor(max / 4), max);
   const b = r.chyslo(11, Math.floor(max / 4));
   const k = r.vybir([1, 2, 3, 5, 10, 20]) * (r.shans(0.65) ? 1 : -1);
-  const pershyi = r.shans();
+  // Другий доданок малий: якщо від нього стільки не відняти, змінюємо перший.
+  const pershyi = r.shans() || b + k < 1;
   const [a2, b2] = pershyi ? [a + k, b] : [a, b + k];
   return {
     pytannia: `Відомо: ${a} + ${b} = ${a + b}. Не рахуючи заново, знайди суму.`,

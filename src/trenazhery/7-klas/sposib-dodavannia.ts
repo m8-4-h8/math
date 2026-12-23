@@ -1,7 +1,7 @@
 // Спосіб додавання: коефіцієнти при одній змінній протилежні — додаємо рівняння, однакові — віднімаємо;
 // якщо ні — множимо одне (або обидва) рівняння на число, і праву частину теж.
 import { ch, nsk, ZRAZKY, zrazok, type Henerator, type Vypadok, type TrenZavdannia } from '../dopomoha.ts';
-import { tvd } from '../alhebra.ts';
+import { podilyty, tkoef, tvd } from '../alhebra.ts';
 import { cherez, para, systema, type Rivniannia } from '../systemy.ts';
 
 function protylezhni(r: Vypadok): TrenZavdannia {
@@ -26,7 +26,7 @@ function protylezhni(r: Vypadok): TrenZavdannia {
     vidpovid: ch(zaY ? x : y),
     nevidome: `$${shukane}$`,
     pidkazka: `Коефіцієнти при ${zaY ? 'y' : 'x'} протилежні — просто додай рівняння.`,
-    rozviazok: `${ch(sumaK)}${shukane} = ${ch(r1.c)} + ${tvd(r2.c)} = ${ch(r1.c + r2.c)}; ${shukane} = ${ch(r1.c + r2.c)} : ${tvd(sumaK)} = ${ch(zaY ? x : y)}`,
+    rozviazok: `${tkoef(sumaK, shukane)} = ${ch(r1.c)} + ${tvd(r2.c)} = ${ch(r1.c + r2.c)}${podilyty(sumaK, r1.c + r2.c, zaY ? x : y, shukane)}`,
   };
 }
 
@@ -42,7 +42,7 @@ function dodatyChyVidniaty(r: Vypadok): TrenZavdannia {
     vidpovid: dodaty ? 'додати' : 'відняти',
     varianty: ['додати', 'відняти'],
     pidkazka: 'Порівняй коефіцієнти при y: вони протилежні чи однакові?',
-    rozviazok: dodaty ? `${ch(k)}y і ${ch(-k)}y протилежні — додаємо.` : `Коефіцієнти при y однакові (${ch(k)}) — віднімаємо.`,
+    rozviazok: dodaty ? `${tkoef(k, 'y')} і ${tkoef(-k, 'y')} протилежні — додаємо.` : `Коефіцієнти при y однакові (${ch(k)}) — віднімаємо.`,
   };
 }
 

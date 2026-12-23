@@ -1,6 +1,7 @@
 // Різниця квадратів: (a − b)(a + b) = a² − b² і навпаки a² − b² = (a − b)(a + b); квадрат одночлена;
 // обчислення в умі: 31 · 29 = 30² − 1², 67² − 33² = (67 − 33)(67 + 33).
 import { ch, type Henerator, type Vypadok, type TrenZavdannia } from '../dopomoha.ts';
+import { tkoef } from '../alhebra.ts';
 
 const BUKVY = ['x', 'y', 'a', 'b', 'm'];
 
@@ -21,7 +22,7 @@ function dobutok(r: Vypadok): TrenZavdannia {
     pytannia: `Перемнож $(${p})(${q})$. Яке число (вільний член) вийде у відповіді?`,
     vidpovid: ch(-b * b),
     pidkazka: `За формулою: ${x}² − ${b}².`,
-    rozviazok: `(${x} − ${b})(${x} + ${b}) = ${x}² − ${b * b}: вільний член ${ch(-b * b)}. Середні члени −${b}${x} і +${b}${x} знищуються.`,
+    rozviazok: `(${x} − ${b})(${x} + ${b}) = ${x}² − ${b * b}: вільний член ${ch(-b * b)}. Середні члени ${tkoef(-b, x)} і +${tkoef(b, x)} знищуються.`,
   };
 }
 

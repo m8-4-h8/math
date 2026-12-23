@@ -2,7 +2,7 @@
 // (вибір правильного результату), скоротити і обчислити, чи можна скоротити (доданки не скорочуються), знак
 // a − b і b − a, недопустимі значення початкового дробу, скорочення з групуванням і з двома змінними.
 import { ch, nsd, type Henerator, type Vypadok, type TrenZavdannia } from '../dopomoha.ts';
-import { dobutok, tex, znachennia } from '../alhebra.ts';
+import { chlen, dobutok, tex, tkoef, znachennia } from '../alhebra.ts';
 
 /** Двочлен x + b для формули. */
 const dv = (b: number, x = 'x') => tex([b, 1], x);
@@ -203,10 +203,10 @@ function dviZminni(r: Vypadok): TrenZavdannia {
     const k = r.chyslo(2, 9);
     const [m, n] = [r.chyslo(2, 7), r.chyslo(1, 7)];
     return {
-      pytannia: `Знайди значення дробу $\\frac{${k * m}a - ${k * n}b}{${m}a - ${n}b}$ при будь-яких допустимих $a$ і $b$.`,
+      pytannia: `Знайди значення дробу $\\frac{${k * m}a - ${k * n}b}{${m}a - ${chlen(n, 'b', 1)}}$ при будь-яких допустимих $a$ і $b$.`,
       vidpovid: k,
       pidkazka: 'Винеси спільний множник у чисельнику.',
-      rozviazok: `${k * m}a − ${k * n}b = ${k}(${m}a − ${n}b), тож дріб дорівнює ${k}.`,
+      rozviazok: `${k * m}a − ${k * n}b = ${k}(${m}a − ${tkoef(n, 'b')}), тож дріб дорівнює ${k}.`,
     };
   }
   const vypadky: [string, number, string][] = [

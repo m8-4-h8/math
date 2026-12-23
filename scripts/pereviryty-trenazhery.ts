@@ -1,7 +1,7 @@
 // Автоперевірка генераторів тренажерів: `npm test`.
 //
 // Кожен генератор із `src/trenazhery/<N>-klas/*.ts` запускаємо сотні разів на кожному рівні й перевіряємо:
-// • у завдання є умова, відповідь, немає «NaN», «undefined» тощо, усі формули $...$ розбирає KaTeX;
+// • у завдання є умова, відповідь, немає «NaN», «undefined», «коп..», «1x» тощо, усі формули $...$ розбирає KaTeX;
 // • правильна відповідь приймається, а сусіднє число й типові помилки запису («3,05» замість «3,5», «0,7» замість
 //   «0,(7)») — ні; серед варіантів рівно один правильний (кнопку порівнюємо з відповіддю точно, як у тренажері);
 // • завдань достатньо різних, щоб гра з 10 прикладів не повторювалась;
@@ -354,6 +354,8 @@ function pomylkyZapysu(v: string) {
 
 // ——— Перевірка одного завдання ———
 const POHANI = /NaN|undefined|Infinity|null|\[object|function/;
+/** «100 коп..», «1x» замість «x» (хіба пояснюємо: «x — це 1x») і «69 + -5» без дужок. */
+const NEOKHAINI = /(?<!\.)\.\.(?!\.)|(?<![\d.,_^]|\{,\}|це )1[a-z](?![a-z])|[+−] [-−]\d/;
 
 function formuly(tekst: string) {
   const pomylky: string[] = [];
@@ -381,6 +383,8 @@ function perevirytyZavdannia(z: TrenZavdannia): { pomylky: string[]; nezalezhna:
     if (typeof t !== 'string') pomylky.push(`не рядок: ${String(t)}`);
     else {
       if (POHANI.test(t)) pomylky.push(`підозрілий текст: «${t}»`);
+      const neokhaine = t !== z.malunok && t.match(NEOKHAINI);
+      if (neokhaine) pomylky.push(`«${neokhaine[0]}» у тексті: «${t}»`);
       if (t !== z.malunok && /\\[a-z]/i.test(t.replace(/\$[^$]*\$/g, ''))) pomylky.push(`команда TeX поза $...$: «${t}»`);
       pomylky.push(...formuly(t));
     }

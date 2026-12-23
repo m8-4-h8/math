@@ -1,7 +1,7 @@
 // Лінійна функція y = kx + b: b — точка перетину з віссю y (x = 0); з віссю x — розв’язуємо kx + b = 0;
 // k > 0 — зростає, k < 0 — спадає; k за точкою на графіку; k і b за двома точками.
 import { ch, type Henerator, type Vypadok, type TrenZavdannia } from '../dopomoha.ts';
-import { tex, tvd, tz } from '../alhebra.ts';
+import { podilyty, tex, tkoef, tvd, tz } from '../alhebra.ts';
 
 function osY(r: Vypadok): TrenZavdannia {
   const [b, k] = [r.krim(-9, 9, [0]), r.krim(-6, 6, [0])];
@@ -21,7 +21,7 @@ function osX(r: Vypadok): TrenZavdannia {
     pytannia: `При якому $x$ графік $y = ${tex([b, k])}$ перетинає вісь $x$?`,
     vidpovid: ch(x),
     pidkazka: `На осі x ордината y = 0. Розв’яжи ${tex([b, k]).replace(/-/g, '−')} = 0.`,
-    rozviazok: `${ch(k)}x = ${ch(-b)}; x = ${ch(-b)} : ${tvd(k)} = ${ch(x)}`,
+    rozviazok: `${tkoef(k)} = ${ch(-b)}${podilyty(k, -b, x)}`,
   };
 }
 

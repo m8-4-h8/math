@@ -2,7 +2,7 @@
 // скільки недопустимих значень, сума недопустимих значень, коли дріб дорівнює нулю (і пастка, коли чисельник
 // і знаменник дорівнюють нулю разом), дріб у задачі на рух.
 import { ch, type Henerator, type Vypadok, type TrenZavdannia } from '../dopomoha.ts';
-import { tex } from '../alhebra.ts';
+import { chlen, tex, tkoef } from '../alhebra.ts';
 
 const VYDY = ['цілий', 'дробовий'];
 /** Двочлен x + b (або kx + b) для формули: [b, k]. */
@@ -91,7 +91,7 @@ function skilkyNedopustymykh(r: Vypadok): TrenZavdannia {
     [`x^2`, 1, 'x² = 0 лише при x = 0.'],
   ];
   const [znam, n, poiasn] = r.vybir(vypadky);
-  const chys = r.vybir([...(/x/.test(znam) ? ['1'] : []), `x + ${k}`, `${k}x`, `x^2 - ${k}`]);
+  const chys = r.vybir([...(/x/.test(znam) ? ['1'] : []), `x + ${k}`, chlen(k, 'x', 1), `x^2 - ${k}`]);
   return {
     pytannia: `Скільки недопустимих значень змінної має дріб $\\frac{${chys}}{${znam}}$?`,
     vidpovid: n,
@@ -159,10 +159,10 @@ function dribNul(r: Vypadok): TrenZavdannia {
     };
   }
   return {
-    pytannia: `При якому значенні $x$ дріб $\\frac{x^2 - ${a}x}{x - ${a}}$ дорівнює нулю?`,
+    pytannia: `При якому значенні $x$ дріб $\\frac{x^2 - ${chlen(a, 'x', 1)}}{x - ${a}}$ дорівнює нулю?`,
     vidpovid: 0,
     nevidome: '$x$',
-    pidkazka: 'Розклади чисельник: x² − ' + a + 'x = x(x − ' + a + '). Який з коренів не підходить?',
+    pidkazka: `Розклади чисельник: x² − ${tkoef(a)} = x(x − ${a}). Який з коренів не підходить?`,
     rozviazok: `x(x − ${a}) = 0 при x = 0 і x = ${a}. При x = ${a} знаменник нуль — не підходить. Лишається x = 0.`,
   };
 }

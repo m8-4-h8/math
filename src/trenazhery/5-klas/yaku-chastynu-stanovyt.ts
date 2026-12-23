@@ -2,7 +2,7 @@
 // однакові одиниці (хвилини від години, сантиметри від метра), частина, що залишилась, дріб як частка (m : n),
 // порівняння дробу з 1 і три задачі на дроби впереміш (дріб від числа, число за дробом, яку частину).
 import {
-  mnozh, nsd, osoba, rid, rivnyiDrib, tdrib, tvidpovidDrib, vidpovidDrib, ZRAZKY, zrazok,
+  krapka, mnozh, nsd, osoba, rid, rivnyiDrib, tdrib, tvidpovidDrib, vidpovidDrib, ZRAZKY, zrazok,
   type Henerator, type Vypadok, type TrenZavdannia,
 } from '../dopomoha.ts';
 
@@ -97,7 +97,7 @@ function odynytsi(r: Vypadok): TrenZavdannia {
   const n = r.chyslo(1, d - 1);
   const chastyna = (v.tsile / d) * n;
   return drib(chastyna, v.tsile, `Яку частину ${v.nazva} становлять ${chastyna} ${v.odyn}?`,
-    `Спершу однакові одиниці: ${v.odna} = ${v.tsile} ${v.odyn}.`, `${v.odna} = ${v.tsile} ${v.odyn};`);
+    `Спершу однакові одиниці: ${v.odna} = ${v.tsile} ${krapka(v.odyn)}`, `${v.odna} = ${v.tsile} ${v.odyn};`);
 }
 
 function zalyshok(r: Vypadok): TrenZavdannia {

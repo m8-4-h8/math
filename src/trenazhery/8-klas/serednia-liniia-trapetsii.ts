@@ -1,6 +1,7 @@
 // Середня лінія трапеції: півсума основ (за малюнком і без), обернена задача (друга основа), основи з різницею,
 // твердження, периметр рівнобічної; діагональ ділить середню лінію на половини основ, відношення основ, драбина.
 import { type Henerator, type Vypadok, type TrenZavdannia } from '../dopomoha.ts';
+import { tkoef } from '../alhebra.ts';
 import { chotyrykutnyk, type FormaChotyrykutnyka } from '../chotyrykutnyky.ts';
 
 const TN = ['Так', 'Ні'];
@@ -195,8 +196,8 @@ function vidnoshennia(r: Vypadok): TrenZavdannia {
     pytannia: `Основи трапеції відносяться як ${p} : ${q}, а середня лінія дорівнює ${m} см. Знайди ${bilshu ? 'більшу' : 'меншу'} основу.`,
     vidpovid: bilshu ? q * k : p * k,
     odynytsi: 'см',
-    pidkazka: `Основи — ${p}x і ${q}x, а їх сума — 2 · ${m}.`,
-    rozviazok: `Сума основ 2 · ${m} = ${2 * m} см: ${p}x + ${q}x = ${2 * m}, ${p + q}x = ${2 * m}, x = ${k}. Основи ${p * k} см і ${q * k} см. Перевірка: (${p * k} + ${q * k}) : 2 = ${m}.`,
+    pidkazka: `Основи — ${tkoef(p)} і ${q}x, а їх сума — 2 · ${m}.`,
+    rozviazok: `Сума основ 2 · ${m} = ${2 * m} см: ${tkoef(p)} + ${q}x = ${2 * m}, ${p + q}x = ${2 * m}, x = ${k}. Основи ${p * k} см і ${q * k} см. Перевірка: (${p * k} + ${q * k}) : 2 = ${m}.`,
   };
 }
 

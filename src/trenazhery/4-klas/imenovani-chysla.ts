@@ -1,5 +1,5 @@
 // Дії з іменованими числами: метри й сантиметри, гривні й копійки — переведення, додавання, віднімання.
-import { ch, type Henerator, type Vypadok, type TrenZavdannia } from '../dopomoha.ts';
+import { ch, krapka, type Henerator, type Vypadok, type TrenZavdannia } from '../dopomoha.ts';
 
 const PARY = [
   { v: 'м', m: 'см', k: 100 },
@@ -17,7 +17,7 @@ function vMenshi(r: Vypadok): TrenZavdannia {
     vyraz: `${a} ${p.v} ${b} ${p.m} = □ ${p.m}`,
     vidpovid: a * p.k + b,
     odynytsi: p.m,
-    pidkazka: `1 ${p.v} = ${ch(p.k)} ${p.m}. Спершу ${a} ${p.v} у ${p.m}, потім додай ${b}.`,
+    pidkazka: `1 ${p.v} = ${ch(p.k)} ${krapka(p.m)} Спершу ${a} ${p.v} у ${p.m}, потім додай ${b}.`,
     rozviazok: `${a} · ${p.k} + ${b} = ${ch(a * p.k + b)} (${p.m})`,
   };
 }
@@ -28,10 +28,10 @@ function vBilshi(r: Vypadok): TrenZavdannia {
   const b = r.chyslo(1, p.k - 1);
   const vse = a * p.k + b;
   return {
-    pytannia: `Вирази в ${p.v} і ${p.m}. Запиши так: 3 ${p.v} 5 ${p.m}`,
+    pytannia: `Вирази в ${p.v} і ${krapka(p.m)} Запиши так: 3 ${p.v} 5 ${p.m}`,
     vyraz: `${ch(vse)} ${p.m} =`,
     vidpovid: [`${a} ${p.v} ${b} ${p.m}`],
-    pidkazka: `1 ${p.v} = ${ch(p.k)} ${p.m}. Скільки повних ${p.v} у ${ch(vse)} ${p.m}?`,
+    pidkazka: `1 ${p.v} = ${ch(p.k)} ${krapka(p.m)} Скільки повних ${p.v} у ${ch(vse)} ${p.m}?`,
     rozviazok: `${ch(vse)} = ${a} · ${p.k} + ${b}, тобто ${a} ${p.v} ${b} ${p.m}`,
   };
 }
@@ -63,7 +63,7 @@ function dii(r: Vypadok): TrenZavdannia {
     pytannia: `Відніми. Запиши так: 2 ${p.v} 55 ${p.m}`,
     vyraz: `${a1} ${p.v} ${b1} ${p.m} − ${imen(va, ma)} =`,
     vidpovid: [imen(v, m), `${s} ${p.m}`],
-    pidkazka: b1 < ma ? `Від ${b1} ${p.m} не відняти ${ma} ${p.m}: позич 1 ${p.v} = 100 ${p.m}.` : `${p.v} від ${p.v}, ${p.m} від ${p.m}.`,
+    pidkazka: b1 < ma ? `Від ${b1} ${p.m} не відняти ${ma} ${p.m}: позич 1 ${p.v} = 100 ${krapka(p.m)}` : `${p.v} від ${p.v}, ${p.m} від ${krapka(p.m)}`,
     rozviazok: `${zmensh} − ${vidjem} = ${s} (${p.m})${s >= 100 ? `, тобто ${imen(v, m)}` : ''}`,
   };
 }
@@ -80,7 +80,7 @@ function porivniannia(r: Vypadok): TrenZavdannia {
     vyraz: `${a} ${p.v} ${b} ${p.m} □ ${ch(sprava)} ${p.m}`,
     vidpovid: znak,
     varianty: ['>', '<', '='],
-    pidkazka: `Вирази ліве число в ${p.m}: 1 ${p.v} = ${ch(p.k)} ${p.m}.`,
+    pidkazka: `Вирази ліве число в ${p.m}: 1 ${p.v} = ${ch(p.k)} ${krapka(p.m)}`,
     rozviazok: `${a} ${p.v} ${b} ${p.m} = ${ch(zliva)} ${p.m}, а ${ch(zliva)} ${znak} ${ch(sprava)}.`,
   };
 }

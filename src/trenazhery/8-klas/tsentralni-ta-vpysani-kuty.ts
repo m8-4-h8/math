@@ -2,6 +2,7 @@
 // прямий, кути на ту саму дугу рівні, вершина на «своїй» дузі), твердження; трикутник AOB, дуги у відношенні,
 // вписаний чотирикутник (кути з різних боків хорди), діаметр і відношення кутів.
 import { nsd, type Henerator, type Vypadok, type TrenZavdannia } from '../dopomoha.ts';
+import { tkoef } from '../alhebra.ts';
 import { kolo } from '../kolo.ts';
 
 const TN = ['Так', 'Ні'];
@@ -194,7 +195,7 @@ function vidnoshennia(r: Vypadok): TrenZavdannia {
       pytannia: `Вершини трикутника ділять описане коло на три дуги, що відносяться як ${p} : ${q} : ${s}. Знайди ${typ === 1 ? 'найбільший' : 'найменший'} кут трикутника.`,
       vidpovid: vidp,
       odynytsi: '°',
-      pidkazka: `Знайди дуги: ${p}x + ${q}x + ${s}x = 360°. Кожен кут трикутника — вписаний, він дорівнює половині дуги навпроти.`,
+      pidkazka: `Знайди дуги: ${tkoef(p)} + ${tkoef(q)} + ${tkoef(s)} = 360°. Кожен кут трикутника — вписаний, він дорівнює половині дуги навпроти.`,
       rozviazok: `${suma}x = 360°, x = ${x}°. Дуги ${p * x}°, ${q * x}°, ${s * x}°, кути — їх половини: ${kuty.join('°, ')}°. Перевірка: ${kuty.join(' + ')} = 180.`,
     };
   }
@@ -226,7 +227,7 @@ function diametrVidnoshennia(r: Vypadok): TrenZavdannia {
       vidpovid: (bilshyi ? Math.max(p, q) : Math.min(p, q)) * x,
       odynytsi: '°',
       pidkazka: `Кут ${C} спирається на діаметр. Скільки тоді разом два інші кути?`,
-      rozviazok: `∠${A}${C}${B} = 90°, тож ${p}x + ${q}x = 90°, x = ${x}°. Кути ${p * x}° і ${q * x}°.`,
+      rozviazok: `∠${A}${C}${B} = 90°, тож ${tkoef(p)} + ${tkoef(q)} = 90°, x = ${x}°. Кути ${p * x}° і ${q * x}°.`,
     };
   }
 }

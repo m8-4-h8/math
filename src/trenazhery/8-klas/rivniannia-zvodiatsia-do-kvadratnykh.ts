@@ -2,7 +2,7 @@
 // розкладання на множники x(x² + bx + c) = 0 і групуванням, дробові рівняння зі стороннім коренем,
 // заміна змінної t = x² + px.
 import { ch, type Henerator, type Vypadok, type TrenZavdannia } from '../dopomoha.ts';
-import { tz } from '../alhebra.ts';
+import { chlen, tz } from '../alhebra.ts';
 import { dTeX, koreniTeX, liva, rivn } from '../kvadratni.ts';
 
 const KILKIST = ['0', '1', '2', '3', '4'];
@@ -28,7 +28,7 @@ function bikvadratne(r: Vypadok, pastka = false): TrenZavdannia {
   const [b, c] = [-(t1 + t2), t1 * t2];
   const kilkist = [t1, t2].reduce((s, t) => s + (t > 0 ? 2 : t === 0 ? 1 : 0), 0);
   const pytatyKilkist = pastka || r.shans(0.4);
-  const zaminaTeX = c === 0 ? `$t^2 ${b < 0 ? '-' : '+'} ${Math.abs(b)}t = 0$, $t(t ${b < 0 ? '-' : '+'} ${Math.abs(b)}) = 0$, тож t₁ = 0, t₂ = ${ch(-b)}` : `${kroky(b, c, 't')}`;
+  const zaminaTeX = c === 0 ? `$t^2 ${b < 0 ? '-' : '+'} ${chlen(Math.abs(b), 't', 1)} = 0$, $t(t ${b < 0 ? '-' : '+'} ${Math.abs(b)}) = 0$, тож t₁ = 0, t₂ = ${ch(-b)}` : `${kroky(b, c, 't')}`;
   const nazad = `${korenyIz(Math.max(t1, t2))}; ${korenyIz(Math.min(t1, t2))}`;
   const naib = Math.sqrt(Math.max(t1, t2));
   return {
@@ -78,7 +78,7 @@ function hrupuvannia(r: Vypadok): TrenZavdannia {
     vidpovid: ch(naib ? koreni[2] : koreni[0]),
     nevidome: '$x$',
     pidkazka: 'Згрупуй два перші і два останні члени та винеси спільні множники.',
-    rozviazok: `$x^2(x ${k > 0 ? '-' : '+'} ${Math.abs(k)}) - ${m * m}(x ${k > 0 ? '-' : '+'} ${Math.abs(k)}) = 0$, $(x ${k > 0 ? '-' : '+'} ${Math.abs(k)})(x^2 - ${m * m}) = 0$, тож x = ${ch(k)} або x = ±${m}. Корені: ${koreni.map(ch).join('; ')}.`,
+    rozviazok: `$x^2(x ${k > 0 ? '-' : '+'} ${Math.abs(k)}) - ${m === 1 ? '1 \\cdot ' : m * m}(x ${k > 0 ? '-' : '+'} ${Math.abs(k)}) = 0$, $(x ${k > 0 ? '-' : '+'} ${Math.abs(k)})(x^2 - ${m * m}) = 0$, тож x = ${ch(k)} або x = ±${m}. Корені: ${koreni.map(ch).join('; ')}.`,
   };
 }
 
@@ -129,7 +129,7 @@ function spilnyiZnam(r: Vypadok): TrenZavdannia {
       vidpovid: n,
       nevidome: '$x$',
       pidkazka: `Помнож обидві частини на спільний знаменник x(x + ${d}), пам'ятаючи, що x ≠ 0 і x ≠ ${ch(-d)}.`,
-      rozviazok: `x ≠ 0, x ≠ ${ch(-d)}. $${s}(x + ${d}) - ${s}x = x(x + ${d})$, $${s * d} = x^2 + ${d}x$, ${kroky(d, -s * d)}. Обидва корені допустимі, додатний — ${n}.`,
+      rozviazok: `x ≠ 0, x ≠ ${ch(-d)}. $${s}(x + ${d}) - ${s}x = x(x + ${d})$, $${s * d} = x^2 + ${chlen(d, 'x', 1)}$, ${kroky(d, -s * d)}. Обидва корені допустимі, додатний — ${n}.`,
     };
   }
 }
@@ -157,7 +157,7 @@ function zamina(r: Vypadok): TrenZavdannia {
     const pytatyKilkist = r.shans(0.5);
     const pro = (t: number, D: number) => (D < 0 ? `$${vyraz} = ${tz(t)}$: D = ${ch(D)} < 0, коренів немає` : `$${vyraz} = ${tz(t)}$: ${D === 0 ? `x = ${ch(-p / 2)}` : `$${rivn(1, p, -t)}$, x = ${[(-p - Math.round(Math.sqrt(D))) / 2, (-p + Math.round(Math.sqrt(D))) / 2].map(ch).join(' або x = ')}`}`);
     return {
-      pytannia: `${pytatyKilkist ? 'Скільки коренів має рівняння' : 'Розв\'яжи рівняння'} $(${vyraz})^2 ${S < 0 ? '+' : '-'} ${Math.abs(S)}(${vyraz}) ${P < 0 ? '-' : '+'} ${Math.abs(P)} = 0$${pytatyKilkist ? '?' : '. Запиши найбільший корінь.'}`,
+      pytannia: `${pytatyKilkist ? 'Скільки коренів має рівняння' : 'Розв\'яжи рівняння'} $(${vyraz})^2 ${S < 0 ? '+' : '-'} ${Math.abs(S) === 1 ? '' : Math.abs(S)}(${vyraz}) ${P < 0 ? '-' : '+'} ${Math.abs(P)} = 0$${pytatyKilkist ? '?' : '. Запиши найбільший корінь.'}`,
       vidpovid: pytatyKilkist ? String(kilkist) : ch(usi[usi.length - 1]),
       ...(pytatyKilkist ? { varianty: KILKIST } : { nevidome: '$x$' }),
       pidkazka: `Познач ${vyraz} = t. Розв'яжи рівняння відносно t, потім повернись до x.`,

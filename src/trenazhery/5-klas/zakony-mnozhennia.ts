@@ -61,7 +61,7 @@ function vynesty(r: Vypadok): TrenZavdannia {
 function sproshchennia(r: Vypadok): TrenZavdannia {
   const a = r.chyslo(2, 15);
   const b = r.chyslo(2, 15);
-  const minus = r.shans() && a !== b;
+  const minus = r.shans() && Math.abs(a - b) > 1; // щоб не вийшло «1x»
   const [p, q] = minus ? [Math.max(a, b), Math.min(a, b)] : [a, b];
   const k = minus ? p - q : p + q;
   const vidpovid = `${k}x`;

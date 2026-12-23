@@ -2,6 +2,7 @@
 // степінь дробу (до степеня — і число), знак мінус і парність степеня, многочлен на дріб (різниця квадратів),
 // пастка «скорочуємо доданок», задачі на площу.
 import { ch, type Henerator, type Vypadok, type TrenZavdannia } from '../dopomoha.ts';
+import { chlen, tkoef } from '../alhebra.ts';
 
 const TN = ['Так', 'Ні'];
 const PARY = [['a', 'b'], ['x', 'y'], ['m', 'n']];
@@ -127,9 +128,9 @@ function dvaMnohochleny(r: Vypadok): TrenZavdannia {
     const v = r.chyslo(2, 9);
     if (v === b) continue;
     return {
-      pytannia: `Спрости вираз $\\frac{x^2 + ${a}x}{x - ${b}} \\cdot \\frac{x^2 - ${b * b}}{x + ${a}}$ і знайди його значення при $x = ${v}$.`,
+      pytannia: `Спрости вираз $\\frac{x^2 + ${chlen(a, 'x', 1)}}{x - ${b}} \\cdot \\frac{x^2 - ${b * b}}{x + ${a}}$ і знайди його значення при $x = ${v}$.`,
       vidpovid: v * (v + b),
-      pidkazka: `x² + ${a}x = x(x + ${a}), x² − ${b * b} = (x − ${b})(x + ${b}).`,
+      pidkazka: `x² + ${tkoef(a)} = x(x + ${a}), x² − ${b * b} = (x − ${b})(x + ${b}).`,
       rozviazok: `Скорочуємо x + ${a} і x − ${b}, лишається x(x + ${b}). При x = ${v}: ${v} · ${v + b} = ${v * (v + b)}.`,
     };
   }
