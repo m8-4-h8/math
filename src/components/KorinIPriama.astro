@@ -1,0 +1,97 @@
+---
+// Звідки береться сторонній корінь (10 клас): рівняння √(ax + b) = kx + c. Синя суцільна лінія — y = √(ax + b), синій пунктир —
+// нижня вітка y = −√(ax + b), якої в рівнянні немає, але яка з'являється після піднесення до квадрата, помаранчева — пряма
+// y = kx + c. Зелена точка — справжній корінь, малинова — сторонній. Під малюнком — перевірка кожного числа підстановкою
+// (`bez_perevirky` її ховає). Усе рахується з чисел a, b, k, c.
+//   <KorinIPriama a={1} b={0} k={-1} c={6} xMin={-1} xMax={11} yMin={-4} yMax={7} />
+import { hrafikKuskiv } from '../trenazhery/kusky.ts';
+import { kandydaty, liniinyi, zChyslom } from '../trenazhery/irratsionalni.ts';
+
+interface Props {
+  a?: number;
+  b?: number;
+  k: number;
+  c: number;
+  xMin?: number;
+  xMax?: number;
+  yMin?: number;
+  yMax?: number;
+  bez_perevirky?: boolean;
+  pidpys?: string;
+}
+const { a = 1, b = 0, k, c, xMin = -2, xMax = 10, yMin = -4, yMax = 6, bez_perevirky = false, pidpys } = Astro.props;
+if (a === 0) throw new Error('KorinIPriama: під коренем має бути x, тож a ≠ 0');
+
+const ch = (v: number) => `${v < 0 ? '−' : ''}${String(Math.round(Math.abs(v) * 1000) / 1000).replace('.', ',')}`;
+const korin = b === 0 && a === 1 ? '√x' : `√(${liniinyi(a, b)})`;
+
+const f = (x: number) => (a * x + b < 0 ? NaN : Math.sqrt(a * x + b));
+const x0 = -b / a;
+const mezhi = a > 0 ? { vid: x0, do_: null } : { vid: null, do_: x0 };
+const chysla = kandydaty(a, b, k, c);
+// Під малюнком стоять точні рівності («√4 = 2»), тож корені мають бути «гарними».
+if (chysla.some((t) => [t.x, t.liva].some((v) => Math.abs(v * 100 - Math.round(v * 100)) > 1e-6)))
+  throw new Error('KorinIPriama: підбери такі числа, щоб корені були цілими або скінченними десятковими дробами');
+const svg = hrafikKuskiv(
+  { xMin, xMax, yMin, yMax },
+  {
+    kusky: [
+      { f: (x) => -f(x), ...mezhi, bezKintsiv: true, punktyr: true, kolir: 1 },
+      { f: (x) => k * x + c, vid: null, do_: null, kolir: 2 },
+      { f, ...mezhi, kolir: 1 },
+    ],
+    tochky: chysla.map((t) => ({ x: t.x, y: t.prava, pidpys: `x = ${ch(t.x)}`, pidniaty: 6, kolir: t.storonnii ? (4 as const) : (3 as const) })),
+    opys: `Графіки y = ${korin}, y = −${korin} (пунктиром) і пряма y = ${liniinyi(k, c)}`,
+  },
+);
+---
+
+<figure class="ill not-content kip">
+  <div class="ill-scroll" set:html={svg} />
+  <p class="ill-caption kip-nazvy">
+    <span class="c1">y = {korin}</span>
+    <span class="c2">y = {liniinyi(k, c)}</span>
+    <span class="c1 kip-punktyr">y = −{korin}</span>
+  </p>
+  {
+    !bez_perevirky && (
+      <ul class="kip-perevirka">
+        {chysla.map((t) => (
+          <li>
+            <b class={t.storonnii ? 'c4' : 'c3'}>x = {ch(t.x)}:</b> ліворуч √{ch(a * t.x + b)} = {ch(t.liva)}, праворуч{' '}
+            {zChyslom(k, c, t.x) === ch(t.prava) ? ch(t.prava) : `${zChyslom(k, c, t.x)} = ${ch(t.prava)}`} — {t.storonnii ? 'не рівні, корінь сторонній ✗' : 'рівні, це корінь ✓'}
+          </li>
+        ))}
+      </ul>
+    )
+  }
+  {pidpys && <p class="kip-pidpys" set:html={pidpys} />}
+</figure>
+
+<style>
+  .kip :global(svg) {
+    margin-inline: auto;
+  }
+  .kip-nazvy {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.2rem 1.2rem;
+  }
+  .kip-punktyr {
+    text-decoration: underline dashed;
+    text-underline-offset: 0.3em;
+  }
+  .kip-perevirka {
+    margin: 0.6rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .kip-perevirka li + li {
+    margin-top: 0.35rem;
+  }
+  .kip-pidpys {
+    margin: 0.6rem 0 0;
+    text-align: center;
+  }
+</style>

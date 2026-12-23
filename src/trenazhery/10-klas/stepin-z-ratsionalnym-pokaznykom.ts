@@ -3,20 +3,7 @@
 // «за 3 години — у 8 разів, а за 2 години?».
 import { ch, des, nsd, nsk, raziv, skilky, skorotyty, tdes, tdrib, uv, vidpovidDrib, type Henerator, type Vypadok, type TrenZavdannia } from '../dopomoha.ts';
 import { tz } from '../alhebra.ts';
-import { kor, OSNOVY, vynesty } from '../korin-n.ts';
-
-/** Показник у TeX: «^{\tfrac{2}{3}}», «^{-\tfrac{1}{2}}», «^{2}», для 1 — порожньо. З \tfrac цифри дробу такі самі, як у цілому показнику. */
-function pok(m: number, n = 1) {
-  const [a, b] = skorotyty(m, n);
-  if (b === 1) return a === 1 ? '' : `^{${a}}`;
-  return `^{${tdrib(a, b).replace('\\frac', '\\tfrac')}}`;
-}
-/** Показник текстом: «2/3», «−1/2». */
-const pokT = (m: number, n: number) => {
-  const [a, b] = skorotyty(m, n);
-  return b === 1 ? ch(a) : `${ch(a)}/${b}`;
-};
-const KORENEM: Record<number, string> = { 2: 'квадратний корінь', 3: 'кубічний корінь', 4: 'корінь четвертого степеня', 5: "корінь п'ятого степеня", 6: 'корінь шостого степеня' };
+import { kor, KORENEM, OSNOVY, pok, pokT, vynesty } from '../korin-n.ts';
 
 /** Основа a = bⁿ і нескоротний показник m/n. */
 function osnovaIPokaznyk(r: Vypadok, maksChyselnyk: number, maks = 1300, maksOsnova = 1300) {
