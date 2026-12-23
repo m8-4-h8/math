@@ -22,6 +22,13 @@ export function chlen(k: number, x: string, st: number) {
   return `${tz(k)}${zminna(x, st)}`;
 }
 
+/** Число з буквою для тексту: 3 → «3x», 1 → «x», а не «1x», −1 → «−x». Для формули — `chlen(k, 'x', 1)`. */
+export const tkoef = (k: number, x = 'x') => (k === 1 ? x : k === -1 ? `−${x}` : `${ch(k)}${x}`);
+/** Те саме, а від’ємне в дужках: «(−3x)», «(−x)». */
+export const tvkoef = (k: number, x = 'x') => (k < 0 ? `(${tkoef(k, x)})` : tkoef(k, x));
+/** Останній крок рівняння kx = c для тексту: «; x = 12 : 3 = 4». Якщо k = 1, ділити нічого, і крок порожній. */
+export const podilyty = (k: number, c: number, vidp: number, x = 'x') => (k === 1 ? '' : `; ${x} = ${ch(c)} : ${tvd(k)} = ${ch(vidp)}`);
+
 /** Многочлен для формули, від старшого степеня: [9, -6, 1] → «x^{2} - 6x + 9». Нульовий → «0». */
 export function tex(p: Mnohochlen, x = 'x') {
   const chleny: string[] = [];

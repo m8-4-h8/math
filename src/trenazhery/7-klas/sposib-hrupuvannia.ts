@@ -1,6 +1,7 @@
 // Спосіб групування: спільний множник — дужка; групуємо члени попарно, з кожної пари виносимо своє, щоб
 // дужки збіглися (з мінусом — виносимо від’ємне число); обчислення зручним способом.
 import { ch, type Henerator, type Vypadok, type TrenZavdannia } from '../dopomoha.ts';
+import { chlen } from '../alhebra.ts';
 
 const PARY = [
   ['a', 'x'],
@@ -49,10 +50,10 @@ function kubichnyi(r: Vypadok): TrenZavdannia {
   // x³ + bx² + kx + kb = x²(x + b) + k(x + b)
   return {
     pytannia: 'Впиши число.',
-    vyraz: `$x^3 + ${b}x^2 + ${k === 1 ? '' : k}x + ${k * b} = (x + ${b})(x^2 + \\square)$`,
+    vyraz: `$x^3 + ${chlen(b, 'x', 2)} + ${chlen(k, 'x', 1)} + ${k * b} = (x + ${b})(x^2 + \\square)$`,
     vidpovid: k,
-    pidkazka: `x³ + ${b}x² = x²(x + ${b}). А з другої пари що винесемо?`,
-    rozviazok: `x²(x + ${b}) + ${k}(x + ${b}) = (x + ${b})(x² + ${k})`,
+    pidkazka: `x³ + ${b === 1 ? '' : b}x² = x²(x + ${b}). А з другої пари що винесемо?`,
+    rozviazok: `x²(x + ${b}) + ${k === 1 ? '1 · ' : k}(x + ${b}) = (x + ${b})(x² + ${k})`,
   };
 }
 

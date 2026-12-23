@@ -2,7 +2,7 @@
 // спростувати одним значенням змінної), спрощення виразів тотожними перетвореннями, «що вписати, щоб рівність стала
 // тотожністю», рівність, правильна лише при деяких x, і чим тотожність відрізняється від рівняння.
 import { ch, des, tdes, type Henerator, type Vypadok, type TrenZavdannia } from '../dopomoha.ts';
-import { suma, tex, tvd, tz, znachennia, type Mnohochlen } from '../alhebra.ts';
+import { suma, tex, tkoef, tvd, tz, znachennia, type Mnohochlen } from '../alhebra.ts';
 
 const BUKVY = ['x', 'y', 'a', 'b', 'm', 'p'];
 const rivni = (p: Mnohochlen, q: Mnohochlen) => {
@@ -111,7 +111,7 @@ function dobutok(r: Vypadok): TrenZavdannia {
     pytannia: `Спрости вираз $${tdes(a10, 1)}${x} \\cdot ${b < 0 ? `(${tz(b)}${druha ? y : ''})` : `${b}${druha ? y : ''}`}$. Який коефіцієнт вийде?`,
     vidpovid: des(k10, 1),
     pidkazka: 'Переставна і сполучна властивості: множимо числа окремо, букви — окремо.',
-    rozviazok: `${a10 < 0 ? `(${des(a10, 1)})` : des(a10, 1)} · ${tvd(b)} = ${des(k10, 1)}; вираз дорівнює ${des(k10, 1)}${x}${druha ? y : ''}.`,
+    rozviazok: `${a10 < 0 ? `(${des(a10, 1)})` : des(a10, 1)} · ${tvd(b)} = ${des(k10, 1)}; вираз дорівнює ${Math.abs(k10) === 10 ? tkoef(k10 / 10, x) : `${des(k10, 1)}${x}`}${druha ? y : ''}.`,
   };
 }
 
@@ -185,7 +185,7 @@ function skilkyKoreniv(r: Vypadok): TrenZavdannia {
     vidpovid: 'один',
     varianty: ['жодного', 'один', 'безліч'],
     pidkazka: 'Розкрий дужки і порівняй коефіцієнти при x у двох частинах.',
-    rozviazok: `Коефіцієнти при x різні (${ch(k)} і ${ch(m)}), тому після перенесення лишається ${ch(k - m)}x = ${ch(b - k * a)} — один корінь.`,
+    rozviazok: `Коефіцієнти при x різні (${ch(k)} і ${ch(m)}), тому після перенесення лишається ${tkoef(k - m)} = ${ch(b - k * a)} — один корінь.`,
   };
 }
 

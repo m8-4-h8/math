@@ -1,6 +1,6 @@
 // Дріб від числа (m : b · a) і число за величиною його дробу (k : a · b), 4 клас. Як розрізнити дві задачі
 // (що відомо — ціле чи частина), дроби величин; складені задачі: залишок, «від решти», два дроби одного цілого.
-import { mnozh, nsd, nsk, osoba, rid, tdrib, type Henerator, type Vypadok, type TrenZavdannia } from '../dopomoha.ts';
+import { krapka, mnozh, nsd, nsk, osoba, rid, tdrib, type Henerator, type Vypadok, type TrenZavdannia } from '../dopomoha.ts';
 
 /** Нескоротний дріб a/b: знаменник від minD до maxD, чисельник від `vid`. */
 function drib(r: Vypadok, minD: number, maxD: number, vid = 1) {
@@ -153,7 +153,7 @@ function velychyna(r: Vypadok): TrenZavdannia {
     pytannia: `Скільки ${v.mala} у ${D(n, d)} ${v.velyka}?`,
     vidpovid: odna * n,
     odynytsi: v.od,
-    pidkazka: `1 ${v.velyka === 'доби' ? 'доба' : v.velyka === 'року' ? 'рік' : v.velyka} = ${v.tsile} ${v.od}. Знайди ${D(n, d)} від ${v.tsile}.`,
+    pidkazka: `1 ${v.velyka === 'доби' ? 'доба' : v.velyka === 'року' ? 'рік' : v.velyka} = ${v.tsile} ${krapka(v.od)} Знайди ${D(n, d)} від ${v.tsile}.`,
     rozviazok: n === 1 ? `${v.tsile} : ${d} = ${odna} (${v.od})` : `${v.tsile} : ${d} · ${n} = ${odna} · ${n} = ${odna * n} (${v.od})`,
   };
 }

@@ -41,7 +41,7 @@ function zmishani(r: Vypadok): TrenZavdannia {
     const [a1, a2] = [r.krim(-9, 9, [0]), r.krim(-9, 9, [0])];
     const [c1, c2] = [r.krim(-12, 12, [0]), r.krim(-12, 12, [0])];
     const [a, c] = [a1 + a2, c1 + c2];
-    if (a === 0 || c === 0) continue;
+    if (a === 0 || c === 0 || a + c === 0) continue;
     const vyraz = `${koef(a1, b)}${dali(c1)}${dali(a2, b)}${dali(c2)}`;
     const pravylno = vyrazAX(a, c, b);
     const vsiRazom = koef(a + c, b);

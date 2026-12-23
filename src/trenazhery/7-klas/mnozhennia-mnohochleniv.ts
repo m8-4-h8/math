@@ -1,7 +1,7 @@
 // Множення многочленів: одночлен на многочлен — на кожен член; многочлен на многочлен — кожен член
 // першого на кожен член другого, потім зводимо подібні; кількість добутків до зведення.
 import { ch, type Henerator, type Vypadok, type TrenZavdannia } from '../dopomoha.ts';
-import { dobutok, tex, tvd, tz, znachennia, type Mnohochlen } from '../alhebra.ts';
+import { dobutok, tex, tvd, tvkoef, tz, znachennia, type Mnohochlen } from '../alhebra.ts';
 
 const BUKVY = ['x', 'y', 'a', 'b'];
 
@@ -38,7 +38,7 @@ function dvaDvochleny(r: Vypadok, zKoef: boolean): TrenZavdannia {
   const st = r.vybir(rez[1] === 0 ? [0, 2] : zKoef ? [0, 1, 1, 2] : [0, 1, 1]);
   const ch_ =
     st === 1
-      ? `Середні добутки: ${tvd(a)}${x} · ${tvd(d)} і ${tvd(b)} · ${tvd(c)}${x}; ${ch(a * d)} + ${tvd(b * c)} = ${ch(rez[1])}`
+      ? `Середні добутки: ${tvkoef(a, x)} · ${tvd(d)} і ${tvd(b)} · ${tvkoef(c, x)}; ${ch(a * d)} + ${tvd(b * c)} = ${ch(rez[1])}`
       : st === 0
         ? `Вільний член — добуток чисел: ${tvd(b)} · ${tvd(d)} = ${ch(rez[0])}`
         : `Перші члени: ${tvd(a)} · ${tvd(c)} = ${ch(rez[2])}`;

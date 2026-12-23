@@ -25,7 +25,7 @@ function kvadratyk(r: Vypadok): TrenZavdannia {
     vyraz: `$\\frac{${a}${x}}{${y}} ${plus ? '+' : '-'} \\frac{${ko(b)}${x}}{${y}} = \\frac{\\square ${x}}{${y}}$`,
     vidpovid: v,
     pidkazka: `Знаменник той самий — ${plus ? 'додай' : 'відніми'} лише чисельники.`,
-    rozviazok: `${a}${x} ${plus ? '+' : '−'} ${ko(b)}${x} = ${v}${x}, знаменник ${y} лишається.`,
+    rozviazok: `${a}${x} ${plus ? '+' : '−'} ${ko(b)}${x} = ${ko(v)}${x}, знаменник ${y} лишається.`,
   };
 }
 

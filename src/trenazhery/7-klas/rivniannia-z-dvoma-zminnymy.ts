@@ -1,7 +1,7 @@
 // Рівняння з двома змінними: розв’язок — пара (x; y), що перетворює рівняння на правильну рівність;
 // розв’язків безліч (графік — пряма); знаходимо одну змінну, коли відома друга.
 import { ch, type Henerator, type Vypadok, type TrenZavdannia } from '../dopomoha.ts';
-import { tvd, tz } from '../alhebra.ts';
+import { podilyty, tkoef, tvd, tvkoef, tz } from '../alhebra.ts';
 import { cherez, rivniannia } from '../systemy.ts';
 
 function chyRozviazok(r: Vypadok): TrenZavdannia {
@@ -28,8 +28,8 @@ function znaityY(r: Vypadok, shukaiemoY: boolean): TrenZavdannia {
     pytannia: `$${rivniannia(rv)}$. Знайди $${shukane}$, якщо $${vidome} = ${tz(vidomeZn)}$.`,
     vidpovid: ch(shukaneZn),
     nevidome: `$${shukane}$`,
-    pidkazka: `Підстав ${vidome} = ${ch(vidomeZn)}: ${ch(kVid)} · ${tvd(vidomeZn)} + ${tvd(kShuk)}${shukane} = ${ch(rv.c)}.`,
-    rozviazok: `${ch(kShuk)}${shukane} = ${ch(rv.c)} − ${tvd(kVid * vidomeZn)} = ${ch(rv.c - kVid * vidomeZn)}; ${shukane} = ${ch(rv.c - kVid * vidomeZn)} : ${tvd(kShuk)} = ${ch(shukaneZn)}`,
+    pidkazka: `Підстав ${vidome} = ${ch(vidomeZn)}: ${ch(kVid)} · ${tvd(vidomeZn)} + ${tvkoef(kShuk, shukane)} = ${ch(rv.c)}.`,
+    rozviazok: `${tkoef(kShuk, shukane)} = ${ch(rv.c)} − ${tvd(kVid * vidomeZn)} = ${ch(rv.c - kVid * vidomeZn)}${podilyty(kShuk, rv.c - kVid * vidomeZn, shukaneZn, shukane)}`,
   };
 }
 

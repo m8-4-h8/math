@@ -1,6 +1,7 @@
 // Задачі системами рівнянь: позначаємо дві невідомі, складаємо два рівняння з умови, розв’язуємо
 // додаванням чи підстановкою; сума й різниця, покупки, голови й ноги, течія, «удвічі більше».
 import { mnozh, skilky, type Henerator, type Vypadok, type TrenZavdannia } from '../dopomoha.ts';
+import { forma } from '../systemy.ts';
 
 function sumaRiznytsia(r: Vypadok): TrenZavdannia {
   const y = r.chyslo(5, 60);
@@ -31,8 +32,8 @@ function pokupky(r: Vypadok): TrenZavdannia {
     pytannia: `За ${n(a1, 0)} і ${n(b1, 1)} заплатили ${a1 * x + b1 * y} грн, а за ${n(a2, 0)} і ${n(b2, 1)} — ${a2 * x + b2 * y} грн. ${p.pyt[pershyi ? 0 : 1]}`,
     vidpovid: pershyi ? x : y,
     odynytsi: 'грн',
-    pidkazka: `Нехай x — ціна першого товару, y — другого: ${a1}x + ${b1}y = ${a1 * x + b1 * y}, ${a2}x + ${b2}y = ${a2 * x + b2 * y}.`,
-    rozviazok: `${a1}x + ${b1}y = ${a1 * x + b1 * y}, ${a2}x + ${b2}y = ${a2 * x + b2 * y}; розв’язок: x = ${x}, y = ${y}. Перевірка: ${a1} · ${x} + ${b1} · ${y} = ${a1 * x + b1 * y} ✓`,
+    pidkazka: `Нехай x — ціна першого товару, y — другого: ${forma(a1, b1)} = ${a1 * x + b1 * y}, ${forma(a2, b2)} = ${a2 * x + b2 * y}.`,
+    rozviazok: `${forma(a1, b1)} = ${a1 * x + b1 * y}, ${forma(a2, b2)} = ${a2 * x + b2 * y}; розв’язок: x = ${x}, y = ${y}. Перевірка: ${a1} · ${x} + ${b1} · ${y} = ${a1 * x + b1 * y} ✓`,
   };
 }
 
