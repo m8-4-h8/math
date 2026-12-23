@@ -58,6 +58,33 @@ export function promin(dovzhyna: number, pidpysy: number, pidpys: (i: number) =>
   );
 }
 
+/**
+ * Таблиця значень функції у два рядки: x і f(x). Таблиця формулою (`\begin{array}`) у полі `vyraz` не вміщається
+ * на телефоні вже з п'ятьма стовпчиками, а малюнок завжди має ширину картки.
+ */
+export function tablychka(xs: number[], ys: number[], nazvy: [string, string] = ['x', 'f(x)']) {
+  const [holova, h] = [50, 36];
+  const w = Math.min(46, 250 / xs.length);
+  const W = holova + w * xs.length + 4;
+  const H = 2 * h + 4;
+  const chyslo = (n: number) => String(n).replace('-', '−').replace('.', ',');
+  const riadok = (y: number, nazva: string, chysla: number[]) =>
+    `<text x="${2 + holova / 2}" y="${y + h / 2 + 5}" text-anchor="middle" font-size="16" font-style="italic" font-weight="700" fill="var(--ill-1)">${nazva}</text>` +
+    chysla
+      .map((n, i) => `<text x="${(2 + holova + (i + 0.5) * w).toFixed(1)}" y="${y + h / 2 + 5}" text-anchor="middle" font-size="16" fill="var(--ill-ink)">${chyslo(n)}</text>`)
+      .join('');
+  const stovpchyky = xs
+    .map((_, i) => `<line x1="${(2 + holova + i * w).toFixed(1)}" y1="2" x2="${(2 + holova + i * w).toFixed(1)}" y2="${H - 2}" stroke="var(--ill-line)" stroke-width="1.2"/>`)
+    .join('');
+  return (
+    `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Таблиця значень функції. ${nazvy[0]}: ${xs.map(chyslo).join('; ')}. ${nazvy[1]}: ${ys.map(chyslo).join('; ')}">` +
+    `<rect x="2" y="2" width="${holova}" height="${2 * h}" fill="var(--ill-1)" fill-opacity="0.12"/>${stovpchyky}` +
+    `<line x1="2" y1="${2 + h}" x2="${W - 2}" y2="${2 + h}" stroke="var(--ill-line)" stroke-width="1.2"/>` +
+    `<rect x="2" y="2" width="${W - 4}" height="${2 * h}" rx="4" fill="none" stroke="var(--ill-1)" stroke-width="1.6"/>` +
+    `${riadok(2, nazvy[0], xs)}${riadok(2 + h, nazvy[1], ys)}</svg>`
+  );
+}
+
 /** Стовпчаста діаграма: підписи стовпчиків, значення, крок сітки. */
 export function diahrama(stovpchyky: [string, number][], krokSitky: number, odynytsi = '') {
   const max = Math.ceil(Math.max(...stovpchyky.map(([, v]) => v)) / krokSitky) * krokSitky;

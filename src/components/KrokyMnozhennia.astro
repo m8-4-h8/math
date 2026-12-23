@@ -1,0 +1,39 @@
+---
+// Однакові кроки множення від 1 до rⁿ (10 клас): n дуг «· r» і числа між ними. Показує, що таке корінь n-го степеня:
+// «за чотири однакові кроки дійшли від 1 до 81 — кожен крок множить на 3». `nevidomyi` ховає множник і проміжні числа
+// («· ?»). `hrupa` — по скільки кроків об'єднати у великий (знизу, помаранчевим): корінь з кореня. `vydil` — виділити вузол
+// після стількох кроків: два з трьох кроків від 1 до 8 — це 8 у степені 2/3.
+//   <KrokyMnozhennia r={3} n={4} />
+//   <KrokyMnozhennia r={2} n={6} hrupa={3} pidpys="два великі кроки по · 8" />
+//   <KrokyMnozhennia r={2} n={3} vydil={2} />
+import { krokySvg } from '../trenazhery/kroky.ts';
+
+interface Props {
+  r: number;
+  n: number;
+  nevidomyi?: boolean;
+  hrupa?: number;
+  vydil?: number;
+  pidpys?: string;
+}
+const { r, n, nevidomyi = false, hrupa, vydil, pidpys } = Astro.props;
+const ch = (v: number) => String(Math.round(v * 10000) / 10000).replace('.', ',').replace(/(\d)(?=(\d{3})+(?!\d))/g, '$1 ');
+const svg = krokySvg({
+  vuzly: Array.from({ length: n + 1 }, (_, i) => (nevidomyi && i > 0 && i < n ? '' : ch(r ** i))),
+  kroky: Array.from({ length: n }, () => (nevidomyi ? '· ?' : `· ${ch(r)}`)),
+  hrupy: hrupa ? Array.from({ length: n / hrupa }, (_, i) => ({ vid: i * hrupa, do_: (i + 1) * hrupa, pidpys: `· ${ch(r ** hrupa)}` })) : [],
+  vydil: vydil === undefined ? [] : [vydil],
+  opys: `Від 1 до ${ch(r ** n)} за ${n} однакових кроків множення${nevidomyi ? ', множник невідомий' : ` на ${ch(r)}`}`,
+});
+---
+
+<figure class="ill not-content krm">
+  <div class="ill-scroll" set:html={svg} />
+  {pidpys && <p class="ill-caption" set:html={pidpys} />}
+</figure>
+
+<style>
+  .krm :global(svg) {
+    margin-inline: auto;
+  }
+</style>

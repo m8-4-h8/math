@@ -1,0 +1,62 @@
+---
+// Графік зі шматків (10 клас): кожен шматок — своя формула на своєму проміжку і свій колір, під малюнком — підписи
+// шматків тими самими кольорами (`nazvy`). Кінець, що належить графіку, — зафарбований кружечок, що не належить —
+// порожній; там, де шматки сходяться, кружечка немає. `vertykali` — вертикальні прямі зі спільними точками («чи це
+// графік функції»), `horyzontali` — прямі y = a (скільки коренів має f(x) = a), `kryvi` — довільна лінія точками,
+// `odX`/`odY` — ціна клітинки, `nazvaX`/`nazvaY` — назви осей. `zahalnyi` — без сітки й чисел: точки підписуємо на осях
+// через `naX`/`naY` («x₁», «f(x₁)»); `vidrizky` — пунктир між парами точок.
+//   <HrafikKuskiv kusky={[{ f: (x) => x * x, vid: null, do_: 2, doVkl: false }, { f: (x) => 9 - x, vid: 2, do_: null, kolir: 2 }]}
+//     nazvy={['x², якщо x < 2', '9 − x, якщо x ≥ 2']} yMax={8} opys="Графік функції з двох шматків" />
+import { hrafikKuskiv, type Kusok, type TochkaKuska } from '../trenazhery/kusky.ts';
+
+interface Props {
+  kusky?: Kusok[];
+  kryvi?: [number, number][][];
+  nazvy?: string[];
+  vertykali?: number[];
+  horyzontali?: number[];
+  horyzontaliTochky?: boolean;
+  tochky?: TochkaKuska[];
+  vidrizky?: { a: [number, number]; b: [number, number]; kolir?: 1 | 2 | 3 | 4 }[];
+  zahalnyi?: boolean;
+  odX?: number;
+  odY?: number;
+  nazvaX?: string;
+  nazvaY?: string;
+  xMin?: number;
+  xMax?: number;
+  yMin?: number;
+  yMax?: number;
+  opys: string;
+  pidpys?: string;
+}
+const { nazvy = [], xMin = -5, xMax = 5, yMin = -2, yMax = 6, pidpys, ...o } = Astro.props;
+const svg = hrafikKuskiv({ xMin, xMax, yMin, yMax }, o);
+const kolory = (o.kusky ?? []).map((k) => k.kolir ?? 1);
+---
+
+<figure class="ill not-content hrk">
+  <div class="ill-scroll" set:html={svg} />
+  {
+    nazvy.length > 0 && (
+      <p class="ill-caption hrk-nazvy">
+        {nazvy.map((n, i) => (
+          <span class={`c${kolory[i] ?? 1}`}>{n}</span>
+        ))}
+      </p>
+    )
+  }
+  {pidpys && <p class="ill-caption" set:html={pidpys} />}
+</figure>
+
+<style>
+  .hrk :global(svg) {
+    margin-inline: auto;
+  }
+  .hrk-nazvy {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.2rem 1.2rem;
+  }
+</style>
