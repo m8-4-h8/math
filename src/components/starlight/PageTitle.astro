@@ -1,24 +1,65 @@
 ---
-// Заголовок теми + кнопка «назад до класу» над ним, щоб із будь-якої теми
-// можна було одним дотиком повернутися до списку тем свого класу.
-// Під заголовком — де тема в підручниках (поле `paragraf`): «📖 Істер § 4 · Мерзляк п. 9».
+// Заголовок сторінки + кнопка «назад» над ним: з теми — до списку тем свого класу, з класу — до всіх класів.
+// Під заголовком теми — де вона в підручниках (поле `paragraf`): «📖 Істер § 4 · Мерзляк п. 9»
+// і кнопки-переходи до пояснення, прикладу, завдань і тренажера: сторінка теми довга.
 import Default from '@astrojs/starlight/components/PageTitle.astro';
 import { znachokKlasu } from '../../klasy.mjs';
+import { SHPARHALKA } from '../../temy';
 
-const { id, entry } = Astro.locals.starlightRoute;
-const { paragraf } = entry.data;
-const nomer = /^(\d+)-klas\//.test(id) ? parseInt(id, 10) : null;
+const { id, entry, headings } = Astro.locals.starlightRoute;
+const { paragraf, title, ikonka } = entry.data;
 const baza = import.meta.env.BASE_URL.replace(/\/$/, '');
+const [papka, slug] = id.split('/');
+const nomer = /^\d+-klas$/.test(papka) ? parseInt(papka, 10) : null;
+
+// Розділи, що не є класами, — їхні сторінки зі списком лежать у src/pages.
+const ROZDILY: Record<string, string> = {
+  porady: '💡 Усі поради',
+  'vizualizatsiia-zadach': '✏️ Усі малюнки до задач',
+};
+
+let nazad: { tekst: string; shliakh: string } | undefined;
+// Плитки шпаргалки серед тем немає — вона має окрему кнопку вгорі сторінки класу.
+const yakir = slug === SHPARHALKA ? '' : `#${slug}`;
+if (slug && nomer) nazad = { tekst: `${znachokKlasu(nomer)} ${nomer} клас: усі теми`, shliakh: `/${papka}/${yakir}` };
+else if (slug && ROZDILY[papka]) nazad = { tekst: ROZDILY[papka], shliakh: `/${papka}/#${slug}` };
+else if (nomer) nazad = { tekst: 'Усі класи', shliakh: '/#klasy' };
+else if (!slug && id !== '404') nazad = { tekst: '🏠 Головна', shliakh: '/' };
+
+// Кнопки-переходи шукаємо за заголовками другого рівня; якщо такого розділу в темі немає, немає й кнопки.
+const h2 = headings.filter((h) => h.depth === 2);
+const z = (pochatok: string) => h2.find((h) => h.text.startsWith(pochatok));
+const perekhody =
+  nomer && slug && z('Перевір себе')
+    ? [
+        // Пояснення — перший розділ після розминки «Пригадай» (зазвичай «Що це таке»).
+        { znachok: '💡', tekst: 'Пояснення', h: h2[h2.findIndex((h) => h.text === 'Пригадай') + 1] },
+        { znachok: '✏️', tekst: 'Приклад', h: z('Приклад') },
+        { znachok: '⭐', tekst: 'Завдання', h: z('Перевір себе') },
+        { znachok: '🎮', tekst: 'Тренажер', h: z('Потренуйся') },
+      ].filter((p, i, usi) => p.h && usi.findIndex((x) => x.h === p.h) === i)
+    : [];
 ---
 
 {
-  nomer && (
-    <a class="nazad-do-klasu" href={`${baza}/#klas-${nomer}`}>
-      <span aria-hidden="true">←</span> {znachokKlasu(nomer)} {nomer} клас: усі теми
+  nazad && (
+    <a class="nazad" href={`${baza}${nazad.shliakh}`}>
+      <span aria-hidden="true">←</span> {nazad.tekst}
     </a>
   )
 }
-<Default />
+{
+  nomer && !slug ? (
+    <div class="zaholovok-klasu">
+      <span class="zaholovok-znachok" aria-hidden="true">
+        {znachokKlasu(nomer)}
+      </span>
+      <Default />
+    </div>
+  ) : (
+    <Default />
+  )
+}
 {
   paragraf && (
     <p class="paragraf">
@@ -26,9 +67,35 @@ const baza = import.meta.env.BASE_URL.replace(/\/$/, '');
     </p>
   )
 }
+{
+  perekhody.length > 1 && (
+    <nav class="perekhody" aria-label="Перейти до частини теми">
+      {perekhody.map((p) => (
+        <a href={`#${p.h?.slug}`}>
+          <span aria-hidden="true">{p.znachok}</span> {p.tekst}
+        </a>
+      ))}
+    </nav>
+  )
+}
+{nomer && slug && slug !== SHPARHALKA && <span id="tsia-tema" hidden data-klas={nomer} data-nazva={title} data-ikonka={ikonka} />}
+
+<script>
+  // Запам'ятовуємо відкриту тему, щоб головна й сторінка класу могли запропонувати «Продовжити».
+  import { zapamiatatyTemu } from '../../scripts/mistse';
+
+  const tema = document.getElementById('tsia-tema')?.dataset;
+  if (tema?.klas) {
+    zapamiatatyTemu(tema.klas, {
+      shliakh: location.pathname.replace(/\/?$/, '/'),
+      nazva: tema.nazva || '',
+      ikonka: tema.ikonka || '📘',
+    });
+  }
+</script>
 
 <style>
-  .nazad-do-klasu {
+  .nazad {
     display: inline-flex;
     align-items: center;
     gap: 0.35rem;
@@ -40,13 +107,81 @@ const baza = import.meta.env.BASE_URL.replace(/\/$/, '');
     font-weight: 800;
     text-decoration: none;
   }
+  .nazad:hover {
+    background: color-mix(in srgb, var(--sl-color-accent) 22%, transparent);
+  }
+  .zaholovok-klasu {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-top: 1rem;
+  }
+  .zaholovok-klasu :global(h1) {
+    margin-top: 0;
+  }
+  .zaholovok-znachok {
+    font-size: 2.75rem;
+    line-height: 1;
+  }
   .paragraf {
     margin: 0.35rem 0 0;
     color: var(--sl-color-gray-3);
     font-size: var(--sl-text-sm);
     font-weight: 700;
   }
-  .nazad-do-klasu:hover {
-    background: color-mix(in srgb, var(--sl-color-accent) 22%, transparent);
+
+  .perekhody {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 1rem;
+  }
+  .perekhody a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 2.75rem;
+    padding: 0.35rem 1rem;
+    border: 2px solid var(--dt-card-border);
+    border-radius: 1rem;
+    background: var(--dt-card);
+    color: var(--sl-color-white);
+    font-weight: 800;
+    line-height: 1.2;
+    text-decoration: none;
+  }
+  .perekhody a:hover {
+    border-color: var(--sl-color-accent);
+  }
+  /* На телефоні — в один ряд: значок над словом, як у застосунках. */
+  @media (max-width: 36rem) {
+    .perekhody {
+      display: grid;
+      grid-auto-flow: column;
+      grid-auto-columns: 1fr;
+      gap: 0.4rem;
+    }
+    .perekhody a {
+      flex-direction: column;
+      justify-content: center;
+      gap: 0.1rem;
+      padding: 0.45rem 0.15rem;
+      font-size: 0.8rem;
+    }
+    .perekhody a span {
+      font-size: 1.35rem;
+    }
+  }
+  /* Зовсім вузький екран: по дві кнопки в ряд, інакше слова не влазять. */
+  @media (max-width: 22rem) {
+    .perekhody {
+      grid-auto-flow: row;
+      grid-template-columns: 1fr 1fr;
+    }
+    .perekhody a {
+      flex-direction: row;
+      gap: 0.4rem;
+      font-size: 0.95rem;
+    }
   }
 </style>

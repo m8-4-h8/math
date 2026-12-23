@@ -1,0 +1,90 @@
+---
+// «Мій клас» угорі головної: клас, який дитина обирала минулого разу, і тема, на якій зупинилась.
+// Новий відвідувач цього блоку не бачить. Записує це src/scripts/mistse.ts.
+import { papkyKlasiv, znachokKlasu } from '../../klasy.mjs';
+
+const baza = import.meta.env.BASE_URL.replace(/\/$/, '');
+const klasy = Object.fromEntries(
+  papkyKlasiv().map(({ papka, nomer }) => [
+    nomer,
+    { znachok: znachokKlasu(nomer), shliakh: `${baza}/${papka}/`, shapka: `var(--dt-h-${((nomer - 1) % 6) + 1})` },
+  ])
+);
+---
+
+<div class="mii not-content" id="mii-klas" hidden>
+  <a class="mii-klas">
+    <span class="mii-znachok" aria-hidden="true"></span>
+    <span>Мій клас: <b class="mii-nomer"></b></span>
+  </a>
+  <a class="mii-tema" hidden>
+    <span aria-hidden="true">▶</span>
+    <span>Продовжити: <b class="mii-nazva"></b></span>
+  </a>
+</div>
+
+{/* Скрипт одразу в сторінці, а не окремим файлом: блок з'являється до першого малювання, і сторінка не стрибає. */}
+<script is:inline define:vars={{ klasy }}>
+  try {
+    const nomer = localStorage.getItem('math-klas');
+    const klas = klasy[nomer];
+    if (klas) {
+      const blok = document.getElementById('mii-klas');
+      const znaity = (k) => blok.querySelector(k);
+      blok.style.setProperty('--shapka', klas.shapka);
+      znaity('.mii-klas').href = klas.shliakh;
+      znaity('.mii-znachok').textContent = klas.znachok;
+      znaity('.mii-nomer').textContent = nomer;
+      const tema = JSON.parse(localStorage.getItem('math-ostanni') || '{}')[nomer];
+      if (tema && String(tema.shliakh).startsWith(klas.shliakh)) {
+        znaity('.mii-tema').href = tema.shliakh;
+        znaity('.mii-nazva').textContent = tema.nazva;
+        znaity('.mii-tema').hidden = false;
+      }
+      blok.hidden = false;
+    }
+  } catch {
+    // Немає доступу до сховища — головна лишається звичайною.
+  }
+</script>
+
+<style>
+  .mii {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-bottom: 1.5rem;
+  }
+  .mii[hidden],
+  .mii a[hidden] {
+    display: none;
+  }
+  .mii a {
+    flex: 1 1 18rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-height: 4rem;
+    padding: 0.6rem 1.25rem;
+    border: 3px solid var(--shapka);
+    border-radius: calc(var(--dt-radius) * 1.2);
+    color: var(--sl-color-white);
+    font-size: 1.2rem;
+    font-weight: 700;
+    line-height: 1.25;
+    text-decoration: none;
+  }
+  .mii b {
+    font-weight: 800;
+  }
+  .mii-klas {
+    background: var(--shapka);
+  }
+  .mii a.mii-klas {
+    color: #fff;
+  }
+  .mii-znachok {
+    font-size: 2rem;
+    line-height: 1;
+  }
+</style>

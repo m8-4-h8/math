@@ -1,0 +1,47 @@
+---
+// Перелік усіх сторінок розділу, який не є класом («Поради», «Як намалювати задачу»): вступ і плитки.
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import PlytkyTem from './PlytkyTem.astro';
+import { storinkyPapky, yakTema } from '../temy';
+
+interface Props {
+  papka: string;
+  nazva: string;
+  opys: string;
+  /** Номер кольору `--dt-N` (1–6). */
+  kolir: number;
+}
+const { papka, nazva, opys, kolir } = Astro.props;
+const temy = (await storinkyPapky(papka)).map(yakTema);
+---
+
+<StarlightPage
+  frontmatter={{
+    title: nazva,
+    description: opys,
+    template: 'splash',
+    // Лише список сторінок: у пошуку він дублював би самі сторінки.
+    pagefind: false,
+  }}
+>
+  <div class="rozdil-storinka not-content" style={`--kolir: var(--dt-${kolir})`}>
+    <p>{opys}</p>
+    <PlytkyTem temy={temy} />
+  </div>
+</StarlightPage>
+
+<script>
+  import { pokazatyZirky } from '../scripts/plytky';
+
+  const storinka = document.querySelector('.rozdil-storinka');
+  if (storinka) pokazatyZirky(storinka);
+</script>
+
+<style>
+  p {
+    max-width: 45rem;
+    margin: 0 0 1.25rem;
+    font-size: 1.0625rem;
+    line-height: 1.6;
+  }
+</style>

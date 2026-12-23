@@ -1,0 +1,79 @@
+---
+// «Що ще тут є» на головній: усе, що не належить до одного класу.
+import { yeStorinka } from '../../klasy.mjs';
+
+const baza = import.meta.env.BASE_URL.replace(/\/$/, '');
+const KARTKY = [
+  { shliakh: 'trenazher', znachok: '🎮', nazva: 'Тренажер', tekst: 'Обери теми й розв\'яжи 10 нових завдань.', kolir: 2 },
+  ...(yeStorinka('prohalyny')
+    ? [{ shliakh: 'prohalyny', znachok: '🔍', nazva: 'Знайди прогалини', tekst: 'Перевір, що забулося з минулих класів.', kolir: 3 }]
+    : []),
+  { shliakh: 'vizualizatsiia-zadach', znachok: '✏️', nazva: 'Як намалювати задачу', tekst: 'Коли не знаєш, з чого почати.', kolir: 5 },
+  { shliakh: 'porady', znachok: '💡', nazva: 'Поради для навчання', tekst: 'Як запам\'ятати надовго й не відволікатися.', kolir: 4 },
+];
+---
+
+<ul class="shche not-content">
+  {
+    KARTKY.map((k) => (
+      <li>
+        <a href={`${baza}/${k.shliakh}/`} style={`--kolir: var(--dt-${k.kolir})`}>
+          <span class="shche-znachok" aria-hidden="true">
+            {k.znachok}
+          </span>
+          <span>
+            <b>{k.nazva}</b>
+            <span class="shche-tekst">{k.tekst}</span>
+          </span>
+        </a>
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  .shche {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+    gap: 0.9rem;
+    margin: 1rem 0 2rem;
+    padding: 0;
+    list-style: none;
+  }
+  .shche li {
+    display: grid;
+    margin: 0;
+  }
+  .shche a {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    padding: 0.9rem 1.1rem;
+    border: 2px solid color-mix(in srgb, var(--kolir) 40%, transparent);
+    border-radius: var(--dt-radius);
+    background: color-mix(in srgb, var(--kolir) 10%, var(--dt-card));
+    color: var(--sl-color-white);
+    line-height: 1.35;
+    text-decoration: none;
+    transition: transform 0.15s ease;
+  }
+  .shche a:hover,
+  .shche a:focus-visible {
+    border-color: var(--kolir);
+    transform: translateY(-2px);
+  }
+  .shche b {
+    display: block;
+    font-size: 1.15rem;
+    font-weight: 800;
+  }
+  .shche-tekst {
+    color: var(--sl-color-gray-2);
+    font-size: 0.95rem;
+  }
+  .shche-znachok {
+    flex: none;
+    font-size: 2.2rem;
+    line-height: 1;
+  }
+</style>

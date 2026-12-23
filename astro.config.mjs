@@ -6,7 +6,7 @@ import rehypeKatex from 'rehype-katex';
 import { unified } from '@astrojs/markdown-remark';
 import rehypePoshukFormul from './src/poshuk-formul.mjs';
 import rehypePerenosyFormul from './src/perenosy-formul.mjs';
-import { meniuKlasu, papkyKlasiv, znachokKlasu } from './src/klasy.mjs';
+import { yeStorinka, meniuKlasu, papkyKlasiv, znachokKlasu } from './src/klasy.mjs';
 
 export default defineConfig({
   site: 'https://m8-4-h8.github.io',
@@ -54,8 +54,11 @@ export default defineConfig({
       // нова папка = новий клас, новий .md/.mdx файл у ній = нова тема.
       // Групи згорнуті, тож меню коротке; група з відкритою темою розгортається сама.
       // Якщо теми класу мають поле `rozdil`, усередині класу є ще й розділи, як у підручнику.
+      // Тут — повне меню; на кожній сторінці src/meniu.ts лишає з нього тільки свій клас.
+      routeMiddleware: './src/meniu.ts',
       sidebar: [
         { label: '🎮 Тренажер', link: '/trenazher/' },
+        ...(yeStorinka('prohalyny') ? [{ label: '🔍 Знайди прогалини', link: '/prohalyny/' }] : []),
         ...papkyKlasiv().map(({ papka, nomer }) => ({
           label: `${znachokKlasu(nomer)} ${nomer} клас`,
           collapsed: true,

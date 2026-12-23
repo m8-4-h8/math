@@ -122,6 +122,17 @@ h1#_top {
   }
 }
 
+/* Головна: привітання невисоке, щоб класи було видно без гортання. */
+@media (min-width: 50rem) {
+  .hero {
+    grid-template-columns: 1fr 13rem;
+    padding-block: 1.5rem 0.5rem;
+  }
+  .hero h1 {
+    font-size: 2.75rem;
+  }
+}
+
 /* ===== Телефон ===== */
 
 /* Місце під велику кнопку «Теми» в шапці (див. components/starlight/MobileMenuToggle). */
@@ -163,6 +174,9 @@ h1#_top {
   #starlight__sidebar summary {
     min-height: 2.75rem;
   }
+  #starlight__sidebar a {
+    padding-block: 0.65rem;
+  }
 
   /* Таблиці щільніші, щоб частіше влазили в ширину екрана. */
   .sl-markdown-content table:not(:where(.not-content *)) {
@@ -183,18 +197,29 @@ h1#_top {
     padding: 0.75rem 0.6rem;
   }
 
-  /* Головна: сова менша, щоб кнопки й класи було видно одразу. */
+  /* Головна: сова маленька й поруч із привітанням, щоб усі класи було видно без гортання. */
   .hero {
-    padding-block: 1rem;
-    gap: 1rem;
+    grid-template-columns: 5.5rem 1fr;
+    gap: 0.9rem;
+    padding-block: 0.5rem 0;
   }
   .hero > img {
-    max-width: 9rem;
-    max-height: 9rem;
-    margin-inline: auto;
+    width: 100%;
+  }
+  .hero .stack,
+  .hero .copy {
+    align-items: flex-start;
+    text-align: start;
+  }
+  .hero .copy {
+    gap: 0.4rem;
+  }
+  .hero h1 {
+    font-size: 1.5rem;
   }
   .hero .tagline {
-    font-size: 1.05rem;
+    font-size: 1rem;
+    line-height: 1.4;
   }
 }
 
