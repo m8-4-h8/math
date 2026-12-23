@@ -10,19 +10,25 @@ const yakHast = (v: Node): object => {
   return { type: 'element', tagName: e.localName, properties, children: [...e.childNodes].map(yakHast) };
 };
 
-/** HTML формули (katex.renderToString) → той самий HTML з рамками навколо шматків, які не рвуться. */
-export function bezRozryviv(formula: string) {
+const ramka = (bloky: Element[]) => {
+  const r = document.createElement('span');
+  r.className = 'formula-znak';
+  bloky[0].before(r);
+  r.append(...bloky);
+};
+
+/**
+ * HTML формули (katex.renderToString) → той самий HTML з рамками навколо шматків, які не рвуться. Коли після формули стоїть
+ * одиниця чи розділовий знак (`zi_znakom`), останній шматок теж беремо в рамку: інакше «см» переходить на новий рядок сама.
+ */
+export function bezRozryviv(formula: string, zi_znakom = false) {
   const shablon = document.createElement('template');
   shablon.innerHTML = formula;
   for (const html of shablon.content.querySelectorAll('.katex-html')) {
     const bloky = [...html.children];
     if (!bloky.every((b) => b.classList.contains('katex-base'))) continue;
     for (const hrupa of hrupyBlokiv(bloky.map(yakHast)) as number[][]) {
-      if (hrupa.length < 2) continue;
-      const ramka = document.createElement('span');
-      ramka.className = 'formula-znak';
-      bloky[hrupa[0]].before(ramka);
-      ramka.append(...hrupa.map((i) => bloky[i]));
+      if (hrupa.length > 1 || (zi_znakom && hrupa.at(-1) === bloky.length - 1)) ramka(hrupa.map((i) => bloky[i]));
     }
   }
   return shablon.innerHTML;

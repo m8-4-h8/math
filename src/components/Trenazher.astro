@@ -141,9 +141,10 @@ const RIVNI = [
 <script>
   import { salut } from '../scripts/zirky';
   import { pravylno } from '../scripts/perevirka';
-  import { nerozryvno } from '../scripts/nerozryvno';
+  import { nerozryvno, vyrazBezRozryviv } from '../scripts/nerozryvno';
   import { bezRozryviv } from '../scripts/formuly';
   import { ODYNYTSIA } from '../odynytsi.mjs';
+  import { prykleity } from '../perenosy-formul.mjs';
   import { shukane, stvorytyVypadok, type Henerator, type Riven, type TrenZavdannia } from '../trenazhery/dopomoha';
 
   const KILKIST = 10;
@@ -162,7 +163,7 @@ const RIVNI = [
   // «64°» — градус пишемо впритул, решту одиниць — через пробіл: «12 см».
   const odynytsi = (o?: string) => (o ? (o.startsWith('°') ? '' : ' ') + ekran(o) : '');
   const ekran = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
-  const PISLIA_FORMULY = new RegExp(`^(?: (?:${ODYNYTSIA}|%))?[,.;:!?)»]*`, 'u');
+  const PISLIA_FORMULY = new RegExp(`^(?: (?:${ODYNYTSIA}|%))?[,.;:!?)»…]*`, 'u');
   // `abzats` — звичайний текст (умова, підказка, розв'язок): короткі вирази в ньому не рвуться (див. nerozryvno.ts).
   function html(tekst: string, abzats = false) {
     const chastyny = tekst.split(/(\$[^$]+\$)/);
@@ -174,16 +175,15 @@ const RIVNI = [
         rezultat += ekran(abzats ? nerozryvno(chastyna) : chastyna).replace(/\n/g, '<br />');
         continue;
       }
-      const formula = bezRozryviv(katex.renderToString(chastyna.slice(1, -1), { throwOnError: false }));
-      // Одиниця, кома чи крапка одразу після формули не переходить сама на новий рядок: формула KaTeX — окремий блок, і
-      // браузер може розірвати рядок після нього. Невидимий «з'єднувач слів» (U+2060) забороняє цей розрив, але
-      // вирівнювання рядків (text-wrap: balance) його не зважає, тому формулу зі знаком беремо ще й в одну рамку.
+      // Одиниця, кома чи крапка одразу після формули не переходить сама на новий рядок: беремо їх з формулою в рамку без
+      // переносів (.formula-znak, dytiacha-tema.css). Довга формула всередині рамки все одно переноситься після «=».
       const znak = (chastyny[i + 1] ?? '').match(PISLIA_FORMULY)?.[0];
+      const formula = bezRozryviv(katex.renderToString(chastyna.slice(1, -1), { throwOnError: false }), Boolean(znak));
       if (!znak) {
         rezultat += formula;
         continue;
       }
-      rezultat += `<span class="tren-zviazka">${formula}\u2060${ekran(znak.replace(/^ /, '\u00a0'))}</span>`;
+      rezultat += `<span class="formula-znak">${formula}${ekran(prykleity(znak))}</span>`;
       chastyny[i + 1] = chastyny[i + 1].slice(znak.length);
     }
     return rezultat;
@@ -370,7 +370,7 @@ const RIVNI = [
         malunokEl.hidden = !z.malunok;
         pytanniaEl.innerHTML = z.pytannia ? html(z.pytannia, true) : '';
         pytanniaEl.hidden = !z.pytannia;
-        vyrazEl.innerHTML = z.vyraz ? html(z.vyraz) : '';
+        vyrazEl.innerHTML = z.vyraz ? html(vyrazBezRozryviv(z.vyraz)) : '';
         vyrazEl.hidden = !z.vyraz;
         vidhuk.textContent = '';
         vidhuk.classList.remove('dobre', 'pohano', 'pidkazka');
@@ -750,10 +750,6 @@ const RIVNI = [
     font-size: 1.15rem;
     font-weight: 700;
     text-wrap: balance;
-  }
-  /* Формула з одиницею чи розділовим знаком після неї — одна рамка (див. html()). Довга переноситься всередині рамки. */
-  :global(.tren-zviazka) {
-    display: inline-block;
   }
   /* У вузьких кнопках-варіантах формула може переноситися після будь-якого знака. */
   :global(.tren-variant .formula-znak) {

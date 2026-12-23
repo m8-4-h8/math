@@ -3,7 +3,7 @@
 // важко, тому блоки, які мають стояти разом, беремо в рамки .formula-znak (у них немає переносів, див. dytiacha-tema.css):
 //   — коротка формула («BL = 6») не рветься зовсім;
 //   — довша переноситься після «=», «<» і подібних знаків; завеликий шматок — ще й після «+» та «−», потім після «·»;
-//   — одиниця («16 см»), крапка, кома, дужка чи лапка лишаються поруч із формулою.
+//   — одиниця («16 см»), крапка, кома, дужка, лапка чи літера варіанта («Б) …») лишаються поруч із формулою.
 // У звичайному тексті так само не рвемо «16 см» і «(у см)». Простий текст у завданнях — scripts/nerozryvno.ts.
 import { ODYNYTSIA } from './odynytsi.mjs';
 
@@ -105,33 +105,39 @@ const zhrupuvaty = (html, mezha) => {
 
 // ——— Сусіди формули й звичайний текст ———
 // Що тримаємо разом з формулою: після неї — одиниця («16 см», «60 км/год», «25 %») і розділові знаки, лапка чи дужка;
-// перед нею — дужка чи лапка.
+// перед нею — дужка, лапка чи літера варіанта («Б) 5 · 3»).
 const PISLIA = new RegExp(`^(?:[ \\u00a0\\n](?:${ODYNYTSIA}|%))?[,.;:!?)»…]*`, 'u');
-const PERED = /[(«]+$/;
+const PERED = /(?:(?<!\S)[А-Г]\)\s)?[(«]*$/u;
+/** Знак після формули: пробіл перед одиницею — нерозривний, а перед «…» — невидимий «з'єднувач слів», бо саме перед нею
+ *  браузер рве рядок навіть у рамці. */
+export const prykleity = (znak) => znak.replace(/^\s/, '\u00a0').replace(/^…/, '\u2060…');
 const CHYSLO_Z_ODYNYTSEIU = new RegExp(`(?<=\\d) (?=${ODYNYTSIA}|%)`, 'gu');
 const U_ODYNYTSIAKH = new RegExp(`\\(([ув]) (?=${ODYNYTSIA}\\))`, 'gu');
+/** Літера варіанта не лишається в кінці рядка без свого варіанта, а ⭐ не переходить на новий рядок сама. */
+const MITKA_CHY_ZIRKA = /(?<=(?<!\S)[А-Г]\))\s|\s(?=⭐)/gu;
 // Заголовки не чіпаємо: з їхнього тексту складаються адреси-якорі.
 const BEZ_ZMIN = new Set(['h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'code', 'pre', 'script', 'style']);
 
 export default function rehypePerenosyFormul() {
-  const obiity = (vuzol, blok = false) => {
+  const obiity = (vuzol, mezha = SHMATOK.riadok) => {
     if (maKlas(vuzol, 'katex')) {
       for (const html of vuzol.children.filter((d) => maKlas(d, 'katex-html'))) {
         podilytyPerelik(html);
-        zhrupuvaty(html, blok ? SHMATOK.blok : SHMATOK.riadok);
+        zhrupuvaty(html, mezha);
       }
       return;
     }
     if (!vuzol.children) return;
     const dity = [];
     vuzol.children.forEach((d, i) => {
-      if (d.type === 'text' && !BEZ_ZMIN.has(vuzol.tagName)) d.value = d.value.replace(CHYSLO_Z_ODYNYTSEIU, '\u00a0').replace(U_ODYNYTSIAKH, '($1\u00a0');
-      obiity(d, maKlas(vuzol, 'katex-display'));
+      if (d.type === 'text' && !BEZ_ZMIN.has(vuzol.tagName)) d.value = d.value.replace(CHYSLO_Z_ODYNYTSEIU, '\u00a0').replace(U_ODYNYTSIAKH, '($1\u00a0').replace(MITKA_CHY_ZIRKA, '\u00a0');
+      const [poperednii, nastupnyi] = [dity.at(-1), vuzol.children[i + 1]];
+      const pered = maKlas(d, 'katex') && poperednii?.type === 'text' ? poperednii.value.match(PERED)[0] : '';
+      const pislia = maKlas(d, 'katex') && nastupnyi?.type === 'text' ? nastupnyi.value.match(PISLIA)[0] : '';
+      // «Б) » чи дужка перед формулою теж займає місце в рядку, тож шматки формули тоді коротші.
+      obiity(d, maKlas(vuzol, 'katex-display') ? SHMATOK.blok : SHMATOK.riadok - shyryna({ type: 'text', value: pered }));
       // Браузер може розірвати рядок до чи після кожного блока формули, навіть біля нерозривного пробілу. Тому рамка
       // потрібна і формулі з «сусідами», і останньому її шматку.
-      const [poperednii, nastupnyi] = [dity.at(-1), vuzol.children[i + 1]];
-      const pered = maKlas(d, 'katex') && poperednii?.type === 'text' ? (poperednii.value.match(PERED)?.[0] ?? '') : '';
-      const pislia = maKlas(d, 'katex') && nastupnyi?.type === 'text' ? nastupnyi.value.match(PISLIA)[0] : '';
       if (!pered && !pislia) {
         dity.push(d);
         return;
@@ -141,7 +147,7 @@ export default function rehypePerenosyFormul() {
       const tekstVuzol = (value) => (value ? [{ type: 'text', value }] : []);
       const html = d.children.find((x) => maKlas(x, 'katex-html'));
       if (html && pislia && !maKlas(html.children.at(-1), 'formula-znak')) html.children.push(ramka([html.children.pop()]));
-      dity.push(ramka([...tekstVuzol(pered), d, ...tekstVuzol(pislia.replace(/^\s/, '\u00a0'))]));
+      dity.push(ramka([...tekstVuzol(pered), d, ...tekstVuzol(prykleity(pislia))]));
     });
     vuzol.children = dity;
   };
