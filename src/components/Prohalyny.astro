@@ -1,0 +1,617 @@
+---
+// Сторінка «Знайди прогалини»: дитина обирає кілька класів і або проходить тест, який показує, у яких темах
+// прогалини, або просто повторює теми цих класів упереміш. Результати складаються в карту тем; слабкі теми можна
+// одразу потренувати. Нові класи, теми й генератори з'являються тут самі.
+//
+// Завдання показує <Trenazher zovni>, теми для гри й стан кожної теми рахує src/scripts/karta-znan.ts, а варіанти
+// відповіді складає src/trenazhery/varianty.ts.
+import { getCollection } from 'astro:content';
+import Trenazher from './Trenazher.astro';
+import { znachokKlasu } from '../klasy.mjs';
+
+const zTrenazherom = new Set(Object.keys(import.meta.glob('../trenazhery/*-klas/*.ts')).map((k) => k.replace('../trenazhery/', '').replace(/\.ts$/, '')));
+const storinky = (await getCollection('docs', ({ id }) => zTrenazherom.has(id))).sort(
+  (a, b) => parseInt(a.id, 10) - parseInt(b.id, 10) || (a.data.sidebar.order ?? Infinity) - (b.data.sidebar.order ?? Infinity),
+);
+const klasy = [...new Set(storinky.map((s) => parseInt(s.id, 10)))];
+// Тем кілька сотень, тож у сторінку кладемо їх коротко: { "5": { "1. Натуральні числа": [["slug", "Назва", "🔢"], …] } }.
+const dani: Record<string, Record<string, [string, string, string][]>> = {};
+for (const { id, data } of storinky) {
+  const [papka, slug] = id.split('/');
+  ((dani[parseInt(papka, 10)] ??= {})[data.rozdil ?? ''] ??= []).push([slug, data.title, data.ikonka || '📘']);
+}
+const RIVNI = [
+  { kod: 1, ikonka: '🐣', nazva: 'Легко' },
+  { kod: 2, ikonka: '🦊', nazva: 'Середньо' },
+  { kod: 3, ikonka: '🦁', nazva: 'Складно' },
+];
+---
+
+<math-prohalyny class="pro not-content" data-temy={JSON.stringify(dani)} data-baza={import.meta.env.BASE_URL.replace(/\/$/, '')} data-pagefind-ignore>
+  <Trenazher zovni>
+    <div slot="start">
+      <p class="pro-pidpys" id="pro-klasy">Які класи беремо?</p>
+      <div class="pro-vybir pro-klasy" role="group" aria-labelledby="pro-klasy">
+        {
+          klasy.map((n) => (
+            <button type="button" class="pro-knopka" data-klas={n} aria-pressed="false">
+              <span aria-hidden="true">{znachokKlasu(n)}</span> {n} клас
+            </button>
+          ))
+        }
+      </div>
+      <p class="pro-pidpys" id="pro-rezhym">Що робимо?</p>
+      <div class="pro-vybir pro-rezhymy" role="group" aria-labelledby="pro-rezhym" data-pole="rezhym">
+        <button type="button" class="pro-knopka" data-znach="test"><span aria-hidden="true">🔍</span> Шукаємо прогалини</button>
+        <button type="button" class="pro-knopka" data-znach="povtorennia"><span aria-hidden="true">🔁</span> Просто повторюємо</button>
+      </div>
+      <p class="pro-opys" aria-live="polite"></p>
+      <div data-lyshe="test">
+        <div class="pro-dva">
+          <div>
+            <p class="pro-pidpys" id="pro-vidpovidi">Відповіді</p>
+            <div class="pro-vybir" role="group" aria-labelledby="pro-vidpovidi" data-pole="vidpovidi">
+              <button type="button" class="pro-knopka mala" data-znach="varianty"><span aria-hidden="true">🔘</span> Обираю</button>
+              <button type="button" class="pro-knopka mala" data-znach="pole"><span aria-hidden="true">✍️</span> Вписую</button>
+            </div>
+          </div>
+          <div>
+            <p class="pro-pidpys" id="pro-skilky">Скільки тем</p>
+            <div class="pro-vybir" role="group" aria-labelledby="pro-skilky" data-pole="skilky">
+              {[10, 20, 30].map((n) => <button type="button" class="pro-knopka mala" data-znach={n}>{n}</button>)}
+            </div>
+          </div>
+        </div>
+      </div>
+      <div data-lyshe="povtorennia">
+        <p class="pro-pidpys" id="pro-riven">Рівень</p>
+        <div class="pro-vybir pro-rivni" role="group" aria-labelledby="pro-riven" data-pole="riven">
+          {
+            RIVNI.map(({ kod, ikonka, nazva }) => (
+              <button type="button" class="pro-knopka" data-znach={kod}>
+                <span aria-hidden="true">{ikonka}</span> {nazva}
+              </button>
+            ))
+          }
+        </div>
+      </div>
+      <button type="button" class="pro-holovna pro-pochaty">Почати</button>
+    </div>
+
+    <div slot="kinets">
+      <div class="pro-pidsumok"></div>
+      <div class="pro-dii">
+        <button type="button" class="pro-holovna" data-diia="trenuvannia"></button>
+        <button type="button" class="pro-holovna druha" data-diia="shche"></button>
+        <button type="button" class="pro-tykha" data-diia="nazad">⚙️ Обрати інші класи</button>
+      </div>
+    </div>
+  </Trenazher>
+
+  <section class="pro-karta" aria-labelledby="pro-karta" hidden>
+    <h2 id="pro-karta"></h2>
+    <div class="pro-smuha" aria-hidden="true">
+      <span class="znaiu"></span><span class="povtoryty"></span><span class="prohalyna"></span>
+    </div>
+    <p class="pro-lichylnyk"></p>
+    <div class="pro-spysky"></div>
+    <div class="pro-dii">
+      <button type="button" class="pro-holovna" data-diia="trenuvannia"></button>
+    </div>
+    <p class="pro-sterty">
+      <button type="button" class="pro-tykha" data-diia="sterty">Стерти карту цих класів</button>
+      <span hidden>
+        Точно стерти?
+        <button type="button" class="pro-tykha" data-diia="tak">Так, стерти</button>
+        <button type="button" class="pro-tykha" data-diia="ni">Ні</button>
+      </span>
+    </p>
+  </section>
+</math-prohalyny>
+
+<script>
+  import { mnozh, skilky, stvorytyVypadok, type Riven } from '../trenazhery/dopomoha';
+  import {
+    chytatyKartu,
+    novyiStan,
+    planTrenuvannia,
+    slabkiTemy,
+    stertyKartu,
+    temyDliaPovtorennia,
+    temyDliaTestu,
+    zapamiataty,
+    type Karta,
+    type Stan,
+    type TemaKarty,
+    type Vidpovid,
+  } from '../scripts/karta-znan';
+  import type { Hra, TemaHry, TrenazherElement, VidpovidNaKrok } from '../scripts/hra';
+
+  const KLUCH = 'math-prohalyny';
+  const ZAVDAN = 10; // у повторенні й тренуванні, як у всіх тренажерах
+  const TRENUVATY_ZA_RAZ = 5; // тем у planTrenuvannia
+
+  interface Tema extends TemaHry, TemaKarty {
+    ikonka: string;
+  }
+  type Diia = 'test' | 'povtorennia' | 'trenuvannia';
+  interface Nalashtuvannia {
+    klasy: number[];
+    rezhym: 'test' | 'povtorennia';
+    vidpovidi: 'varianty' | 'pole';
+    skilky: string;
+    riven: string;
+  }
+
+  const NAZVY: Record<Stan, { ikonka: string; nazva: string }> = {
+    prohalyna: { ikonka: '🔴', nazva: 'Прогалини: почни з них' },
+    povtoryty: { ikonka: '🟡', nazva: 'Варто повторити' },
+    znaiu: { ikonka: '✅', nazva: 'Знаєш' },
+  };
+  const tem = (n: number) => skilky(n, 'тема', 'теми', 'тем');
+  // [5, 6, 7] → «5, 6 і 7 класи».
+  const nazvaKlasiv = (n: number[]) => `${n.length > 1 ? `${n.slice(0, -1).join(', ')} і ${n.at(-1)}` : n[0]} ${n.length > 1 ? 'класи' : 'клас'}`;
+
+  function el<K extends keyof HTMLElementTagNameMap>(teh: K, klas = '', tekst = '') {
+    const e = document.createElement(teh);
+    e.className = klas;
+    e.textContent = tekst;
+    return e;
+  }
+
+  class MathProhalyny extends HTMLElement {
+    connectedCallback() {
+      const $ = <T extends HTMLElement>(s: string) => this.querySelector<T>(s)!;
+      const vsi = <T extends HTMLElement>(s: string) => [...this.querySelectorAll<T>(s)];
+      const tren = $<TrenazherElement>('math-trenazher');
+      const kartaEl = $('.pro-karta');
+      const baza = this.dataset.baza;
+      const dani: Record<string, Record<string, [string, string, string][]>> = JSON.parse(this.dataset.temy || '{}');
+      const temy: Tema[] = Object.entries(dani).flatMap(([klas, rozdily]) =>
+        Object.entries(rozdily).flatMap(([rozdil, spysok]) =>
+          spysok.map(([slug, nazva, ikonka]) => {
+            const id = `${klas}-klas/${slug}`;
+            return { id, nazva, ikonka, klas: Number(klas), rozdil, shliakh: `${baza}/${id}/` };
+          }),
+        ),
+      );
+
+      // Подвійне натискання: другий дотик влучає вже в наступне завдання, у «Завершити раніше», у «Так, стерти» чи в
+      // посилання, яких дитина ще не бачила. Тож пів секунди після зміни екрана дотики не рахуємо.
+      let zminaEkrana = -Infinity;
+      const ekranZminyvsia = () => (zminaEkrana = performance.now());
+      for (const podiia of ['tren-zavdannia', 'tren-kinets', 'tren-pochatok']) tren.addEventListener(podiia, ekranZminyvsia);
+      this.addEventListener(
+        'click',
+        (e) => {
+          if (performance.now() - zminaEkrana > 500) return;
+          e.preventDefault();
+          e.stopImmediatePropagation();
+        },
+        true,
+      );
+
+      // ——— Налаштування: останній вибір запам'ятовуємо ———
+      const n: Nalashtuvannia = { klasy: [], rezhym: 'test', vidpovidi: 'varianty', skilky: '10', riven: '2' };
+      try {
+        const zberezheni = JSON.parse(localStorage.getItem(KLUCH) || '{}');
+        // Уперше тут: якщо клас дитини відомий з головної, пропонуємо два попередні.
+        const svii = Number(localStorage.getItem('math-klas'));
+        zberezheni.klasy ??= [svii - 2, svii - 1];
+        if (Array.isArray(zberezheni.klasy)) n.klasy = zberezheni.klasy.filter((k: unknown) => temy.some((t) => t.klas === k));
+        for (const pole of ['rezhym', 'vidpovidi', 'skilky', 'riven'] as const)
+          if (this.querySelector(`[data-pole="${pole}"] [data-znach="${CSS.escape(String(zberezheni[pole]))}"]`)) n[pole] = zberezheni[pole];
+      } catch {
+        // Без сховища — просто початкові налаштування.
+      }
+      const obraniTemy = () => temy.filter((t) => n.klasy.includes(t.klas));
+
+      const pokazatyPochatok = () => {
+        const obrani = obraniTemy();
+        const karta = chytatyKartu();
+        vsi('[data-klas]').forEach((b) => b.setAttribute('aria-pressed', String(n.klasy.includes(Number(b.dataset.klas)))));
+        vsi('[data-pole]').forEach((hrupa) =>
+          hrupa.querySelectorAll<HTMLElement>('[data-znach]').forEach((b) =>
+            b.setAttribute('aria-pressed', String(b.dataset.znach === n[hrupa.dataset.pole as 'rezhym'])),
+          ),
+        );
+        vsi('[data-lyshe]').forEach((b) => (b.hidden = b.dataset.lyshe !== n.rezhym));
+        const neperevireno = obrani.filter((t) => !karta[t.id]).length;
+        $('.pro-opys').textContent =
+          n.rezhym === 'povtorennia'
+            ? `${ZAVDAN} завдань з різних тем упереміш, з підказками й розв'язками.`
+            : 'Одна спроба на завдання, без підказок. Не знаєш — так і скажи: здогад лише сховає прогалину.' +
+              (neperevireno && neperevireno < obrani.length ? ` Ще не перевірено ${skilky(neperevireno, 'тему', 'теми', 'тем')}.` : '');
+        const pochaty = $<HTMLButtonElement>('.pro-pochaty');
+        pochaty.disabled = !obrani.length;
+        pochaty.textContent = !obrani.length ? 'Обери хоча б один клас' : n.rezhym === 'test' ? '🔍 Почати тест' : '▶ Почати';
+        pokazatyKartu();
+      };
+      const zminyty = () => {
+        try {
+          localStorage.setItem(KLUCH, JSON.stringify(n));
+        } catch {
+          // Не збереглося — нічого страшного.
+        }
+        pokazatyPochatok();
+      };
+      vsi('[data-klas]').forEach((b) =>
+        b.addEventListener('click', () => {
+          const klas = Number(b.dataset.klas);
+          n.klasy = n.klasy.includes(klas) ? n.klasy.filter((k) => k !== klas) : [...n.klasy, klas].sort((x, y) => x - y);
+          zminyty();
+        }),
+      );
+      vsi('[data-pole] [data-znach]').forEach((b) =>
+        b.addEventListener('click', () => {
+          Object.assign(n, { [b.closest<HTMLElement>('[data-pole]')!.dataset.pole!]: b.dataset.znach });
+          zminyty();
+        }),
+      );
+
+      // ——— Списки тем і карта ———
+      const spysokTem = (stan: Stan, spysok: Tema[]) => {
+        // «Знаєш» згорнуто: важливіше те, що треба повторити.
+        const blok = el(stan === 'znaiu' ? 'details' : 'div', `pro-spysok ${stan}`);
+        blok.append(el(stan === 'znaiu' ? 'summary' : 'p', 'pro-spysok-nazva', `${NAZVY[stan].ikonka} ${NAZVY[stan].nazva} (${spysok.length})`));
+        const ul = el('ul');
+        for (const t of spysok) {
+          const a = el('a');
+          a.href = t.shliakh;
+          const ikonka = el('span', 'pro-ikonka', t.ikonka);
+          ikonka.ariaHidden = 'true';
+          a.append(ikonka, el('span', 'pro-nazva', t.nazva), el('span', 'pro-klas', `${t.klas} клас`));
+          const li = el('li');
+          li.append(a);
+          ul.append(li);
+        }
+        blok.append(ul);
+        return blok;
+      };
+      const spysky = (spysok: Tema[], karta: Karta, stany: Stan[]) =>
+        stany.map((stan) => [stan, spysok.filter((t) => karta[t.id]?.[0] === stan)] as const).filter(([, s]) => s.length).map(([stan, s]) => spysokTem(stan, s));
+
+      const pokazatyKartu = () => {
+        const obrani = obraniTemy();
+        const karta = chytatyKartu();
+        const lichyty = (stan: Stan) => obrani.filter((t) => karta[t.id]?.[0] === stan).length;
+        const perevireno = obrani.filter((t) => karta[t.id]).length;
+        kartaEl.hidden = !perevireno;
+        if (!perevireno) return;
+        $('.pro-karta h2').textContent = `🗺️ Карта тем: ${nazvaKlasiv(n.klasy)}`;
+        for (const stan of Object.keys(NAZVY) as Stan[]) $(`.pro-smuha .${stan}`).style.width = `${(100 * lichyty(stan)) / obrani.length}%`;
+        $('.pro-lichylnyk').textContent =
+          `Перевірено ${perevireno} з ${obrani.length} ${mnozh(obrani.length, 'теми', 'тем', 'тем')}` +
+          (perevireno < obrani.length ? '. Решту тест візьме наступного разу.' : '.');
+        $('.pro-spysky').replaceChildren(...spysky(obrani, karta, ['prohalyna', 'povtoryty', 'znaiu']));
+        pokazatyTrenuvannia(karta);
+        pytatyProStyrannia(false);
+      };
+      const pokazatyTrenuvannia = (karta: Karta) => {
+        const slabkykh = slabkiTemy(obraniTemy(), karta).length;
+        vsi('[data-diia="trenuvannia"]').forEach((b) => {
+          b.hidden = !slabkykh;
+          b.textContent = slabkykh > TRENUVATY_ZA_RAZ ? `🎯 Потренувати ${TRENUVATY_ZA_RAZ} з них` : `🎯 Потренувати ${slabkykh === 1 ? 'цю тему' : 'ці теми'}`;
+        });
+      };
+      const pytatyProStyrannia = (pytaty: boolean) => {
+        $('[data-diia="sterty"]').hidden = pytaty;
+        $('.pro-sterty span').hidden = !pytaty;
+        if (pytaty) ekranZminyvsia();
+      };
+
+      // ——— Гра ———
+      let diia: Diia = 'test';
+      let doHry: Karta = {};
+      let vidpovidi = new Map<string, Vidpovid[]>();
+
+      const hraty = (nova: Diia) => {
+        const obrani = obraniTemy();
+        const karta = chytatyKartu();
+        const r = stvorytyVypadok();
+        const hra: Hra =
+          nova === 'test'
+            ? {
+                plan: temyDliaTestu(obrani, karta, Number(n.skilky), r).map((tema) => ({ tema, riven: 2 })),
+                test: true,
+                varianty: n.vidpovidi === 'varianty',
+              }
+            : nova === 'povtorennia'
+              ? { plan: temyDliaPovtorennia(obrani, ZAVDAN, r).map((tema) => ({ tema, riven: Number(n.riven) as Riven })) }
+              : { plan: planTrenuvannia(obrani, karta, ZAVDAN) };
+        if (!hra.plan.length) return;
+        diia = nova;
+        doHry = karta;
+        vidpovidi = new Map();
+        const knopky = vsi<HTMLButtonElement>('.pro-holovna');
+        knopky.forEach((b) => (b.disabled = true));
+        tren
+          .zapustyty(hra)
+          .then(() => (kartaEl.hidden = true))
+          .finally(() => knopky.forEach((b) => (b.disabled = false)));
+      };
+
+      tren.addEventListener('tren-krok', (e) => {
+        const { id, riven, virno } = (e as CustomEvent<VidpovidNaKrok>).detail;
+        const usi = [...(vidpovidi.get(id) ?? []), { riven, virno }];
+        vidpovidi.set(id, usi);
+        // Записуємо одразу, а не в кінці: якщо закрити сторінку посеред тесту, відповіді не пропадуть.
+        zapamiataty(id, novyiStan(usi, doHry[id]?.[0]));
+      });
+
+      tren.addEventListener('tren-kinets', () => {
+        const karta = chytatyKartu();
+        const buly = temy.filter((t) => vidpovidi.has(t.id));
+        const pidsumok = $('.pro-pidsumok');
+        const pidtiahnuto = buly.filter((t) => doHry[t.id] && doHry[t.id][0] !== 'znaiu' && karta[t.id][0] === 'znaiu');
+        pidsumok.replaceChildren(...spysky(buly, karta, ['prohalyna', 'povtoryty']));
+        if (pidtiahnuto.length) pidsumok.prepend(el('p', 'pro-pidtiahnuto', `🎉 Підтягнуто: ${pidtiahnuto.map((t) => `«${t.nazva}»`).join(', ')}`));
+        const shche = $('[data-diia="shche"]');
+        const neperevireno = obraniTemy().filter((t) => !karta[t.id]).length;
+        shche.hidden = diia === 'trenuvannia';
+        shche.textContent =
+          diia === 'povtorennia'
+            ? '🔁 Ще раз'
+            : neperevireno
+              ? `🔍 Перевірити ще ${skilky(Math.min(neperevireno, Number(n.skilky)), 'тему', 'теми', 'тем')}`
+              : '🔍 Перевірити ще раз';
+        pokazatyKartu();
+        // Поки на карті лише теми цієї гри, вона повторювала б підсумок слово в слово.
+        if (obraniTemy().every((t) => !karta[t.id] || vidpovidi.has(t.id))) kartaEl.hidden = true;
+      });
+
+      this.addEventListener('click', (e) => {
+        const knopka = (e.target as Element).closest<HTMLElement>('[data-diia]');
+        switch (knopka?.dataset.diia) {
+          case 'trenuvannia':
+            hraty('trenuvannia');
+            break;
+          case 'shche':
+            hraty(diia);
+            break;
+          case 'nazad':
+            tren.doPochatku();
+            break;
+          case 'sterty':
+          case 'ni':
+            pytatyProStyrannia(knopka.dataset.diia === 'sterty');
+            break;
+          case 'tak':
+            stertyKartu(obraniTemy().map((t) => t.id));
+            tren.doPochatku();
+        }
+      });
+      $('.pro-pochaty').addEventListener('click', () => hraty(n.rezhym));
+      tren.addEventListener('tren-pochatok', pokazatyPochatok);
+      pokazatyPochatok();
+    }
+  }
+  if (!customElements.get('math-prohalyny')) customElements.define('math-prohalyny', MathProhalyny);
+</script>
+
+<style>
+  .pro {
+    display: block;
+  }
+  .pro [hidden] {
+    display: none !important;
+  }
+  .pro-pidpys {
+    margin: 0 0 0.5rem;
+    font-weight: 700;
+    color: var(--sl-color-gray-3);
+  }
+  .pro-vybir {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.5rem;
+    margin-bottom: 1.25rem;
+  }
+  .pro button {
+    cursor: pointer;
+    font: inherit;
+    font-weight: 800;
+    border: none;
+    border-radius: 999px;
+    transition: transform 0.1s ease;
+  }
+  .pro button:active {
+    transform: translateY(2px);
+  }
+  .pro button:disabled {
+    cursor: default;
+    opacity: 0.6;
+  }
+  .pro-knopka {
+    padding: 0.55rem 1rem;
+    background: var(--sl-color-accent-low);
+    color: var(--sl-color-text-accent);
+    box-shadow: 0 4px 0 var(--dt-card-border);
+  }
+  .pro-knopka.mala {
+    padding: 0.4rem 0.9rem;
+    font-size: 0.95rem;
+  }
+  .pro-knopka[aria-pressed='true'] {
+    background: var(--dt-h-1);
+    color: #fff;
+    box-shadow: 0 4px 0 color-mix(in srgb, var(--dt-h-1) 60%, #000);
+  }
+  .pro-opys {
+    max-width: 32rem;
+    margin: -0.4rem auto 1.25rem;
+    color: var(--sl-color-gray-3);
+    font-size: 0.95rem;
+    text-wrap: balance;
+  }
+  .pro-dva {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    column-gap: 2.5rem;
+  }
+  .pro-holovna {
+    padding: 0.8rem 1.6rem;
+    font-size: 1.15rem !important;
+    background: var(--dt-h-2);
+    color: #fff;
+    box-shadow: 0 5px 0 color-mix(in srgb, var(--dt-h-2) 60%, #000);
+  }
+  .pro-holovna.druha {
+    background: var(--dt-h-1);
+    box-shadow: 0 5px 0 color-mix(in srgb, var(--dt-h-1) 60%, #000);
+  }
+  .pro-tykha {
+    padding: 0.4rem 0.8rem;
+    background: transparent;
+    color: var(--sl-color-text-accent);
+    font-weight: 700 !important;
+    text-decoration: underline dotted;
+  }
+  .pro-dii {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 0.9rem;
+    margin: 1.25rem 0;
+  }
+
+  /* ——— Карта тем ——— */
+  .pro-karta {
+    margin: 1.5rem 0;
+    padding: 1.25rem 1.5rem;
+    border: 2px solid var(--dt-card-border);
+    border-radius: calc(var(--dt-radius) * 1.3);
+    background: var(--dt-card);
+    box-shadow: var(--dt-shadow);
+  }
+  .pro-karta h2 {
+    margin: 0 0 0.75rem;
+    font-size: 1.35rem;
+    font-weight: 800;
+    color: var(--sl-color-white);
+  }
+  .pro-smuha {
+    display: flex;
+    height: 0.9rem;
+    overflow: hidden;
+    border-radius: 999px;
+    background: var(--dt-card-border);
+  }
+  .pro-smuha .znaiu {
+    background: var(--dt-ok);
+  }
+  .pro-smuha .povtoryty {
+    background: var(--dt-6);
+  }
+  .pro-smuha .prohalyna {
+    background: var(--dt-err);
+  }
+  .pro-lichylnyk {
+    margin: 0.5rem 0 0;
+    color: var(--sl-color-gray-3);
+    font-size: 0.95rem;
+  }
+  .pro-sterty {
+    margin: 0;
+    font-size: 0.9rem;
+    text-align: center;
+  }
+
+  /* Списки тем створює скрипт, тож стилі для них — глобальні всередині компонента. */
+  .pro :global(.pro-spysok) {
+    margin-top: 1.1rem;
+    text-align: start;
+  }
+  .pro :global(.pro-spysok-nazva) {
+    margin: 0 0 0.5rem;
+    font-weight: 800;
+    color: var(--sl-color-white);
+  }
+  .pro :global(summary.pro-spysok-nazva) {
+    cursor: pointer;
+  }
+  .pro :global(.pro-spysok ul) {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+    gap: 0.45rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .pro :global(.pro-spysok a) {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    height: 100%;
+    padding: 0.5rem 0.8rem;
+    border: 2px solid var(--dt-card-border);
+    border-inline-start: 6px solid var(--kolir);
+    border-radius: 0.9rem;
+    background: var(--sl-color-bg);
+    color: var(--sl-color-white);
+    font-weight: 700;
+    line-height: 1.3;
+    text-decoration: none;
+  }
+  .pro :global(.pro-spysok a:hover) {
+    border-color: var(--kolir);
+  }
+  .pro :global(.pro-spysok.prohalyna) {
+    --kolir: var(--dt-err);
+  }
+  .pro :global(.pro-spysok.povtoryty) {
+    --kolir: var(--dt-6);
+  }
+  .pro :global(.pro-spysok.znaiu) {
+    --kolir: var(--dt-ok);
+  }
+  .pro :global(.pro-klas) {
+    flex: none;
+    margin-inline-start: auto;
+    color: var(--sl-color-gray-3);
+    font-size: 0.85rem;
+  }
+  .pro :global(.pro-pidtiahnuto) {
+    margin: 0;
+    font-weight: 700;
+    color: var(--dt-ok);
+  }
+
+  /* ——— Телефон ——— */
+  @media (max-width: 36rem) {
+    .pro-klasy,
+    .pro-rivni {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+    }
+    .pro-klasy .pro-knopka,
+    .pro-rivni .pro-knopka {
+      padding-inline: 0.25rem;
+      font-size: 0.95rem;
+    }
+    /* Як у звичайному тренажері: тваринка над словом, щоб три плитки були однакові. */
+    .pro-rivni .pro-knopka {
+      display: grid;
+      justify-items: center;
+      border-radius: 1rem !important;
+      line-height: 1.3;
+    }
+    .pro-rezhymy {
+      display: grid;
+    }
+    .pro-dva {
+      column-gap: 1.25rem;
+    }
+    .pro-holovna {
+      width: 100%;
+      max-width: 20rem;
+      padding-inline: 0.75rem;
+    }
+    .pro-karta {
+      padding: 1.1rem 0.85rem;
+    }
+  }
+</style>

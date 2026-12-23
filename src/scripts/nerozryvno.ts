@@ -25,6 +25,8 @@ const PERED_TYRE = / (?=— )/g;
 const PERED_ZNACHKOM = / (?=[✓✗⭐])/g;
 // «Б) 24 : tg 50°», «2) 5 + 3 = 8»: літера чи номер стоїть поруч зі своїм виразом.
 const MITKA = /(?<=(?:^|[ \n])[А-Га-г1-9]\)) /gu;
+// «км/год»: після «/» браузер рве рядок.
+const NA = /(?<=\p{L}\/)(?=\p{L})/gu;
 // Короткі дужки з дією: «(10 + 12)».
 const DUZHKY = /\([^()\n]{1,5} [+−·:] [^()\n]{1,5}\)/gu;
 // Де можна перенести — одразу після знака, від найкращого місця до найгіршого: після «=», далі після «+» чи «−» і після «·»,
@@ -57,6 +59,7 @@ export const nerozryvno = (tekst: string) =>
       .replace(U_SLOVI, '\u00a0')
       .replace(KLAS, '\u00a0')
       .replace(DEFIS, '\u2060')
+      .replace(NA, '\u2060')
       .replace(DUZHKY, zliplyty)
       .replace(VYRAZ, (v) => skleity(v, SHMATOK.tekst)),
   )
