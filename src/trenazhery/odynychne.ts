@@ -1,10 +1,13 @@
 // Малюнки одиничного кола (10 клас, тригонометрія): поворот точки A(1; 0) на будь-який кут — спіраль зі стрілкою показує
 // напрям і повні оберти; координати точки кольорами (синя — cos α, помаранчева — sin α); дзеркальна точка для −α; точка на
 // клітинках, з яких читаємо координати; радіуси нитки, намотані на обід (радіани); головні кути у градусах і радіанах; знаки
-// по чвертях. Беруть і компоненти (OdynychneKolo, NytkaNaKoli, KoloKutiv, ZnakyChvertei), і тренажери.
+// по чвертях; дві точки кола з тим самим синусом чи косинусом; той самий трикутник у трьох розмірах (1 + tg²α = 1/cos²α);
+// формули зведення: трикутник кута 180° ± α — дзеркальний, а кута 90° ± α — «лежить на боці», тож катети міняються.
+// Беруть і компоненти (OdynychneKolo, NytkaNaKoli, KoloKutiv, ZnakyChvertei, DviTochkyKola, TryTrykutnyky, ZvedenniaNaKoli),
+// і тренажери.
 // Файл не є генератором: генератори лежать у `<N>-klas/`.
 import { skilky } from './dopomoha.ts';
-import { chvert, naKoli, RYMSKI, tekstPi, type Fn } from './tochni.ts';
+import { chvert, naKoli, nazvaKuta, RYMSKI, tekstPi, zvesty, type Fn, type KutZvedennia } from './tochni.ts';
 
 const W = 344;
 const CX = W / 2;
@@ -328,4 +331,215 @@ export function kolesoOhliadu(o: { kut: number; R: string; H: string; opys: stri
   s += `<circle cx="${CX + r}" cy="${cy}" r="6.5" fill="var(--ill-ink)"/>` + napys(CX + r + 12, cy + (by < cy ? 18 : -8), 'A', { yakir: 'start', rozmir: 14 });
   s += `<rect x="${r1(bx - 10)}" y="${r1(by - 8)}" width="20" height="16" rx="5" fill="var(--ill-4)"/>` + napys(...tochka(cy + 5, k, r + 21), 'B', { rozmir: 14 });
   return svg(zemlia + 8, o.opys, s);
+}
+
+/** Число для підпису: −0,8. Корінь округлюємо до сотих. */
+const zap = (v: number) => String(Math.round(v * 100) / 100 || 0).replace('.', ',').replace('-', '−');
+
+/**
+ * Дві точки кола з однаковим синусом (пряма y = v) або косинусом (пряма x = v). Друга координата в них протилежна, тож за
+ * одним числом не вгадаєш, котра з двох: потрібна чверть. При v = ±1 точка одна.
+ */
+export function dviTochky(f: 'sin' | 'cos', v: number, opys: string): string {
+  const d = Math.sqrt(Math.max(0, 1 - v * v));
+  const zSynusa = f === 'sin';
+  let s = osi(CY, H);
+  s += napys(W - 8, CY - 10, 'x', { zhyrnyi: false, kursyv: true, rozmir: 14 }) + napys(CX + 13, 18, 'y', { zhyrnyi: false, kursyv: true, rozmir: 14 });
+  s += `<circle cx="${CX}" cy="${CY}" r="${R}" fill="none" stroke="var(--ill-line)" stroke-width="2"/>`;
+  const [px, py] = [CX + v * R, CY - v * R];
+  s += zSynusa ? liniia(18, py, W - 18, py, 'var(--ill-2)', 2, '7 5') : liniia(px, px > CX + 4 && px < CX + 22 ? 23 : 14, px, H - 8, 'var(--ill-1)', 2, '7 5'); // при 0,1 — нижче від назви осі y
+  const tochky: [number, number, string][] = zSynusa ? [[d, v, 'var(--ill-4)'], [-d, v, 'var(--ill-3)']] : [[v, d, 'var(--ill-4)'], [v, -d, 'var(--ill-3)']];
+  if (!d) tochky.pop();
+  for (const [x, y] of tochky) s += liniia(CX, CY, CX + x * R, CY - y * R, 'var(--ill-ink)', 2);
+  // Катети: сині — уздовж осі x (косинус), помаранчеві — вздовж осі y (синус).
+  for (const [x, y] of tochky) {
+    const [bx, by] = [CX + x * R, CY - y * R];
+    if (Math.abs(x) > 0.02) s += liniia(CX, CY, bx, CY, 'var(--ill-1)', 5);
+    if (Math.abs(y) > 0.02) s += liniia(bx, CY, bx, by, 'var(--ill-2)', 4);
+  }
+  const muted = { kolir: 'var(--ill-muted)', rozmir: 12, zhyrnyi: false };
+  const livoO = zSynusa || v >= 0;
+  // Коли точки близько до осі y, місце під O займають числа.
+  if (!zSynusa || !d || d >= 0.5) s += napys(CX + (livoO ? -6 : 6), v >= 0 || !zSynusa ? CY + 16 : CY - 7, 'O', { ...muted, yakir: livoO ? 'end' : 'start' });
+  if (d) {
+    if (zSynusa) {
+      // Числа під віссю x, коли точки вгорі, і над нею, коли внизу.
+      const yT = v >= 0 ? CY + 19 : CY - 10;
+      for (const z of [1, -1]) s += napys(CX + (z * d * R) / 2 + (d < 0.5 ? z * 11 : 0), yT, zap(z * d), { kolir: 'var(--ill-1)', rozmir: 15 });
+    } else {
+      const zboku = v >= 0 ? 1 : -1;
+      for (const z of [1, -1]) s += napys(px + zboku * 9, CY - (z * Math.max(d * R, 30)) / 2 + 5, zap(z * d), { kolir: 'var(--ill-2)', rozmir: 15, yakir: zboku > 0 ? 'start' : 'end' });
+    }
+  }
+  if (v) {
+    // Відоме число: для синуса — над прямою біля осі y (біля верху чи низу кола — праворуч, там вільно), для косинуса — під віссю x.
+    const zboku = v > 0 ? 1 : -1;
+    if (zSynusa) s += Math.abs(v) < 0.75 ? napys(CX + 8, py - 8 * zboku + (v > 0 ? 0 : 11), zap(v), { kolir: 'var(--ill-2)', rozmir: 15, yakir: 'start' }) : napys(W - 20, py + (v > 0 ? -8 : 19), zap(v), { kolir: 'var(--ill-2)', rozmir: 15, yakir: 'end' });
+    else if (Math.abs(v) > 0.35) s += napys(CX + (v * R) / 2 + 4 * zboku, CY + 19, zap(v), { kolir: 'var(--ill-1)', rozmir: 15 });
+    else s += napys(px + zboku * 9, CY + 19, zap(v), { kolir: 'var(--ill-1)', rozmir: 15, yakir: v > 0 ? 'start' : 'end' });
+  }
+  s += kruzhok(CX, CY, 3.5, 'var(--ill-ink)');
+  for (const [x, y, kolir] of tochky) {
+    s += kruzhok(CX + x * R, CY - y * R, 6.5, kolir);
+    const chv = x && y ? RYMSKI[chvert(Math.round(Math.atan2(y, x) / RAD))] : '';
+    if (!chv) continue;
+    // Близько до осі номер чверті стоїть збоку від пунктирної прямої: на ній він закривав би пунктир, а вгорі — ще й назву осі.
+    const zboku = v > 0 ? 1 : -1;
+    if (Math.abs(v) > 0.55) s += napys(CX + x * (R + 19), CY - y * (R + 19) + 6, chv, { kolir, rozmir: 16 });
+    else if (zSynusa) s += napys(CX + x * R + Math.sign(x) * 20, py + (v > 0 ? -8 : 20), chv, { kolir, rozmir: 16 });
+    else s += napys(px + zboku * 10, CY - y * R + (y > 0 ? -6 : 18), chv, { kolir, rozmir: 16, yakir: v > 0 ? 'start' : 'end' });
+  }
+  return svg(H, opys, s);
+}
+
+/** Обчислення до малюнка `dviTochky`: квадрат другої функції і її значення в обох точках. */
+export function opysDvokh(f: 'sin' | 'cos', v: number) {
+  const g = f === 'sin' ? 'cos' : 'sin';
+  const kv = Math.round((1 - v * v) * 100) / 100;
+  const k = Math.sqrt(kv);
+  const tochno = Math.abs(k * 100 - Math.round(k * 100)) < 1e-9;
+  const kvadrat = `${g}²α = 1 − ${v < 0 ? `(${zap(v)})` : zap(v)}² = ${zap(kv)}`;
+  if (!kv) return { kvadrat, persha: `Точка одна: ${g} α = 0`, druha: '' };
+  const zn = (z: number) => `${g} α = ${z < 0 ? '−' : ''}${tochno ? zap(k) : `√${zap(kv)} ≈ ${z < 0 ? '−' : ''}${zap(k)}`}`;
+  // У яких чвертях лежать точки: перша — та, де друга координата додатна.
+  const chv = f === 'sin' ? (v > 0 ? [1, 2] : [4, 3]) : v > 0 ? [1, 4] : [2, 3];
+  const de = v ? chv.map((c) => `${RYMSKI[c]} чверть`) : f === 'sin' ? ['Праворуч', 'Ліворуч'] : ['Угорі', 'Внизу'];
+  return { kvadrat, persha: `${de[0]}: ${zn(1)}`, druha: `${de[1]}: ${zn(-1)}` };
+}
+
+/** Знаменник під рискою для підпису: «1» над «cos²α». Повертає напис шириною w із центром у x. */
+function dribNapys(x: number, y: number, chys: string, zn: string, o: { rozmir?: number; kolir?: string } = {}) {
+  const rozmir = o.rozmir ?? 14;
+  const kolir = o.kolir ?? 'var(--ill-ink)';
+  const w = Math.max(chys.length, zn.length) * rozmir * 0.56 + 4;
+  return napys(x, y - 5, chys, { rozmir, kolir }) + liniia(x - w / 2, y, x + w / 2, y, kolir, 1.4) + napys(x, y + rozmir + 1, zn, { rozmir, kolir });
+}
+
+/** Той самий прямокутний трикутник у трьох розмірах: гіпотенуза 1; поділений на cos α; поділений на sin α. Поруч — теорема Піфагора для кожного. */
+export function tryTrykutnyky(kut = 36): string {
+  const [c, z] = [Math.cos(kut * RAD), Math.sin(kut * RAD)];
+  const u = Math.min(118, (162 * z) / c);
+  const RIADKY = [
+    { m: 1, nyz: 'cos α', bik: 'sin α', hip: '1', shcho: 'гіпотенуза 1' },
+    { m: 1 / c, nyz: '1', bik: 'tg α', hip: ['1', 'cos α'], shcho: 'поділили на cos α' },
+    { m: 1 / z, nyz: 'ctg α', bik: '1', hip: ['1', 'sin α'], shcho: 'поділили на sin α' },
+  ];
+  const kol = { nyz: 'var(--ill-1)', bik: 'var(--ill-2)' };
+  let y = 18;
+  let s = '';
+  RIADKY.forEach((t, i) => {
+    const [w, h] = [c * t.m * u, z * t.m * u];
+    const x0 = 16;
+    const niz = y + h;
+    s += `<path d="M ${x0} ${r1(niz)} H ${r1(x0 + w)} V ${r1(y)} Z" fill="var(--ill-4)" opacity="0.1"/>`;
+    s += `<path d="M ${r1(x0 + w - 10)} ${r1(niz)} v -10 h 10" fill="none" stroke="var(--ill-muted)" stroke-width="1.4"/>`;
+    s += liniia(x0, niz, x0 + w, y, 'var(--ill-ink)', 2.2) + liniia(x0, niz, x0 + w, niz, kol.nyz, 4) + liniia(x0 + w, niz, x0 + w, y, kol.bik, 4);
+    const [ax, ay] = [x0 + 27 * Math.cos(kut * RAD), niz - 27 * Math.sin(kut * RAD)];
+    s += `<path d="M ${x0 + 27} ${r1(niz)} A 27 27 0 0 0 ${r1(ax)} ${r1(ay)}" fill="none" stroke="var(--ill-4)" stroke-width="2"/>`;
+    s += napys(x0 + 38 * Math.cos((kut / 2) * RAD), niz - 38 * Math.sin((kut / 2) * RAD) + 5, 'α', { kolir: 'var(--ill-4)', rozmir: 14 });
+    s += napys(x0 + w / 2 + 6, niz + 18, t.nyz, { kolir: kol.nyz, rozmir: 14 });
+    s += napys(x0 + w + 7, niz - h / 2 + 5, t.bik, { kolir: kol.bik, rozmir: 14, yakir: 'start' });
+    const [hx, hy] = [x0 + w / 2, niz - h / 2];
+    if (typeof t.hip === 'string') s += napys(hx - 9, hy - 7, t.hip, { rozmir: 15 });
+    else s += dribNapys(hx - 26, hy - 20, t.hip[0], t.hip[1], { rozmir: 13 });
+    // Праворуч — що зробили і яка вийшла рівність.
+    const [tx, ty] = [206, niz - h / 2 + (i ? 4 : 0)];
+    s += napys(tx, ty - 14, t.shcho, { zhyrnyi: false, rozmir: 13, kolir: 'var(--ill-muted)', yakir: 'start' });
+    if (!i) s += napys(tx, ty + 9, 'sin²α + cos²α = 1', { rozmir: 14, yakir: 'start' });
+    else {
+      const livo = i === 1 ? '1 + tg²α =' : '1 + ctg²α =';
+      s += napys(tx, ty + 14, livo, { rozmir: 14, yakir: 'start' });
+      s += dribNapys(tx + livo.length * 7.4 + 21, ty + 9, '1', i === 1 ? 'cos²α' : 'sin²α');
+    }
+    y = niz + 46;
+  });
+  return svg(y - 16, 'Три подібні прямокутні трикутники з кутом α. Гіпотенуза 1, катети cos α і sin α. Поділили на cos α: катети 1 і tg α, гіпотенуза 1/cos α. Поділили на sin α: катети ctg α і 1, гіпотенуза 1/sin α', s);
+}
+
+/**
+ * Кут α (гострий, блідий трикутник) і кут 90° · k ± α з такою самою точкою. Кольори — довжини: синій катет — cos α, помаранчевий —
+ * sin α. Від горизонтальної осі трикутник дзеркальний, і синій катет лишається вздовж осі x. Від вертикальної — «лежить на боці»:
+ * уздовж осі x тепер помаранчевий, тож косинус нового кута — це ± sin α.
+ */
+export function zvedenniaNaKoli(k: KutZvedennia, a: number, opys: string): string {
+  const kut = k.vid + k.znak * a;
+  const vertykalna = k.vid % 180 !== 0;
+  let s = osi(CY, H);
+  s += napys(W - 8, CY - 10, 'x', { zhyrnyi: false, kursyv: true, rozmir: 14 }) + napys(CX + 13, 18, 'y', { zhyrnyi: false, kursyv: true, rozmir: 14 });
+  s += `<circle cx="${CX}" cy="${CY}" r="${R}" fill="none" stroke="var(--ill-line)" stroke-width="2"/>`;
+  const trykutnyk = (g: number, blidyi: boolean) => {
+    const [bx, by] = tochka(CY, g, R);
+    const syniiPoX = blidyi || !vertykalna;
+    const [kx, ky] = syniiPoX ? ['var(--ill-1)', 'var(--ill-2)'] : ['var(--ill-2)', 'var(--ill-1)'];
+    return (
+      `<g${blidyi ? ' opacity="0.45"' : ''}>` +
+      `<path d="M ${CX} ${CY} H ${r1(bx)} V ${r1(by)} Z" fill="${blidyi ? 'var(--ill-muted)' : 'var(--ill-4)'}" opacity="${blidyi ? 0.14 : 0.16}"/>` +
+      liniia(CX, CY, bx, by, 'var(--ill-ink)', 2) +
+      liniia(CX, CY, bx, CY, kx, blidyi ? 4 : 6) +
+      liniia(bx, CY, bx, by, ky, blidyi ? 4 : 6) +
+      '</g>'
+    );
+  };
+  s += trykutnyk(a, true) + trykutnyk(kut, false);
+  // Дуга α: у блідого трикутника — від осі x, у нового — від тієї півосі, від якої відкладаємо α.
+  const duha = (g1: number, g2: number, r: number, kolir: string) => {
+    const [x1, y1] = tochka(CY, g1, r);
+    const [x2, y2] = tochka(CY, g2, r);
+    return `<path d="M ${r1(x1)} ${r1(y1)} A ${r} ${r} 0 0 ${g2 > g1 ? 0 : 1} ${r1(x2)} ${r1(y2)}" fill="none" stroke="${kolir}" stroke-width="2.2"/>`;
+  };
+  // Літера α — за дугою, а в широкому куті біля горизонтальної осі — перед нею, бо далі вже катет.
+  const shyrokyi = a > 55;
+  s += duha(0, a, 30, 'var(--ill-muted)');
+  // Поряд із 90° − α блідий кут лежить під новим трикутником: досить літери біля точки.
+  if (k.vid !== 90 || k.znak > 0) s += napys(...(shyrokyi ? tochka(CY + 5, a / 2 + 8, 19) : tochka(CY + 5, a / 2, 44)), 'α', { kolir: 'var(--ill-muted)' });
+  s += duha(k.vid, kut, 36, 'var(--ill-4)');
+  // У 90° − 75° посередині дуги стоїть катет блідого трикутника: літеру зсуваємо до осі y.
+  const vidKateta = k.vid === 90 && k.znak < 0 && a > 72 ? 12 : 0;
+  s += napys(...(shyrokyi && !vertykalna ? tochka(CY + 5, k.vid + k.znak * (a / 2 + 8), 21) : tochka(CY + 5, k.vid + (k.znak * a) / 2 + vidKateta, 50)), 'α', { kolir: 'var(--ill-4)' });
+  s += kruzhok(CX, CY, 3.5, 'var(--ill-ink)');
+  const [ax, ay] = tochka(CY, a, R);
+  const [bx, by] = tochka(CY, kut, R);
+  s += `<g opacity="0.55">${kruzhok(ax, ay, 5, 'var(--ill-ink)')}</g>` + kruzhok(bx, by, 6.5, 'var(--ill-4)');
+  if (kut !== a) s += napys(...tochka(CY + 5, a, R + 16), 'α', { kolir: 'var(--ill-muted)' });
+  // Назва нового кута — назовні від точки.
+  const zboku = bx >= CX ? 1 : -1;
+  const [nx, ny] = tochka(CY + 5, kut, R + 12);
+  const nazva = nazvaKuta(k);
+  const x = zboku > 0 ? Math.min(nx, W - 6 - nazva.length * 7.6) : Math.max(nx, 6 + nazva.length * 7.6);
+  s += napys(x, by > CY ? Math.max(ny, by + 16) : Math.min(ny, by - 8), nazva, { kolir: 'var(--ill-4)', rozmir: 14, yakir: zboku > 0 ? 'start' : 'end' });
+  return svg(H, opys, s);
+}
+
+/** Підказка до формул зведення: кінь киває вздовж вертикальної осі («так» — назва змінюється) і хитає головою вздовж горизонтальної («ні»). */
+export function kyvok(): string {
+  const cy = 118;
+  const strilka = (x: number, y: number, kudy: string, kolir: string) => `<path d="M ${x} ${y} ${kudy} z" fill="${kolir}"/>`;
+  const [tak, ni] = ['var(--ill-4)', 'var(--ill-1)'];
+  let s = `<circle cx="${CX}" cy="${cy}" r="84" fill="none" stroke="var(--ill-grid)" stroke-width="2"/>`;
+  s += liniia(CX, 36, CX, 84, tak, 4) + liniia(CX, 152, CX, 200, tak, 4) + strilka(CX, 26, 'l -7 13 h 14', tak) + strilka(CX, 210, 'l -7 -13 h 14', tak);
+  s += liniia(90, cy, 138, cy, ni, 4) + liniia(206, cy, 254, cy, ni, 4) + strilka(80, cy, 'l 13 -7 v 14', ni) + strilka(264, cy, 'l -13 -7 v 14', ni);
+  s += `<text x="${CX}" y="${cy + 16}" text-anchor="middle" font-size="46">🐴</text>`;
+  s += napys(CX, 18, '90°', { rozmir: 15 }) + napys(CX, 230, '270°', { rozmir: 15 }) + napys(72, cy + 5, '180°', { rozmir: 15, yakir: 'end' }) + napys(272, cy + 5, '360°', { rozmir: 15, yakir: 'start' });
+  s += napys(CX + 14, 50, '«Так»:', { kolir: tak, rozmir: 15, yakir: 'start' }) + napys(CX + 14, 68, 'назва змінюється', { kolir: tak, rozmir: 13, yakir: 'start' });
+  s += napys(6, cy + 34, '«Ні»:', { kolir: ni, rozmir: 15, yakir: 'start' }) + napys(6, cy + 52, 'назва та сама', { kolir: ni, rozmir: 13, yakir: 'start' });
+  return svg(240, 'Кінь киває головою вздовж вертикальної осі, де 90° і 270°: «так», назва функції змінюється. Уздовж горизонтальної осі, де 180° і 360°, хитає головою: «ні», назва та сама', s);
+}
+
+/** Слова під малюнком zvedenniaNaKoli: чверть, який катет ліг уздовж кожної осі й у який бік він дивиться, і самі формули. */
+export function opysZvedennia(k: KutZvedennia, a: number) {
+  const { chvert: q } = zvesty('sin', k);
+  const zapys = (f: Fn) => {
+    const z = zvesty(f, k);
+    return `${f}(${nazvaKuta(k)}) = ${z.znak > 0 ? '' : '−'}${z.f} α`;
+  };
+  const kolir = (f: Fn) => (zvesty(f, k).f === 'cos' ? 'синій' : 'помаранчевий');
+  return {
+    kuty: `α = ${a}°, ${nazvaKuta(k)} = ${k.vid + k.znak * a}°`,
+    kosynus: `${RYMSKI[q]} чверть. Уздовж осі x — ${kolir('cos')} катет, ${q === 1 || q === 4 ? 'праворуч' : 'ліворуч'}:`,
+    cos: zapys('cos'),
+    synus: `Уздовж осі y — ${kolir('sin')} катет, ${q <= 2 ? 'угору' : 'вниз'}:`,
+    sin: zapys('sin'),
+    tg: zapys('tg'),
+    ctg: zapys('ctg'),
+  };
 }

@@ -1,0 +1,202 @@
+---
+title: Співвідношення між функціями одного кута
+ikonka: 🪢
+description: "sin²α + cos²α = 1 для будь-якого кута, tg α · ctg α = 1, 1 + tg²α = 1/cos²α, 1 + ctg²α = 1/sin²α. Як за однією функцією знайти решту, вибрати знак за чвертю і спростити вираз."
+rozdil: "Алгебра. 2. Тригонометричні функції"
+paragraf: "Істер, алгебра § 10"
+sidebar:
+  order: 10
+---
+
+import Pravylo from '../../../components/Pravylo.astro';
+import Zavdannia from '../../../components/Zavdannia.astro';
+import Trenazher from '../../../components/Trenazher.astro';
+import DviTochkyKola from '../../../components/DviTochkyKola.astro';
+import TryTrykutnyky from '../../../components/TryTrykutnyky.astro';
+
+<Pravylo nazva="Одна функція дає всі інші">
+Для **одного й того самого** кута $\sin^2\alpha + \cos^2\alpha = 1$ і $\tg\alpha \cdot \ctg\alpha = 1$. Тож за однією функцією
+знаходимо решту, а **знак**, плюс чи мінус, вибираємо **за чвертю**.
+</Pravylo>
+
+:::note[Швидко нагадати]
+- $\sin\alpha = 0{,}6$, II чверть: $\cos^2\alpha = 1 - 0{,}36 = 0{,}64$, а точка ліворуч, тож $\cos\alpha = -0{,}8$.
+- $\tg\alpha = \frac{\sin\alpha}{\cos\alpha}$, а котангенс — перевернутий тангенс: $\ctg\alpha = \frac{1}{\tg\alpha}$.
+- $1 + \tg^2\alpha = \frac{1}{\cos^2\alpha}$, $1 + \ctg^2\alpha = \frac{1}{\sin^2\alpha}$.
+- Для спрощень: $1 - \sin^2\alpha = \cos^2\alpha$, $1 - \cos^2\alpha = \sin^2\alpha$.
+
+Все пам'ятаєш — [одразу до задач](#перевір-себе).
+:::
+
+## Пригадай
+
+У 8 класі ми довели [основну тригонометричну тотожність](/math/8-klas/osnovni-tryhonometrychni-totozhnosti/) для гострого кута:
+$\sin^2\alpha + \cos^2\alpha = 1$.
+
+<Zavdannia vidpovid="5/13" pidkazka="sin²α = 1 − cos²α. Не забудь добути корінь.">
+  Кут $\alpha$ гострий, $\cos\alpha = \frac{12}{13}$. Знайди $\sin\alpha$. Запиши дробом, наприклад 2/3.
+
+  <span slot="rozviazok">$\sin^2\alpha = 1 - \frac{144}{169} = \frac{25}{169}$, $\sin\alpha = \frac{5}{13}$. Кут гострий, тож знак — плюс.</span>
+</Zavdannia>
+
+## Що це таке
+
+**Дві кабінки на одній висоті.** Подивись на колесо огляду: майже на кожній висоті є одразу дві кабінки — праворуч і ліворуч від осі.
+Якщо друг телефонує з колеса й каже лише свою висоту, ти порахуєш, як далеко він від осі вбік. А от з якого боку — не вгадаєш,
+доки не спитаєш.
+
+На одиничному колі так само. Синус — це висота точки, і на висоті $0{,}6$ точок дві:
+
+<DviTochkyKola v={0.6} pidpys="Пересунь повзунок. Коли точка лишається одна?" />
+
+Чому зміщення вбік узагалі можна порахувати? Точка $B(\cos\alpha;\, \sin\alpha)$ не сходить з кола радіуса $1$, а
+[рівняння цього кола](/math/9-klas/rivniannia-kola/) таке: $x^2 + y^2 = 1$. Отже, рівність правильна **для будь-якого** кута, а не лише для
+гострого:
+
+$$
+\sin^2\alpha + \cos^2\alpha = 1
+$$
+
+Звідси $\cos^2\alpha = 1 - \sin^2\alpha$. Але однаковий квадрат мають два числа — додатне й від'ємне. **Котре з них косинус, каже
+чверть:** праворуч від осі $y$ (I і IV) — плюс, ліворуч (II і III) — мінус. Так само за косинусом знаходимо синус: угорі (I і II)
+— плюс, внизу (III і IV) — мінус.
+
+**Тангенс і котангенс** — той самий дріб, але перевернутий. Тому, якщо обидва існують:
+
+$$
+\tg\alpha \cdot \ctg\alpha = \frac{\sin\alpha}{\cos\alpha} \cdot \frac{\cos\alpha}{\sin\alpha} = 1
+$$
+
+**А якщо відомо лише тангенс?** Візьми трикутник з гіпотенузою $1$ і поділи всі його сторони на $\cos\alpha$. Вийде подібний
+трикутник з катетами $1$ і $\tg\alpha$. Поділи на $\sin\alpha$ — катети стануть $\ctg\alpha$ і $1$. Теорема Піфагора діє в кожному:
+
+<TryTrykutnyky pidpys="Один трикутник у трьох розмірах — три рівності" />
+
+$$
+\begin{gathered}
+1 + \tg^2\alpha = \frac{1}{\cos^2\alpha} \\[12pt]
+1 + \ctg^2\alpha = \frac{1}{\sin^2\alpha}
+\end{gathered}
+$$
+
+Малюнок показує гострий кут, але рівності правильні й для решти кутів. Поділи $\sin^2\alpha + \cos^2\alpha = 1$ на $\cos^2\alpha$, якщо
+він не нуль, і дістанеш першу. А коли поділиш на $\sin^2\alpha$, дістанеш другу.
+
+:::tip[Чому це працює]
+Усі ці рівності — та сама теорема Піфагора. Вона знає довжини, але не знає боку: квадрати чисел $0{,}8$ і $-0{,}8$ однакові. Тому
+знак щоразу беремо не з формули, а з малюнка.
+:::
+
+## Приклад
+
+**1) $\sin\alpha = -\frac{5}{13}$, $\pi < \alpha < \frac{3\pi}{2}$. Знайди $\cos\alpha$, $\tg\alpha$ і $\ctg\alpha$.**
+
+1. Квадрат косинуса: $\cos^2\alpha = 1 - \sin^2\alpha = 1 - \frac{25}{169} = \frac{144}{169}$.
+2. Від $\pi$ до $\frac{3\pi}{2}$ — III чверть, точка ліворуч, косинус від'ємний: $\cos\alpha = -\frac{12}{13}$.
+3. $\tg\alpha = \left(-\frac{5}{13}\right) : \left(-\frac{12}{13}\right) = \frac{5}{12}$, а $\ctg\alpha = \frac{12}{5}$.
+4. **Перевірка:** $\frac{25}{169} + \frac{144}{169} = 1$ ✓, у III чверті тангенс додатний ✓
+
+**2) $\tg\alpha = -2$, $\alpha$ — кут II чверті. Знайди $\cos\alpha$ і $\sin\alpha$.**
+
+1. Відомо тангенс, тож беремо рівність із ним: $\frac{1}{\cos^2\alpha} = 1 + (-2)^2 = 5$, звідки $\cos^2\alpha = \frac{1}{5}$.
+2. У II чверті косинус від'ємний: $\cos\alpha = -\frac{1}{\sqrt{5}} = -\frac{\sqrt{5}}{5}$.
+3. $\tg\alpha = \frac{\sin\alpha}{\cos\alpha}$, тому $\sin\alpha = \tg\alpha \cdot \cos\alpha = -2 \cdot \left(-\frac{\sqrt{5}}{5}\right) = \frac{2\sqrt{5}}{5}$.
+4. **Перевірка:** $\sin^2\alpha + \cos^2\alpha = \frac{20}{25} + \frac{5}{25} = 1$ ✓, у II чверті синус додатний ✓
+
+**3) Спрости вираз $\frac{\cos\alpha}{1 + \sin\alpha} + \tg\alpha$.**
+
+1. Замінюємо тангенс дробом: $\frac{\cos\alpha}{1 + \sin\alpha} + \frac{\sin\alpha}{\cos\alpha}$.
+2. Зводимо до спільного знаменника: $\frac{\cos^2\alpha + \sin\alpha + \sin^2\alpha}{\cos\alpha(1 + \sin\alpha)}$.
+3. У чисельнику $\cos^2\alpha + \sin^2\alpha = 1$, тож він дорівнює $1 + \sin\alpha$ і скорочується. Залишається $\frac{1}{\cos\alpha}$.
+4. **Перевірка** на зручному куті $60°$: $\frac{1}{2} : \left(1 + \frac{\sqrt{3}}{2}\right) + \sqrt{3} = 2$ і $\frac{1}{\cos 60°} = 2$ ✓
+
+## Спробуй сам
+
+<Zavdannia vidpovid={['-15/8', '-1 7/8', '-1,875']} pidkazka="Спершу sin²α = 1 − cos²α. Кут від 90° до 180° — точка вгорі, тож синус додатний.">
+  $\cos\alpha = -\frac{8}{17}$, $90° < \alpha < 180°$. Знайди $\tg\alpha$.
+
+  <span slot="rozviazok">$\sin^2\alpha = 1 - \frac{64}{289} = \frac{225}{289}$. II чверть, точка вгорі: $\sin\alpha = \frac{15}{17}$. $\tg\alpha = \frac{15}{17} : \left(-\frac{8}{17}\right) = -\frac{15}{8}$.
+  Перевірка: $64 + 225 = 289$ ✓, у II чверті тангенс від'ємний ✓</span>
+</Zavdannia>
+
+:::caution[Не плутай]
+- **Корінь — ще не відповідь.** $\cos^2\alpha = 0{,}64$ дають і $0{,}8$, і $-0{,}8$. Спершу подивись на чверть, потім пиши знак. Це
+  найчастіша помилка в таких задачах.
+- **Одиницю дають квадрати, а не самі числа.** $\cos\alpha$ не дорівнює $1 - \sin\alpha$: для $\sin\alpha = 0{,}6$ косинус
+  дорівнює $0{,}8$ або $-0{,}8$, а не $0{,}4$.
+- **$\tg\alpha = \frac{5}{12}$ — це не «синус $5$, косинус $12$».** Відомо лише їхню частку. Самі вони не більші за $1$: $\frac{5}{13}$ і
+  $\frac{12}{13}$ або обидва з мінусом.
+- **$1 + \tg^2\alpha$ — це $\frac{1}{\cos^2\alpha}$, а не $\frac{1}{\sin^2\alpha}$.** Підказка: у тангенса в знаменнику стоїть косинус.
+- **Кут має бути той самий.** $\sin^2 3\alpha + \cos^2 3\alpha = 1$, а про $\sin^2 3\alpha + \cos^2\alpha$ так сказати не можна.
+:::
+
+## Перевір себе
+
+<Zavdannia vidpovid={['-0,6', '-3/5']} pidkazka="cos²α = 1 − 0,64. У II чверті точка ліворуч від осі y.">
+  $\sin\alpha = 0{,}8$, $\alpha$ — кут II чверті. Знайди $\cos\alpha$.
+
+  <span slot="rozviazok">$\cos^2\alpha = 1 - 0{,}64 = 0{,}36$. Точка ліворуч, косинус від'ємний: $\cos\alpha = -0{,}6$.</span>
+</Zavdannia>
+
+<Zavdannia vidpovid={['-2,5', '-5/2', '-2 1/2']} pidkazka="Добуток тангенса й котангенса дорівнює 1.">
+  $\tg\alpha = -0{,}4$. Знайди $\ctg\alpha$.
+
+  <span slot="rozviazok">$\ctg\alpha = 1 : (-0{,}4) = -2{,}5$.</span>
+</Zavdannia>
+
+<Zavdannia vidpovid="ні" varianty={['так', 'ні']} pidkazka="Додавай не самі числа, а їхні квадрати.">
+  Чи існує кут, для якого $\sin\alpha = \frac{1}{3}$ і $\cos\alpha = \frac{2}{3}$?
+
+  <span slot="rozviazok">$\frac{1}{9} + \frac{4}{9} = \frac{5}{9}$, а має бути $1$. Такого кута немає, хоча самі числа в сумі дають $1$.</span>
+</Zavdannia>
+
+<Zavdannia vidpovid="-12/13" pidkazka="Кут від 270° до 360° — IV чверть. Точка вище чи нижче від осі x?">
+  $\cos\alpha = \frac{5}{13}$, $270° < \alpha < 360°$. Знайди $\sin\alpha$. Запиши дробом, наприклад 2/3.
+
+  <span slot="rozviazok">$\sin^2\alpha = 1 - \frac{25}{169} = \frac{144}{169}$. IV чверть, точка внизу: $\sin\alpha = -\frac{12}{13}$.</span>
+</Zavdannia>
+
+<Zavdannia vidpovid={['0,1', '1/10']} pidkazka="1 + tg²α = 1/cos²α.">
+  $\tg\alpha = 3$. Знайди $\cos^2\alpha$.
+
+  <span slot="rozviazok">$\frac{1}{\cos^2\alpha} = 1 + 9 = 10$, тож $\cos^2\alpha = \frac{1}{10}$.</span>
+</Zavdannia>
+
+<Zavdannia vidpovid="cos²α" varianty={['sin²α', 'cos²α', 'tg²α', '1']} pidkazka="Чому дорівнює 1 − cos²α? А котангенс запиши дробом.">
+  Спрости вираз $(1 - \cos^2\alpha) \cdot \ctg^2\alpha$.
+
+  <span slot="rozviazok">$\sin^2\alpha \cdot \frac{\cos^2\alpha}{\sin^2\alpha} = \cos^2\alpha$.</span>
+</Zavdannia>
+
+<Zavdannia vidpovid="7" pidkazka="Поділи чисельник і знаменник на cos α: синус стане тангенсом, косинус — одиницею.">
+  $\tg\alpha = 2$. Знайди значення виразу $\frac{3\sin\alpha + \cos\alpha}{\sin\alpha - \cos\alpha}$.
+
+  <span slot="rozviazok">Ділимо чисельник і знаменник на $\cos\alpha$: $\frac{3\tg\alpha + 1}{\tg\alpha - 1}$. Підставляємо: $\frac{3 \cdot 2 + 1}{2 - 1} = 7$.</span>
+</Zavdannia>
+
+### Змішане повторення
+
+<Zavdannia vidpovid={['5/4', '1 1/4', '1,25']} pidkazka="Поділи 225 на 180 і скороти дріб.">
+  Вирази $225°$ у радіанах: $225° = \square\pi$. Яке число стоїть у віконці?
+
+  <span slot="rozviazok">$225° = \frac{225\pi}{180} = \frac{5\pi}{4}$, у віконці $\frac{5}{4}$.</span>
+</Zavdannia>
+
+<Zavdannia vidpovid="1" pidkazka="Косинус парний, а 390° — це повний оберт і ще 30°.">
+  Обчисли $\cos(-60°) + \sin 390°$.
+
+  <span slot="rozviazok">$\cos(-60°) = \cos 60° = \frac{1}{2}$, $\sin 390° = \sin 30° = \frac{1}{2}$. Сума дорівнює $1$.</span>
+</Zavdannia>
+
+## Потренуйся
+
+Тренажер щоразу складає нові завдання, тож тренуватися можна скільки завгодно. Обери рівень і розв'яжи 10 завдань.
+
+<Trenazher />
+
+## Пов'язані теми
+
+- [Властивості тригонометричних функцій](/math/10-klas/vlastyvosti-tryhonometrychnykh-funktsii/) — попередня тема: знаки по чвертях
+- [Формули зведення](/math/10-klas/formuly-zvedennia/) — наступна тема: як будь-який кут звести до гострого
+- [Основні тригонометричні тотожності](/math/8-klas/osnovni-tryhonometrychni-totozhnosti/) — 8 клас: те саме для гострого кута
+- [Рівняння кола](/math/9-klas/rivniannia-kola/) — 9 клас: чому $x^2 + y^2 = 1$

@@ -1,0 +1,25 @@
+---
+// Той самий прямокутний трикутник у трьох розмірах (10 клас): гіпотенуза 1 — катети cos α і sin α; усі сторони поділили на cos α —
+// катети 1 і tg α; поділили на sin α — катети ctg α і 1. Поруч — теорема Піфагора для кожного: звідси 1 + tg²α = 1/cos²α і
+// 1 + ctg²α = 1/sin²α. Малюнок рахує src/trenazhery/odynychne.ts.
+//   <TryTrykutnyky pidpys="Три рівності — одна теорема Піфагора" />
+import { tryTrykutnyky } from '../trenazhery/odynychne.ts';
+
+interface Props {
+  /** Кут α у градусах: від 25 до 50, щоб підписи не тіснилися. */
+  kut?: number;
+  pidpys?: string;
+}
+const { kut = 36, pidpys } = Astro.props;
+---
+
+<figure class="ill not-content ttr">
+  <div class="ill-scroll" set:html={tryTrykutnyky(kut)} />
+  {pidpys && <p class="ill-caption" set:html={pidpys} />}
+</figure>
+
+<style>
+  .ttr :global(svg) {
+    margin-inline: auto;
+  }
+</style>

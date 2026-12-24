@@ -1,0 +1,159 @@
+---
+// Що таке період: копію графіка зсуваємо праворуч, доки вона не збіжиться з самим графіком. Три графіки на вибір: кардіограма
+// (період 0,8 с), синус (2π) і стежка в гору — форма повторюється, а висота ні, тож періоду немає. Зсув — повзунком або стрілками.
+// Під малюнком — чи збіглися графіки. Малюнок рахує src/trenazhery/periodychni.ts.
+//   <ZsuvHrafika vyd="puls" zsuv={2} pidpys="Знайди найменший зсув, після якого графіки збігаються" />
+import { opysZsuvu, VYDY, zsuvHrafika, type Vyd } from '../trenazhery/periodychni.ts';
+
+interface Props {
+  /** Який графік показати спершу. */
+  vyd?: Vyd;
+  /** Зсув на початку, у кроках: для кардіограми крок — 0,2 с, для синуса — π/4, для стежки — 1 км. */
+  zsuv?: number;
+  pidpys?: string;
+}
+const { vyd = 'puls', zsuv = 0, pidpys } = Astro.props;
+const vydy = Object.keys(VYDY) as Vyd[];
+const o = opysZsuvu(vyd, zsuv);
+---
+
+<figure class="ill not-content zsg" data-zsg>
+  <fieldset class="zsg-vybir">
+    <legend>Котрий графік зсуваємо?</legend>
+    {
+      vydy.map((v) => (
+        <label>
+          <input type="radio" name="zsg" value={v} checked={v === vyd} data-maks={VYDY[v].maks} />
+          <span>{VYDY[v].nazva}</span>
+        </label>
+      ))
+    }
+  </fieldset>
+  <div class="ill-scroll" set:html={zsuvHrafika(vyd, zsuv, `Графік «${VYDY[vyd].nazva}» і його копія, зсунута праворуч на ${VYDY[vyd].zapys(zsuv)}`)} />
+  <div class="zsg-keruvannia">
+    <button type="button" data-krok="-1" aria-label="Посунути копію ліворуч">←</button>
+    <input type="range" min="0" max={VYDY[vyd].maks} step="1" value={zsuv} aria-label="Зсув копії" aria-valuetext={VYDY[vyd].zapys(zsuv)} />
+    <button type="button" data-krok="1" aria-label="Посунути копію праворуч">→</button>
+  </div>
+  <div class="zsg-opys" aria-live="polite">
+    <b data-stan>{o.stan}</b>
+    <span data-vysnovok>{o.vysnovok}</span>
+  </div>
+  {pidpys && <p class="ill-caption" set:html={pidpys} />}
+</figure>
+
+<script>
+  import { opysZsuvu, VYDY, zsuvHrafika, type Vyd } from '../trenazhery/periodychni.ts';
+  import { nerozryvno } from '../scripts/nerozryvno.ts';
+
+  document.querySelectorAll<HTMLElement>('figure[data-zsg]').forEach((fig, i) => {
+    const povzunok = fig.querySelector<HTMLInputElement>('input[type=range]')!;
+    // Кілька таких малюнків на сторінці не мають ділити один вибір.
+    for (const r of fig.querySelectorAll<HTMLInputElement>('input[type=radio]')) r.name = `zsg-${i}`;
+    const onovyty = () => {
+      const vyd = fig.querySelector<HTMLInputElement>('input[type=radio]:checked')!.value as Vyd;
+      povzunok.max = String(VYDY[vyd].maks);
+      const s = Number(povzunok.value);
+      const zapys = VYDY[vyd].zapys(s);
+      fig.querySelector('.ill-scroll')!.innerHTML = zsuvHrafika(vyd, s, `Графік «${VYDY[vyd].nazva}» і його копія, зсунута праворуч на ${zapys}`);
+      const o = opysZsuvu(vyd, s);
+      fig.querySelector('[data-stan]')!.textContent = nerozryvno(o.stan);
+      fig.querySelector('[data-vysnovok]')!.textContent = nerozryvno(o.vysnovok);
+      povzunok.setAttribute('aria-valuetext', zapys);
+    };
+    fig.addEventListener('input', (e) => {
+      // Інший графік — починаємо зсувати спочатку.
+      if ((e.target as HTMLInputElement).type === 'radio') povzunok.value = '0';
+      onovyty();
+    });
+    for (const k of fig.querySelectorAll<HTMLElement>('[data-krok]')) {
+      k.addEventListener('click', () => {
+        povzunok.value = String(Number(povzunok.value) + Number(k.dataset.krok));
+        onovyty();
+      });
+    }
+    // Після повернення «назад» браузер сам відновлює положення повзунка й перемикача.
+    window.addEventListener('pageshow', onovyty);
+  });
+</script>
+
+<style>
+  .zsg :global(svg) {
+    margin-inline: auto;
+  }
+  .zsg-vybir {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.45rem;
+    margin: 0 0 0.6rem;
+    padding: 0;
+    border: 0;
+  }
+  .zsg-vybir legend {
+    margin: 0 auto 0.35rem;
+    padding: 0;
+    font-weight: 600;
+  }
+  .zsg-vybir label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 2.75rem;
+    margin: 0;
+    padding: 0.3rem 0.8rem;
+    border: 2px solid var(--ill-line);
+    border-radius: 0.6rem;
+    font-size: var(--sl-text-base);
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .zsg-vybir label:has(input:checked) {
+    border-color: var(--ill-1);
+    color: var(--ill-1);
+  }
+  .zsg-vybir label:has(input:focus-visible) {
+    outline: 2px solid var(--ill-ink);
+    outline-offset: 2px;
+  }
+  .zsg-vybir input {
+    margin: 0;
+    accent-color: var(--ill-1);
+  }
+  .zsg-keruvannia {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
+    margin-top: 0.4rem;
+  }
+  .zsg-keruvannia input {
+    flex: 0 1 18rem;
+    min-width: 0;
+    height: 2.75rem;
+    margin: 0;
+    accent-color: var(--ill-2);
+    cursor: ew-resize;
+  }
+  .zsg-keruvannia button {
+    min-width: 3rem;
+    min-height: 2.75rem;
+    margin: 0;
+    border: 2px solid var(--ill-line);
+    border-radius: 0.6rem;
+    background: transparent;
+    color: var(--ill-ink);
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .zsg-opys {
+    display: grid;
+    justify-items: center;
+    gap: 0.15rem;
+    min-height: 4.6rem;
+    margin-top: 0.4rem;
+    text-align: center;
+    line-height: 1.5;
+  }
+</style>

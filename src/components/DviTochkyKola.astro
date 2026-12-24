@@ -1,0 +1,176 @@
+---
+// Дві точки одиничного кола з тим самим синусом (на одній висоті) або з тим самим косинусом (одна над одною): за одним числом
+// другу координату знаходимо лише з точністю до знака, а знак вибирає чверть. Число змінюють повзунком або кнопками ±0,1,
+// відому функцію — перемикачем. Під малюнком — обчислення. Малюнок рахує src/trenazhery/odynychne.ts.
+//   <DviTochkyKola v={0.6} pidpys="Знаємо лише висоту — точок дві" />
+import { dviTochky, opysDvokh } from '../trenazhery/odynychne.ts';
+
+interface Props {
+  /** Відома функція на початку. */
+  f?: 'sin' | 'cos';
+  /** Її значення на початку: від −1 до 1, десяті. */
+  v?: number;
+  pidpys?: string;
+}
+const { f = 'sin', v = 0.6, pidpys } = Astro.props;
+const zapys = (x: number) => String(x).replace('.', ',').replace('-', '−');
+const opys = (fn: string, x: number) => `Одиничне коло. Точки, у яких ${fn} α = ${zapys(x)}`;
+const o = opysDvokh(f, v);
+---
+
+<figure class="ill not-content dtk" data-dtk>
+  <fieldset class="dtk-vybir">
+    <legend>Що відомо?</legend>
+    {
+      (['sin', 'cos'] as const).map((x) => (
+        <label class={x}>
+          <input type="radio" name="dtk" value={x} checked={x === f} />
+          <span>{x} α</span>
+        </label>
+      ))
+    }
+  </fieldset>
+  <div class="ill-scroll" set:html={dviTochky(f, v, opys(f, v))} />
+  <div class="dtk-keruvannia">
+    <button type="button" data-krok="-1" aria-label="Зменшити на 0,1">−0,1</button>
+    <input type="range" min="-10" max="10" step="1" value={Math.round(v * 10)} aria-label="Значення відомої функції" aria-valuetext={zapys(v)} />
+    <button type="button" data-krok="1" aria-label="Збільшити на 0,1">+0,1</button>
+  </div>
+  <div class="dtk-rakhunok" aria-live="polite">
+    <b class="num" data-kvadrat>{o.kvadrat}</b>
+    <span class="c4 num" data-persha>{o.persha}</span>
+    <span class="c3 num" data-druha>{o.druha}</span>
+  </div>
+  {pidpys && <p class="ill-caption" set:html={pidpys} />}
+</figure>
+
+<script>
+  import { nerozryvno } from '../scripts/nerozryvno.ts';
+  import { dviTochky, opysDvokh } from '../trenazhery/odynychne.ts';
+  document.querySelectorAll<HTMLElement>('figure[data-dtk]').forEach((fig, i) => {
+    const povzunok = fig.querySelector<HTMLInputElement>('input[type=range]')!;
+    // Кілька таких малюнків на сторінці не мають ділити один вибір.
+    for (const r of fig.querySelectorAll<HTMLInputElement>('input[type=radio]')) r.name = `dtk-${i}`;
+    const onovyty = () => {
+      const f = fig.querySelector<HTMLInputElement>('input[type=radio]:checked')!.value as 'sin' | 'cos';
+      const v = Number(povzunok.value) / 10;
+      const zapys = String(v).replace('.', ',').replace('-', '−');
+      fig.querySelector('.ill-scroll')!.innerHTML = dviTochky(f, v, `Одиничне коло. Точки, у яких ${f} α = ${zapys}`);
+      const o = opysDvokh(f, v);
+      for (const k of ['kvadrat', 'persha', 'druha'] as const) fig.querySelector(`[data-${k}]`)!.textContent = nerozryvno(o[k]);
+      povzunok.setAttribute('aria-valuetext', zapys);
+    };
+    fig.addEventListener('input', onovyty);
+    for (const k of fig.querySelectorAll<HTMLElement>('[data-krok]')) {
+      k.addEventListener('click', () => {
+        povzunok.value = String(Number(povzunok.value) + Number(k.dataset.krok));
+        onovyty();
+      });
+    }
+    // Після повернення «назад» браузер сам відновлює положення повзунка й перемикача.
+    window.addEventListener('pageshow', onovyty);
+  });
+</script>
+
+<style>
+  .dtk :global(svg) {
+    margin-inline: auto;
+  }
+  .dtk-vybir {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    margin: 0 0 0.5rem;
+    padding: 0;
+    border: 0;
+  }
+  .dtk-vybir legend {
+    margin: 0 auto 0.35rem;
+    padding: 0;
+    font-weight: 600;
+  }
+  .dtk-vybir label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    min-height: 2.75rem;
+    margin: 0;
+    padding: 0.3rem 0.9rem;
+    border: 2px solid var(--ill-line);
+    border-radius: 0.6rem;
+    font-size: var(--sl-text-base);
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .dtk-vybir label.sin {
+    color: var(--ill-2);
+  }
+  .dtk-vybir label.cos {
+    color: var(--ill-1);
+  }
+  .dtk-vybir label:has(input:checked) {
+    border-color: currentColor;
+  }
+  .dtk-vybir label:has(input:focus-visible) {
+    outline: 2px solid var(--ill-ink);
+    outline-offset: 2px;
+  }
+  .dtk-vybir input {
+    margin: 0;
+    accent-color: currentColor;
+  }
+  .dtk-keruvannia {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
+    margin-top: 0.4rem;
+  }
+  .dtk-keruvannia input {
+    flex: 0 1 18rem;
+    min-width: 0;
+    height: 2.75rem;
+    margin: 0;
+    accent-color: var(--ill-4);
+    cursor: ew-resize;
+  }
+  .dtk-keruvannia button {
+    min-width: 3.4rem;
+    min-height: 2.75rem;
+    margin: 0;
+    padding: 0.3rem 0.5rem;
+    border: 2px solid var(--ill-line);
+    border-radius: 0.6rem;
+    background: transparent;
+    color: var(--ill-ink);
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .dtk-keruvannia button:hover {
+    border-color: var(--ill-4);
+  }
+  .dtk-rakhunok {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.2rem;
+    /* Три рядки завжди: інакше сторінка стрибала б, коли точка лишається одна. */
+    min-height: 6rem;
+    margin-top: 0.5rem;
+    font-size: var(--sl-text-base);
+    font-weight: 700;
+    text-align: center;
+  }
+  .dtk-rakhunok > * {
+    margin: 0;
+  }
+  @media print {
+    .dtk-keruvannia,
+    .dtk-vybir {
+      display: none;
+    }
+  }
+</style>

@@ -1,0 +1,166 @@
+---
+// Звідки береться синусоїда: ліворуч точка біжить по одиничному колу, праворуч дуга, яку вона пройшла, розпрямлена вздовж осі x
+// (в одному масштабі), а координата точки поставлена сторч. Перемикач sin / cos, повзунок від 0 до 2π. Під малюнком — дуга і значення.
+// Малюнок рахує src/trenazhery/synusoida.ts.
+//   <KoloISynusoida f="sin" kut={60} pidpys="Рожева дуга й рожевий відрізок однакові завдовжки" />
+import { koloISynusoida, opysHvyli } from '../trenazhery/synusoida.ts';
+
+interface Props {
+  f?: 'sin' | 'cos';
+  /** Кут на початку: від 0 до 360, кратний 15. */
+  kut?: number;
+  pidpys?: string;
+}
+const { f = 'sin', kut = 60, pidpys } = Astro.props;
+const opys = (fn: string, k: number) => `Одиничне коло: точка пройшла ${k}°, поруч — графік y = ${fn} x від нуля до цього місця`;
+const o = opysHvyli(f, kut);
+---
+
+<figure class="ill not-content kis" data-kis>
+  <fieldset class="kis-vybir">
+    <legend>Котру координату відкладаємо?</legend>
+    {
+      (['sin', 'cos'] as const).map((x) => (
+        <label class={x}>
+          <input type="radio" name="kis" value={x} checked={x === f} />
+          <span>{x === 'sin' ? 'висоту — sin x' : 'зміщення — cos x'}</span>
+        </label>
+      ))
+    }
+  </fieldset>
+  <div class="ill-scroll" set:html={koloISynusoida(f, kut, opys(f, kut))} />
+  <div class="kis-keruvannia">
+    <button type="button" data-krok="-1" aria-label="Повернути точку назад на 15°">←</button>
+    <input type="range" min="0" max="24" step="1" value={Math.round(kut / 15)} aria-label="Скільки пройшла точка" aria-valuetext={`${kut} градусів`} />
+    <button type="button" data-krok="1" aria-label="Повернути точку вперед на 15°">→</button>
+  </div>
+  <div class="kis-opys" aria-live="polite">
+    <b class="c4 num" data-duha>{o.duha}</b>
+    <b class="num" data-znach>{o.znach}</b>
+  </div>
+  {pidpys && <p class="ill-caption" set:html={pidpys} />}
+</figure>
+
+<script>
+  import { koloISynusoida, opysHvyli } from '../trenazhery/synusoida.ts';
+  import { nerozryvno } from '../scripts/nerozryvno.ts';
+
+  document.querySelectorAll<HTMLElement>('figure[data-kis]').forEach((fig, i) => {
+    const povzunok = fig.querySelector<HTMLInputElement>('input[type=range]')!;
+    // Кілька таких малюнків на сторінці не мають ділити один вибір.
+    for (const r of fig.querySelectorAll<HTMLInputElement>('input[type=radio]')) r.name = `kis-${i}`;
+    const onovyty = () => {
+      const f = fig.querySelector<HTMLInputElement>('input[type=radio]:checked')!.value as 'sin' | 'cos';
+      const kut = 15 * Number(povzunok.value);
+      fig.querySelector('.ill-scroll')!.innerHTML = koloISynusoida(f, kut, `Одиничне коло: точка пройшла ${kut}°, поруч — графік y = ${f} x від нуля до цього місця`);
+      const o = opysHvyli(f, kut);
+      fig.querySelector('[data-duha]')!.textContent = nerozryvno(o.duha);
+      fig.querySelector('[data-znach]')!.textContent = nerozryvno(o.znach);
+      povzunok.setAttribute('aria-valuetext', `${kut} градусів`);
+    };
+    fig.addEventListener('input', onovyty);
+    for (const k of fig.querySelectorAll<HTMLElement>('[data-krok]')) {
+      k.addEventListener('click', () => {
+        povzunok.value = String(Number(povzunok.value) + Number(k.dataset.krok));
+        onovyty();
+      });
+    }
+    // Після повернення «назад» браузер сам відновлює положення повзунка й перемикача.
+    window.addEventListener('pageshow', onovyty);
+  });
+</script>
+
+<style>
+  .kis :global(svg) {
+    display: block;
+    width: 100%;
+    max-width: 34rem;
+    height: auto;
+    margin-inline: auto;
+  }
+  .kis-vybir {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.5rem;
+    margin: 0 0 0.6rem;
+    padding: 0;
+    border: 0;
+  }
+  .kis-vybir legend {
+    margin: 0 auto 0.35rem;
+    padding: 0;
+    font-weight: 600;
+  }
+  .kis-vybir label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 2.75rem;
+    margin: 0;
+    padding: 0.3rem 0.7rem;
+    border: 2px solid var(--ill-line);
+    border-radius: 0.6rem;
+    font-size: var(--sl-text-base);
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .kis-vybir label.sin {
+    color: var(--ill-2);
+  }
+  .kis-vybir label.cos {
+    color: var(--ill-1);
+  }
+  .kis-vybir label:has(input:checked) {
+    border-color: currentColor;
+  }
+  .kis-vybir label:has(input:focus-visible) {
+    outline: 2px solid var(--ill-ink);
+    outline-offset: 2px;
+  }
+  .kis-vybir input {
+    margin: 0;
+    accent-color: currentColor;
+  }
+  .kis-keruvannia {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
+    margin-top: 0.4rem;
+  }
+  .kis-keruvannia input {
+    flex: 0 1 20rem;
+    min-width: 0;
+    height: 2.75rem;
+    margin: 0;
+    accent-color: var(--ill-4);
+    cursor: ew-resize;
+  }
+  .kis-keruvannia button {
+    min-width: 3rem;
+    min-height: 2.75rem;
+    margin: 0;
+    border: 2px solid var(--ill-line);
+    border-radius: 0.6rem;
+    background: transparent;
+    color: var(--ill-ink);
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .kis-opys {
+    display: grid;
+    justify-items: center;
+    gap: 0.1rem;
+    margin-top: 0.4rem;
+    text-align: center;
+    line-height: 1.5;
+  }
+  .c4 {
+    color: var(--ill-4);
+  }
+  .num {
+    white-space: nowrap;
+  }
+</style>

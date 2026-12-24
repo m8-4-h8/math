@@ -1,0 +1,188 @@
+---
+// Формули зведення на одиничному колі: блідий трикутник гострого кута α і такий самий трикутник кута 90° ± α, 180° ± α, 270° ± α
+// або 360° − α. Синій катет — cos α, помаранчевий — sin α; видно, коли вони міняються місцями і куди дивляться. Кут вибирають
+// кнопками, α — повзунком. Під малюнком — формули для sin, cos, tg і ctg. Малюнок рахує src/trenazhery/odynychne.ts.
+//   <ZvedenniaNaKoli vid={90} znak={1} a={30} pidpys="Коли катети міняються місцями?" />
+import { opysZvedennia, zvedenniaNaKoli } from '../trenazhery/odynychne.ts';
+import { KUTY_ZVEDENNIA, nazvaKuta, type KutZvedennia } from '../trenazhery/tochni.ts';
+
+interface Props {
+  /** Кут на початку: 90° · k ± α. */
+  vid?: 90 | 180 | 270 | 360;
+  znak?: 1 | -1;
+  /** Гострий кут α на початку: від 15° до 75°. */
+  a?: number;
+  pidpys?: string;
+}
+const { vid = 180, znak = -1, a = 30, pidpys } = Astro.props;
+const pochatok = KUTY_ZVEDENNIA.findIndex((k) => k.vid === vid && k.znak === znak);
+if (pochatok < 0) throw new Error(`ZvedenniaNaKoli: немає кута ${vid} ${znak}`);
+const k: KutZvedennia = KUTY_ZVEDENNIA[pochatok];
+const o = opysZvedennia(k, a);
+// Кнопки: спершу від горизонтальної осі, потім від вертикальної.
+const riady = [
+  { nazva: 'Від горизонтальної осі', kuty: KUTY_ZVEDENNIA.map((x, i) => ({ x, i })).filter(({ x }) => x.vid % 180 === 0) },
+  { nazva: 'Від вертикальної осі', kuty: KUTY_ZVEDENNIA.map((x, i) => ({ x, i })).filter(({ x }) => x.vid % 180 !== 0) },
+];
+---
+
+<figure class="ill not-content znk" data-znk>
+  {
+    riady.map(({ nazva, kuty }) => (
+      <fieldset class="znk-vybir">
+        <legend>{nazva}</legend>
+        {kuty
+          .sort((p, q) => p.x.vid + p.x.znak - (q.x.vid + q.x.znak))
+          .map(({ x, i }) => (
+            <label>
+              <input type="radio" name="znk" value={i} checked={i === pochatok} />
+              <span class="num">{nazvaKuta(x)}</span>
+            </label>
+          ))}
+      </fieldset>
+    ))
+  }
+  <div class="ill-scroll" set:html={zvedenniaNaKoli(k, a, `Одиничне коло: кут α = ${a}° і кут ${nazvaKuta(k)}`)} />
+  <label class="znk-kut">
+    <span class="num">Кут α</span>
+    <input type="range" min="15" max="75" step="5" value={a} aria-valuetext={`${a} градусів`} />
+  </label>
+  <p class="znk-lehenda">
+    <span class="c1"><i></i>cos α</span>
+    <span class="c2"><i></i>sin α</span>
+  </p>
+  <div class="znk-opys" aria-live="polite">
+    <b class="num" data-kuty>{o.kuty}</b>
+    <span data-kosynus>{o.kosynus}</span>
+    <b class="num" data-cos>{o.cos}</b>
+    <span data-synus>{o.synus}</span>
+    <b class="num" data-sin>{o.sin}</b>
+    <span>Ділимо синус на косинус і навпаки:</span>
+    <b class="num" data-tg>{o.tg}</b>
+    <b class="num" data-ctg>{o.ctg}</b>
+  </div>
+  {pidpys && <p class="ill-caption" set:html={pidpys} />}
+</figure>
+
+<script>
+  import { opysZvedennia, zvedenniaNaKoli } from '../trenazhery/odynychne.ts';
+  import { KUTY_ZVEDENNIA, nazvaKuta } from '../trenazhery/tochni.ts';
+  import { nerozryvno } from '../scripts/nerozryvno.ts';
+
+  document.querySelectorAll<HTMLElement>('figure[data-znk]').forEach((fig, i) => {
+    const povzunok = fig.querySelector<HTMLInputElement>('input[type=range]')!;
+    // Кілька таких малюнків на сторінці не мають ділити один вибір.
+    for (const r of fig.querySelectorAll<HTMLInputElement>('input[type=radio]')) r.name = `znk-${i}`;
+    const onovyty = () => {
+      const k = KUTY_ZVEDENNIA[Number(fig.querySelector<HTMLInputElement>('input[type=radio]:checked')!.value)];
+      const a = Number(povzunok.value);
+      fig.querySelector('.ill-scroll')!.innerHTML = zvedenniaNaKoli(k, a, `Одиничне коло: кут α = ${a}° і кут ${nazvaKuta(k)}`);
+      const o = opysZvedennia(k, a);
+      for (const x of ['kuty', 'kosynus', 'cos', 'synus', 'sin', 'tg', 'ctg'] as const) fig.querySelector(`[data-${x}]`)!.textContent = nerozryvno(o[x]);
+      povzunok.setAttribute('aria-valuetext', `${a} градусів`);
+    };
+    fig.addEventListener('input', onovyty);
+    // Після повернення «назад» браузер сам відновлює положення повзунка й перемикача.
+    window.addEventListener('pageshow', onovyty);
+  });
+</script>
+
+<style>
+  .znk :global(svg) {
+    margin-inline: auto;
+  }
+  .znk-vybir {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.45rem;
+    margin: 0 0 0.6rem;
+    padding: 0;
+    border: 0;
+  }
+  .znk-vybir legend {
+    margin: 0 auto 0.35rem;
+    padding: 0;
+    font-weight: 600;
+  }
+  .znk-vybir label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 2.75rem;
+    margin: 0;
+    padding: 0.3rem 0.7rem;
+    border: 2px solid var(--ill-line);
+    border-radius: 0.6rem;
+    font-size: var(--sl-text-base);
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .znk-vybir label:has(input:checked) {
+    border-color: var(--ill-4);
+    color: var(--ill-4);
+  }
+  .znk-vybir label:has(input:focus-visible) {
+    outline: 2px solid var(--ill-ink);
+    outline-offset: 2px;
+  }
+  .znk-vybir input {
+    margin: 0;
+    accent-color: var(--ill-4);
+  }
+  .znk-kut {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    margin-top: 0.4rem;
+    font-weight: 600;
+  }
+  .znk-kut input {
+    flex: 0 1 18rem;
+    min-width: 0;
+    height: 2.75rem;
+    margin: 0;
+    accent-color: var(--ill-4);
+    cursor: ew-resize;
+  }
+  .znk-lehenda {
+    display: flex;
+    justify-content: center;
+    gap: 1.4rem;
+    margin: 0.2rem 0 0;
+    font-weight: 700;
+  }
+  .znk-lehenda span {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+  }
+  .znk-lehenda i {
+    display: inline-block;
+    width: 1.6rem;
+    height: 0.4rem;
+    background: currentColor;
+  }
+  .c1 {
+    color: var(--ill-1);
+  }
+  .c2 {
+    color: var(--ill-2);
+  }
+  .znk-opys {
+    display: grid;
+    justify-items: center;
+    gap: 0.1rem;
+    margin-top: 0.7rem;
+    text-align: center;
+    line-height: 1.5;
+  }
+  .znk-opys span {
+    margin-top: 0.35rem;
+    color: var(--ill-muted);
+  }
+  .num {
+    white-space: nowrap;
+  }
+</style>

@@ -1,5 +1,5 @@
 // Точні значення sin, cos, tg, ctg кутів, кратних 30° і 45° (будь-який знак і скільки завгодно повних обертів), запис кута
-// через π, чверть кута. Спільне для тем тригонометрії 10 класу. Файл не є генератором: генератори лежать у `<N>-klas/`.
+// через π, чверть кута, формули зведення. Спільне для тем тригонометрії 10 класу. Файл не є генератором: генератори лежать у `<N>-klas/`.
 import { nsd, type Vypadok } from './dopomoha.ts';
 
 export type Fn = 'sin' | 'cos' | 'tg' | 'ctg';
@@ -89,6 +89,35 @@ export function tekstPi(kut: number) {
 export function texFn(f: Fn, arhument: string) {
   if (arhument.startsWith('-')) return /\\frac/.test(arhument) ? `${TEXF[f]}\\left(${arhument}\\right)` : `${TEXF[f]}(${arhument})`;
   return `${TEXF[f]} ${arhument}`;
+}
+
+// ——— Формули зведення ———
+
+/** Кут для формул зведення: 90° · k ± α. */
+export interface KutZvedennia {
+  /** 90, 180, 270 або 360. */
+  vid: number;
+  znak: 1 | -1;
+}
+export const KUTY_ZVEDENNIA: readonly KutZvedennia[] = [
+  { vid: 90, znak: -1 },
+  { vid: 180, znak: -1 },
+  { vid: 270, znak: -1 },
+  { vid: 360, znak: -1 },
+  { vid: 90, znak: 1 },
+  { vid: 180, znak: 1 },
+  { vid: 270, znak: 1 },
+];
+/** «90° + α» */
+export const nazvaKuta = ({ vid, znak }: KutZvedennia, a = 'α') => `${vid}° ${znak > 0 ? '+' : '−'} ${a}`;
+
+const KOFUNKTSIIA: Record<Fn, Fn> = { sin: 'cos', cos: 'sin', tg: 'ctg', ctg: 'tg' };
+/** Формула зведення: на що перетворюється f(90° · k ± α). */
+export function zvesty(f: Fn, { vid, znak }: KutZvedennia): { znak: 1 | -1; f: Fn; chvert: number } {
+  const chv = chvert(vid + znak * 45);
+  const y = chv <= 2 ? 1 : -1;
+  const x = chv === 1 || chv === 4 ? 1 : -1;
+  return { znak: (f === 'sin' ? y : f === 'cos' ? x : x * y) as 1 | -1, f: vid % 180 ? KOFUNKTSIIA[f] : f, chvert: chv };
 }
 
 // ——— Для тренажерів ———
