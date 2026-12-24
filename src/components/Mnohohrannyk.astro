@@ -1,0 +1,76 @@
+---
+// Стереометрія (10 клас): куб, прямокутний паралелепіпед, трикутна призма, тетраедр DABC і піраміда SABCD з точками на
+// ребрах, прямими через будь-які дві точки, зафарбованими площинами й перерізом. Закриту тілом частину кожної лінії
+// малює пунктиром сама. Точка: [від, до, частка шляху] або перетин двох прямих [['M', 'N'], ['A', 'B']]. Малюнок той
+// самий, що в тренажерах (src/trenazhery/pererizy.ts). З `obertaty` під малюнком є повзунок: тіло можна повернути й
+// побачити, чи справді прямі перетинаються, чи лише накладаються на малюнку. `ramka={false}` — для кількох у <Ryad>.
+//   <Mnohohrannyk vyd="kub" tochky={{ M: ['A', 'A1', 0.75], N: ['B', 'B1', 0.35], X: [['M', 'N'], ['A', 'B']] }}
+//     linii={[{ vid: ['M', 'X'], priama: true }, { vid: ['B', 'X'], k: 1 }]} />
+//   <Mnohohrannyk vyd="piramida" ploshchyny={[{ tochky: ['S', 'A', 'C'], k: 3, nazva: 'α' }]} />
+//   <Mnohohrannyk vyd="tetraedr" tochky={{ M: ['D', 'A', 0.5], N: ['D', 'B', 0.5], K: ['D', 'C', 0.5] }} pereriz={{ cherez: ['M', 'N', 'K'] }} />
+//   <Mnohohrannyk obertaty linii={[{ vid: ['A', 'C1'], priama: true }, { vid: ['B', 'B1'], k: 1, priama: true }]} />
+import { mnohohrannyk, type MnohohrannykOpts } from '../trenazhery/pererizy.ts';
+
+interface Props extends MnohohrannykOpts {
+  pidpys?: string;
+  ramka?: boolean;
+  /** Повзунок, який повертає тіло навколо вертикальної осі. */
+  obertaty?: boolean;
+}
+const { pidpys, ramka = true, obertaty = false, ...opts } = Astro.props;
+const o: MnohohrannykOpts = obertaty ? { ...opts, stala: true } : opts;
+---
+
+<figure class:list={['mng', 'not-content', { ill: ramka }]} data-mng={obertaty ? JSON.stringify(o) : undefined}>
+  <div class="ill-scroll" set:html={mnohohrannyk(o)} />
+  {
+    obertaty && (
+      <label class="mng-povorot">
+        <span>Повертай тіло</span>
+        <input type="range" min="-60" max="60" step="5" value="0" aria-valuetext="0°" />
+      </label>
+    )
+  }
+  {pidpys && <p class="ill-caption" set:html={pidpys} />}
+</figure>
+
+<script>
+  // Повзунок перемальовує те саме тіло під іншим кутом: які частини ліній закриті, рахуємо щоразу заново.
+  import { mnohohrannyk, type MnohohrannykOpts } from '../trenazhery/pererizy.ts';
+  for (const f of document.querySelectorAll<HTMLElement>('figure[data-mng]')) {
+    const o = JSON.parse(f.dataset.mng!) as MnohohrannykOpts;
+    const mal = f.querySelector('.ill-scroll')!;
+    const povzunok = f.querySelector('input')!;
+    const onovyty = () => {
+      mal.innerHTML = mnohohrannyk({ ...o, kut: Number(povzunok.value) });
+      povzunok.setAttribute('aria-valuetext', `${povzunok.value.replace('-', '−')}°`);
+    };
+    povzunok.addEventListener('input', onovyty);
+    // Після повернення «назад» браузер сам відновлює положення повзунка.
+    window.addEventListener('pageshow', onovyty);
+  }
+</script>
+
+<style>
+  .mng :global(svg) {
+    margin-inline: auto;
+  }
+  .mng:not(.ill) {
+    margin: 0;
+  }
+  .mng-povorot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem 0.9rem;
+    margin: 0.5rem 0 0;
+    font-weight: 600;
+  }
+  .mng-povorot input {
+    width: min(100%, 15rem);
+    height: 2.5rem;
+    accent-color: var(--ill-1);
+    cursor: ew-resize;
+  }
+</style>

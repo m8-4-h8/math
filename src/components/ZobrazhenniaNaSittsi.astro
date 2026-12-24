@@ -1,0 +1,25 @@
+---
+// Зображення фігури на координатній сітці (10 клас): точки з буквами, ламані й многокутники через них, допоміжні лінії
+// пунктиром. Букви самі відсуваються від ліній, осей і чисел. Малюнок той самий, що в тренажері
+// (src/trenazhery/proiektsii.ts). Крайню клітинку вікна лишай вільною: там стають букви.
+//   <ZobrazhenniaNaSittsi tochky={{ 'A₁': [1, 2], 'B₁': [5, 1], 'C₁': [7, 4] }} linii={[{ cherez: ['A₁', 'B₁', 'C₁'] }]}
+//     vikno={{ xMin: -1, xMax: 8, yMin: -1, yMax: 6 }} />
+//   <ZobrazhenniaNaSittsi tochky={{ … }} linii={[{ cherez: ['A₁', 'B₁', 'C₁'], zamknena: true }, { cherez: ['A₁', 'M₁'], tonka: true }]} />
+import { type SitkaZobrazhenniaOpts, zobrazhenniaNaSittsi } from '../trenazhery/proiektsii.ts';
+
+interface Props extends SitkaZobrazhenniaOpts {
+  pidpys?: string;
+}
+const { pidpys, ...o } = Astro.props;
+---
+
+<figure class="ill not-content zns">
+  <div class="ill-scroll" set:html={zobrazhenniaNaSittsi(o)} />
+  {pidpys && <p class="ill-caption" set:html={pidpys} />}
+</figure>
+
+<style>
+  .zns :global(svg) {
+    margin-inline: auto;
+  }
+</style>
