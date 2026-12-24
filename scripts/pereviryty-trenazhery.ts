@@ -7,7 +7,8 @@
 // • завдань достатньо різних, щоб гра з 10 прикладів не повторювалась;
 // • там, де це можливо, відповідь перераховується НЕЗАЛЕЖНО від генератора: приклад «… =» обчислюємо,
 //   у рівність з □ чи x підставляємо відповідь, у порівняння «a □ b» — знак;
-// • кожна рівність у розв'язку й підказці правильна («38 + 10 = 48»), а остання дає відповідь;
+// • кожна рівність у розв'язку й підказці правильна («38 + 10 = 48»), а остання дає відповідь; рівності з синусами,
+//   градусами, π і коренями («sin 750° = sin 30° = 1/2», «2√3 = √12») рахуємо наближено — `scripts/tryhonometriia.ts`;
 // • умови досить для відповіді: немає двох завдань, однакових на вигляд, але з різними відповідями;
 // • розв'язок порівняння записаний так само, як умова: до «2/9 □ 5/9» — «2/9 < 5/9», а не «5/9 > 2/9»;
 // • команди TeX стоять лише в $...$, бо інакше дитина бачить «\square»;
@@ -18,6 +19,7 @@
 import { readdirSync, existsSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import katex from 'katex';
+import { obchyslytyTryh, rivnostiTryh } from './tryhonometriia.ts';
 import { pravylno } from '../src/scripts/perevirka.ts';
 import { shukane, stvorytyVypadok } from '../src/trenazhery/dopomoha.ts';
 import type { Henerator, Riven, TrenZavdannia } from '../src/trenazhery/dopomoha.ts';
@@ -305,7 +307,12 @@ function nezalezhnaPerevirka(z: TrenZavdannia, vidpovidi: string[]): Nezalezhna 
     const [l, p] = v.split('□');
     const a = obchyslyty(l);
     const b = obchyslyty(p);
-    if (!a || !b) return 'nemozhlyvo';
+    if (!a || !b) {
+      const [x, y] = [obchyslytyTryh(l), obchyslytyTryh(p)]; // «sin 4 □ sin 4°», «2 рад □ 100°»
+      if (x === null || y === null) return 'nemozhlyvo';
+      const znakT = Math.abs(x - y) < 1e-9 ? '=' : x < y ? '<' : '>';
+      return znakT === pravylna ? 'tak' : `насправді ${znakT}`;
+    }
     const znak = ['<', '=', '>'][porivniaty(a, b) + 1];
     return znak === pravylna ? 'tak' : `насправді ${znak}`;
   }
@@ -313,7 +320,11 @@ function nezalezhnaPerevirka(z: TrenZavdannia, vidpovidi: string[]): Nezalezhna 
   if (/=\s*$/.test(v) && !/□|\?|…|\.\.\./.test(v)) {
     const a = obchyslyty(v.replace(/=\s*$/, ''));
     const b = vidpovidQ(pravylna);
-    if (!a || !b) return 'nemozhlyvo';
+    if (!a || !b) {
+      const [x, y] = [obchyslytyTryh(v.replace(/=\s*$/, '')), obchyslytyTryh(pravylna.replace(/\$/g, ''))]; // «cos(−300°) =»
+      if (x === null || y === null) return 'nemozhlyvo';
+      return Math.abs(x - y) < 1e-9 ? 'tak' : `насправді ${x}`;
+    }
     return rivni(a, b) ? 'tak' : `насправді ${a[0]}/${a[1]}`;
   }
   // Рівність з одним невідомим (□, x, y, a, n) — підставляємо відповідь.
@@ -476,7 +487,7 @@ function perevirytyZavdannia(z: TrenZavdannia): { pomylky: string[]; nezalezhna:
   for (const t of [z.rozviazok, z.pidkazka]) {
     if (!t) continue;
     const r = rivnostiVTeksti(t);
-    pomylky.push(...r.pomylky);
+    pomylky.push(...r.pomylky, ...rivnostiTryh(t).pomylky);
     // Розв'язок з правильними кроками, що закінчуються відповіддю, — теж незалежна перевірка.
     if (t === z.rozviazok && nezalezhna === 'nemozhlyvo' && r.perevireno && !r.pomylky.length) {
       const ostannie = [...t.replace(/\$/g, '').matchAll(/=\s*(-?[\d\u00a0]+(?:[.,]\d+)?)/g)].at(-1)?.[1];

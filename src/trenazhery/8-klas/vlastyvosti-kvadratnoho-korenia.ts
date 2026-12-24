@@ -180,7 +180,7 @@ function riznytsiaKvadrativ(r: Vypadok): TrenZavdannia {
   }
 }
 
-// √(a · b), де a і b — не квадрати, а добуток — квадрат: √(10 · 40), √(2,5 · 10).
+// √(a · b), де a і b — не квадрати, а добуток — квадрат: √(10 · 40), √(1,8 · 5).
 function dobutokPid(r: Vypadok): TrenZavdannia {
   for (;;) {
     const m = r.vybir(NEKVADRATY);
@@ -195,10 +195,10 @@ function dobutokPid(r: Vypadok): TrenZavdannia {
     if (koma) {
       return {
         pytannia: 'Обчисли зручним способом.',
-        vyraz: `$\\sqrt{${a} \\cdot ${tdes(b, 1)}} =$`,
-        vidpovid: des(rez * 10, 2),
+        vyraz: `$\\sqrt{${tdes(a, 1)} \\cdot ${tdes(b, 1)}} =$`,
+        vidpovid: des(rez, 1),
         pidkazka: 'Спершу перемнож числа під коренем — добуток буде квадратом.',
-        rozviazok: `${a} · ${des(b, 1)} = ${des(a * b * 10, 2)}, а $\\sqrt{${tdes(a * b * 10, 2)}} = ${tdes(rez * 10, 2)}$.`,
+        rozviazok: `${des(a, 1)} · ${des(b, 1)} = ${des(a * b, 2)}, а $\\sqrt{${tdes(a * b, 2)}} = ${tdes(rez, 1)}$.`,
       };
     }
     return {

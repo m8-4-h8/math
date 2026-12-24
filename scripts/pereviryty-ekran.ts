@@ -4,7 +4,7 @@
 // тренажер на всіх рівнях і дивимось на екран очима дитини:
 // • кожна частина умови (малюнок, текст, вираз, одиниці, кнопки) справді видима й не порожня — і до відповіді, і поруч
 //   з розв'язком, і в розборі помилок у кінці гри; на ширині телефона ніщо не вилазить за край картки;
-// • на екрані немає сирого TeX («\square», «$»), а формули розібрав KaTeX;
+// • на екрані немає сирого TeX («\square», «$») — ні в умові, ні у відгуку на помилку, ні в розв'язку, а формули розібрав KaTeX;
 // • два завдання, які на екрані однакові, мають однакову відповідь. Якщо ні — умови не видно («Порівняй дроби.» без дробів).
 // Те саме перевіряємо в тесті «Знайди прогалини», де замість поля стоять кнопки, а потім проходимо цю сторінку від вибору
 // класів до карти тем.
@@ -48,6 +48,10 @@ async function hratyTemu({ tema, ihor, test }: { tema: string; ihor: number; tes
     return kopiia.textContent!.replace(/[\s\u200b\u2060]+/g, ' ').trim();
   };
   const bezProbiliv = (s: string) => s.replace(/[\s\u200b\u2060]+/g, '');
+  const syryiTeX = (el: Element | null) => {
+    const vydymo = tekst(el);
+    return el?.querySelector('.katex-error') || /\$|\\[a-z]/i.test(vydymo.replace(/⟨[^⟩]*⟩/g, '')) ? `сирий TeX «${vydymo}»` : '';
+  };
   /** Чим показане в `el` відрізняється від тексту завдання: '' — нічим. Формули рахуємо, решту звіряємо дослівно. */
   const riznytsia = (el: Element | null, ochikuvano: string) => {
     const vydymo = tekst(el);
@@ -55,7 +59,7 @@ async function hratyTemu({ tema, ihor, test }: { tema: string; ihor: number; tes
     const kopiia = el!.cloneNode(true) as Element;
     kopiia.querySelectorAll('svg').forEach((x) => x.remove());
     const formuly = kopiia.querySelectorAll('.katex');
-    if (kopiia.querySelector('.katex-error') || /\$|\\[a-z]/i.test(vydymo.replace(/⟨[^⟩]*⟩/g, ''))) return `сирий TeX «${vydymo}»`;
+    if (syryiTeX(el)) return syryiTeX(el);
     if (formuly.length < (ochikuvano.match(/\$[^$]+\$/g) || []).length) return `бракує формул: «${vydymo}»`;
     formuly.forEach((x) => x.remove());
     return bezProbiliv(kopiia.textContent!) === bezProbiliv(ochikuvano.replace(/\$[^$]+\$/g, '')) ? '' : `видно не все: «${vydymo}»`;
@@ -148,10 +152,16 @@ async function hratyTemu({ tema, ihor, test }: { tema: string; ihor: number; tes
           if (!tren.querySelectorAll('.tren-krapky li')[k].classList.contains('tak')) vada(`правильну відповідь «${pravylna}» не зараховано`);
           continue;
         }
+        // Через раз не виправляємось, а відкриваємо відповідь: там інший відгук («Порівняй зі своєю відповіддю …»).
         vidpovisty(null);
-        if ($('.tren-dali').hidden && $('.tren-vidhuk').classList.contains('pohano')) vidpovisty(pravylna);
+        if ($('.tren-dali').hidden && $('.tren-vidhuk').classList.contains('pohano')) {
+          if (k % 2) $('.tren-pokazaty').click();
+          else vidpovisty(pravylna);
+        }
         if (!$('.tren-dali').hidden) {
           umova('поруч з розв’язком');
+          for (const [nazva, el] of [['відгук', $('.tren-vidhuk')], ['розв’язок', $('.tren-rozviazok')]] as const)
+            if (syryiTeX(el)) vada(`${nazva}: ${syryiTeX(el)}`);
           $('.tren-dali').click();
         }
       }

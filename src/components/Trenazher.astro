@@ -168,7 +168,7 @@ const RIVNI = [
 <script>
   import { salut } from '../scripts/zirky';
   import { pravylno } from '../scripts/perevirka';
-  import { nerozryvno, vyrazBezRozryviv } from '../scripts/nerozryvno';
+  import { vyrazBezRozryviv } from '../scripts/nerozryvno';
   import { ekran, zFormulamy } from '../scripts/formuly';
   import { shukane, skilky, stvorytyVypadok, type Henerator, type Riven, type TrenZavdannia } from '../trenazhery/dopomoha';
   import type { Hra, TemaHry, TrenazherElement, VidpovidNaKrok } from '../scripts/hra';
@@ -478,7 +478,8 @@ const RIVNI = [
           nastupnyi();
           return;
         }
-        vidhuk.textContent = `Порівняй зі своєю відповіддю «${nerozryvno(kroky[krok].sproba)}» і розбери розв'язок — наступне вийде! 🙂`;
+        // На кнопці буває формула: показуємо її формулою, а не «$\frac{2}{3}$».
+        vidhuk.innerHTML = html(`Порівняй зі своєю відповіддю «${kroky[krok].sproba}» і розбери розв'язок — наступне вийде! 🙂`, true);
         vidhuk.classList.remove('pohano', 'pidkazka');
         vidkrytyRozviazok(true);
       });
