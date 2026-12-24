@@ -73,6 +73,19 @@ export const rebraTila = (vyd: VydTila): [string, string][] => {
   return [...r.values()];
 };
 
+/** Букви в порядку вершин тіла, додаткові точки (M, N…) — в кінці. */
+export const poPoriadku = (vyd: VydTila, p: string[]) => {
+  const V = [...Object.keys(TILA[vyd].vershyny), 'M', 'N'];
+  return [...p].sort((a, b) => V.indexOf(a) - V.indexOf(b));
+};
+/** Ребра по порядку: нижня основа, верхня, бічні; букви — в порядку вершин тіла. */
+export const rebraPoPoriadku = (vyd: VydTila) => {
+  const de = ([a, b]: [string, string]) => (a.endsWith('1') ? 1 : b.endsWith('1') ? 2 : 0);
+  return rebraTila(vyd)
+    .map((e) => poPoriadku(vyd, e) as [string, string])
+    .sort((x, y) => de(x) - de(y) || (de(x) === 2 ? x[0].localeCompare(y[0]) : 0));
+};
+
 // ——— Точки, прямі, перерізи ———
 
 /** Де стоїть точка: на прямій через дві точки (частка шляху від першої: 0,5 — середина, більше 1 — за другою) або на перетині двох прямих. */
@@ -89,18 +102,20 @@ export function peretynPriamykh(p1: V3, p2: V3, q1: V3, q2: V3): V3 | null {
   return mizh(p1, p2, skal(vekt(d, w), n) / skal(n, n));
 }
 
+/** Координати точки, заданої місцем, серед уже відомих точок. */
+function zaMistsem(t: Record<string, V3>, m: Mistse): V3 {
+  if (typeof m[0] === 'string') return mizh(t[m[0]], t[m[1] as string], m[2] as number);
+  const [[a, b], [c, d]] = m as [[string, string], [string, string]];
+  const x = peretynPriamykh(t[a], t[b], t[c], t[d]);
+  if (!x) throw new Error(`прямі ${a}${b} і ${c}${d} не перетинаються`);
+  return x;
+}
 /** Координати всіх точок: вершини тіла і додаткові точки (кожна може спиратися на попередні). */
 export function tochkyTila(vyd: VydTila, dodatkovi: Record<string, Mistse> = {}, rozmiry?: V3): Record<string, V3> {
   const t: Record<string, V3> = { ...vershynyTila(vyd, rozmiry) };
   for (const [n, m] of Object.entries(dodatkovi)) {
     if (t[n]) throw new Error(`точка ${n} уже є`);
-    if (typeof m[0] === 'string') t[n] = mizh(t[m[0]], t[m[1] as string], m[2] as number);
-    else {
-      const [[a, b], [c, d]] = m as [[string, string], [string, string]];
-      const x = peretynPriamykh(t[a], t[b], t[c], t[d]);
-      if (!x) throw new Error(`прямі ${a}${b} і ${c}${d} не перетинаються`);
-      t[n] = x;
-    }
+    t[n] = zaMistsem(t, m);
   }
   return t;
 }
@@ -150,8 +165,8 @@ export interface MnohohrannykOpts {
   linii?: { vid: [string, string]; k?: number; priama?: boolean; tonka?: boolean }[];
   /** Зафарбовані площини: многокутники через точки (по колу). */
   ploshchyny?: { tochky: string[]; k?: number; nazva?: string }[];
-  /** Переріз площиною через три точки: многокутник рахуємо самі. */
-  pereriz?: { cherez: [string, string, string]; k?: number };
+  /** Переріз площиною через три точки: многокутник рахуємо самі. Точка — назва або місце (тоді на малюнку її не видно). */
+  pereriz?: { cherez: [string | Mistse, string | Mistse, string | Mistse]; k?: number };
   /** Підписи відрізків: { AM: '4 см' }. */
   pidpysy?: Record<string, string>;
   /** Позначити кольором ці вершини (додаткові точки кольорові завжди). */
@@ -237,7 +252,7 @@ export function mnohohrannyk(o: MnohohrannykOpts = {}) {
 
   // Екран.
   const naEkran = (p: V3) => proektsiia(poverni(riz(p, tsentr), g));
-  const per = o.pereriz ? pererizTila(vyd, o.pereriz.cherez.map((n) => T[n]), o.rozmiry) : [];
+  const per = o.pereriz ? pererizTila(vyd, o.pereriz.cherez.map((n) => (typeof n === 'string' ? T[n] : zaMistsem(T, n))), o.rozmiry) : [];
   const vsi = [...Object.values(T), ...per.map((x) => x.t)];
   let [xmin, xmax, ymin, ymax] = [0, 0, 0, 0];
   if (o.stala) {
@@ -259,7 +274,7 @@ export function mnohohrannyk(o: MnohohrannykOpts = {}) {
   };
 
   let tilo = '';
-  const opys = [zapys, ...Object.entries(o.tochky ?? {}).map(([n, x]) => opysTochky(n, x))];
+  const opys = [zapys, ...Object.entries(o.tochky ?? {}).filter(([n]) => !o.bezNazv?.includes(n)).map(([n, x]) => opysTochky(n, x))];
   const zainiati: Ramka[] = [];
   const mnohokutnyk = (tt: V3[], kk: number, prozorist: number) =>
     `<path d="${tt.map(m).map((p, i) => `${i ? 'L' : 'M'} ${f(p[0])} ${f(p[1])}`).join(' ')} Z" fill="${kolir(kk)}" fill-opacity="${prozorist}" stroke="none"/>`;
@@ -278,7 +293,8 @@ export function mnohohrannyk(o: MnohohrannykOpts = {}) {
   }
   if (per.length) {
     tilo += mnohokutnyk(per.map((x) => x.t), o.pereriz!.k ?? 4, 0.22);
-    opys.push(`переріз площиною ${o.pereriz!.cherez.map(nazva).join('')}`);
+    const cherez = o.pereriz!.cherez;
+    opys.push(cherez.every((n) => typeof n === 'string') ? `переріз площиною ${(cherez as string[]).map(nazva).join('')}` : 'зафарбовано переріз');
   }
 
   // Лінії: ребра (крім тих, які повністю накриє кольорова лінія), проведені відрізки й прямі, контур перерізу.
@@ -333,6 +349,31 @@ export function mnohohrannyk(o: MnohohrannykOpts = {}) {
   }
   if (o.stala) return svg(Math.round((xmax - xmin) * k + 2 * pole), Math.round((ymax - ymin) * k + 2 * pole), opys.join('; '), tilo);
   return svgZaVmistom(opys.join('; '), tilo, vidrizky.flat(), 6);
+}
+
+// ——— Кубик сиру: ніж під різними кутами ———
+
+export type NapriamNozha = 'hran' | 'rebro' | 'naviskis';
+export const NAZVY_PEREROZU: Record<number, string> = { 3: 'трикутник', 4: 'чотирикутник', 5: "п'ятикутник", 6: 'шестикутник' };
+
+/**
+ * Куб, який розрізає площина: паралельна грані (`hran`), лише ребру AB (`rebro`) або нахилена до всіх граней (`naviskis`).
+ * `t` від 0 до 1 — як далеко просунувся ніж. Для кожного положення — малюнок і скільки сторін у перерізу.
+ */
+export function rozrizKuba(napriam: NapriamNozha, t: number, W = 270) {
+  // Площина відтинає на прямих BA, BC і BB₁ відрізки s/p, s/q, s/r. Нахили різні, тож ніж дає всі види перерізів по черзі.
+  const s = 0.22 + 1.8 * t;
+  const u = 0.06 + 0.88 * t;
+  const w = 0.12 + 1.76 * t;
+  const cherez: [Mistse, Mistse, Mistse] =
+    napriam === 'hran'
+      ? [['B', 'C', u], ['A', 'D', u], ['B1', 'C1', u]]
+      : napriam === 'rebro'
+        ? [['B', 'C', w], ['A', 'D', w], ['B', 'B1', w]]
+        : [['B', 'A', s / 0.75], ['B', 'C', s], ['B', 'B1', s / 0.5]];
+  const T = tochkyTila('kub');
+  const storin = pererizTila('kub', cherez.map((m) => zaMistsem(T, m))).length;
+  return { malunok: mnohohrannyk({ vyd: 'kub', pereriz: { cherez }, bezNazv: [...VERSHYNY], W }), storin };
 }
 
 // ——— Площини з точками й прямими ———
@@ -423,12 +464,14 @@ export function ploshchynyIPriami({ ploshchyny, tochky: T = {}, fihury = [], lin
   const zboku = (a: P, b: P, t: string) => {
     if (Math.abs(b[0] - a[0]) > Math.abs(b[1] - a[1])) return undefined;
     const r = ramka([0, 0], t);
-    for (const bik of (a[0] + b[0]) / 2 < tsentr[0] ? [-1, 1] : [1, -1])
-      for (const dali of [0, 5, 10])
-        for (const x of [0.5, 0.42, 0.58, 0.34, 0.66, 0.26, 0.74]) {
-          const q = { x: a[0] + (b[0] - a[0]) * x + bik * (r.w + 5 + dali), y: a[1] + (b[1] - a[1]) * x, w: r.w, h: 8 };
-          if (!zainiati.some((y) => nakryvaie(q, y)) && !vidrizky.some((y) => perekhodyt(q, y))) return q;
-        }
+    // Спершу шукаємо місце, де підпис не перетинає й країв площин.
+    for (const zavady of [[...vidrizky, ...kraii], vidrizky])
+      for (const bik of (a[0] + b[0]) / 2 < tsentr[0] ? [-1, 1] : [1, -1])
+        for (const dali of [0, 5, 10])
+          for (const x of [0.5, 0.42, 0.58, 0.34, 0.66, 0.26, 0.74]) {
+            const q = { x: a[0] + (b[0] - a[0]) * x + bik * (r.w + 5 + dali), y: a[1] + (b[1] - a[1]) * x, w: r.w, h: 8 };
+            if (!zainiati.some((y) => nakryvaie(q, y)) && !zavady.some((y) => perekhodyt(q, y))) return q;
+          }
     return undefined;
   };
   for (const { vid: [v1, v2], pidpys: t } of linii) {

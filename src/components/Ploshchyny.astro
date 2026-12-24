@@ -3,25 +3,56 @@
 // відрізок над площиною. Частину, яку площина закриває, малює пунктиром сама. Координати точок [x, y, z]: x — праворуч,
 // y — углиб, z — угору; площина — кут `kut` і дві сторони `u`, `v`. Точки з `bezNazv` лише задають прямі.
 // `vidrizok` — готовий малюнок до задач «відрізок AB, точка C на ньому, паралельні прямі до площини α»: a і b — висоти
-// кінців (нуль — на площині, від'ємна — під нею), t — частка AC від AB. Малюнок той самий, що в тренажерах
-// (src/trenazhery/pererizy.ts).
+// кінців (нуль — на площині, від'ємна — під нею), t — частка AC від AB. Ще готові малюнки (src/trenazhery/paralelnist.ts):
+// `trykutnyk` і `trapetsiia` — фігура, яку перетинає площина, паралельна стороні; `cherezS` — дві прямі через точку S і
+// дві паралельні площини; `try` — три паралельні площини і дві прямі. Малюнки ті самі, що в тренажерах.
 //   <Ploshchyny ploshchyny={[{ kut: [0, 0, 0], u: [1.6, 0, 0], v: [0, 1.6, 0], nazva: 'α' }]}
 //     tochky={{ M: [1, 0.8, 0], P: [0.7, 0.8, 0.8], Q: [1.3, 0.8, -0.8] }} bezNazv={['P', 'Q']}
 //     linii={[{ vid: ['Q', 'P'], nazva: 'b' }]} />
 //   <Ploshchyny vidrizok={{ a: 0, b: 5, t: 0.4, pidpysy: { B: '15 см', C: '?' } }} />
+//   <Ploshchyny trykutnyk={{ t: 0.4, pidpysy: { AB: '15 см', MN: '?' } }} />
+//   <Ploshchyny trapetsiia={{ t: 0.5, ad: 12, bc: 8, pidpysy: { AD: '12 см', BC: '8 см', MN: '?' } }} />
+//   <Ploshchyny cherezS={{ t: 0.4, pidpysy: { A: '4 см', B: '?' } }} />
+//   <Ploshchyny cherezS={{ t: 0.5, mizhPloshchynamy: true }} />
+//   <Ploshchyny try={{ h: [2, 3], pidpysy: { A12: '4 см', A23: '6 см', B12: '6 см', B23: '?' } }} />
+import {
+  priamiCherezS,
+  trapetsiiaIPloshchyna,
+  trykutnykIPloshchyna,
+  tryPloshchyny,
+  type FihuraIPloshchynaOpts,
+  type PriamiCherezSOpts,
+  type TrapetsiiaIPloshchynaOpts,
+  type TryPloshchynyOpts,
+} from '../trenazhery/paralelnist.ts';
 import { ploshchynyIPriami, vidrizokIPloshchyna, type PloshchynyOpts, type VidrizokIPloshchynaOpts } from '../trenazhery/pererizy.ts';
 
 interface Props extends Partial<PloshchynyOpts> {
   vidrizok?: VidrizokIPloshchynaOpts;
+  trykutnyk?: FihuraIPloshchynaOpts;
+  trapetsiia?: TrapetsiiaIPloshchynaOpts;
+  cherezS?: PriamiCherezSOpts;
+  try?: TryPloshchynyOpts;
   pidpys?: string;
   /** false — без рамки, щоб поставити кілька малюнків у <Ryad>. */
   ramka?: boolean;
 }
-const { vidrizok, pidpys, ramka = true, ploshchyny = [], ...o } = Astro.props;
+const { vidrizok, trykutnyk, trapetsiia, cherezS, try: tryPl, pidpys, ramka = true, ploshchyny = [], ...o } = Astro.props;
+const malunok = vidrizok
+  ? vidrizokIPloshchyna(vidrizok)
+  : trykutnyk
+    ? trykutnykIPloshchyna(trykutnyk)
+    : trapetsiia
+      ? trapetsiiaIPloshchyna(trapetsiia)
+      : cherezS
+        ? priamiCherezS(cherezS)
+        : tryPl
+          ? tryPloshchyny(tryPl)
+          : ploshchynyIPriami({ ploshchyny, ...o });
 ---
 
 <figure class:list={['pls', 'not-content', { ill: ramka }]}>
-  <div class="ill-scroll" set:html={vidrizok ? vidrizokIPloshchyna(vidrizok) : ploshchynyIPriami({ ploshchyny, ...o })} />
+  <div class="ill-scroll" set:html={malunok} />
   {pidpys && <p class="ill-caption" set:html={pidpys} />}
 </figure>
 

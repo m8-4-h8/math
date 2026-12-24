@@ -149,6 +149,8 @@ export function tdes(cile: number, znakiv: number) {
 
 /** \frac{n}{d} для формули. */
 export const tdrib = (n: number, d: number) => `${n < 0 ? '-' : ''}\\frac{${Math.abs(n)}}{${d}}`;
+/** Число a, помножене на дріб n/d, для формули; зі знаменником 1 — без дробу: «12 · 2/3», «12 · 4». */
+export const naDrib = (a: number, n: number, d: number) => `${a} \\cdot ${d === 1 ? n : tdrib(n, d)}`;
 
 /** Скорочує дріб: [6, 8] → [3, 4]. Знак — у чисельнику. */
 export function skorotyty(n: number, d: number): [number, number] {

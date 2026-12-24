@@ -1,0 +1,145 @@
+---
+// Побудова перерізу крок за кроком (10 клас): кнопки «Назад» і «Далі», на кожному кроці — малюнок і пояснення. Рожеве —
+// те, що провели щойно, синє — проведене раніше, зелена — грань (площина), у якій зараз працюємо. Останній крок з
+// `pereriz` зафарбовує готовий переріз. Тіло, точки й лінії — як у Mnohohrannyk (src/trenazhery/pererizy.ts). `dano` —
+// точки з умови, `novi` — точки, які з'являються на кроці. Рамка малюнка однакова на всіх кроках, тож ніщо не стрибає.
+//   <PererizPoKrokakh vyd="tetraedr" dano={['M', 'N', 'K']}
+//     tochky={{ M: ['D', 'A', 0.35], N: ['D', 'B', 0.65], K: ['B', 'C', 0.5], X: [['M', 'N'], ['A', 'B']], P: [['X', 'K'], ['A', 'C']] }}
+//     kroky={[
+//       { tekst: 'Точки <i>M</i> і <i>N</i> лежать в одній грані.', hran: ['D', 'A', 'B'], linii: [{ vid: ['M', 'N'] }] },
+//       { tekst: '…', novi: ['X'], linii: [{ vid: ['N', 'X'], tonka: true }, { vid: ['B', 'X'], tonka: true }] },
+//       { tekst: 'Переріз готовий.', pereriz: ['M', 'N', 'K'] },
+//     ]} />
+import { mnohohrannyk, type MnohohrannykOpts } from '../trenazhery/pererizy.ts';
+
+interface Krok {
+  /** Що робимо й чому. Букви точок — у <i>. */
+  tekst: string;
+  /** Точки, які з'являються на цьому кроці. */
+  novi?: string[];
+  linii?: NonNullable<MnohohrannykOpts['linii']>;
+  /** Точки грані (площини), у якій працюємо, по колу. */
+  hran?: string[];
+  /** Переріз готовий: три його точки. */
+  pereriz?: [string, string, string];
+}
+interface Props {
+  vyd?: MnohohrannykOpts['vyd'];
+  tochky: NonNullable<MnohohrannykOpts['tochky']>;
+  dano: string[];
+  kroky: Krok[];
+  W?: number;
+  pidpys?: string;
+}
+const { vyd = 'kub', tochky, dano, kroky, W = 330, pidpys } = Astro.props;
+
+const malunky = kroky.map((krok, i) => {
+  const vydno = new Set([...dano, ...kroky.slice(0, i + 1).flatMap((x) => x.novi ?? [])]);
+  return mnohohrannyk({
+    vyd,
+    tochky,
+    W,
+    bezNazv: Object.keys(tochky).filter((n) => !vydno.has(n)),
+    linii: kroky.slice(0, i + 1).flatMap((x, j) => (x.linii ?? []).map((l) => ({ ...l, k: j === i && !krok.pereriz ? 4 : 1 }))),
+    ploshchyny: krok.hran ? [{ tochky: krok.hran, k: 3 }] : [],
+    pereriz: krok.pereriz && { cherez: krok.pereriz },
+  });
+});
+// Рамка спільна для всіх кроків: об'єднуємо рамки малюнків (кожен зсунуто на свій translate).
+const RAMKA = /^<svg viewBox="0 0 (\d+) (\d+)" width="\d+" height="\d+"([^>]*)><g transform="translate\((-?[\d.]+) (-?[\d.]+)\)">/;
+const mezhi = malunky.map((s) => {
+  const [, w, h, , dx, dy] = RAMKA.exec(s)!;
+  return { x0: -Number(dx), y0: -Number(dy), x1: Number(w) - Number(dx), y1: Number(h) - Number(dy) };
+});
+const [x0, y0] = [Math.min(...mezhi.map((r) => r.x0)), Math.min(...mezhi.map((r) => r.y0))];
+const [shyr, vys] = [Math.ceil(Math.max(...mezhi.map((r) => r.x1)) - x0), Math.ceil(Math.max(...mezhi.map((r) => r.y1)) - y0)];
+const hotovi = malunky.map((s) => s.replace(RAMKA, (_, _w, _h, inshe) => `<svg viewBox="0 0 ${shyr} ${vys}" width="${shyr}" height="${vys}"${inshe}><g transform="translate(${(-x0).toFixed(1)} ${(-y0).toFixed(1)})">`));
+---
+
+<figure class="ill not-content ppk" data-ppk>
+  {hotovi.map((s, i) => <div class="ill-scroll ppk-krok" data-i={i} hidden={i > 0} set:html={s} />)}
+  <div class="ppk-keruvannia">
+    <button type="button" data-ruh="-1" disabled>← Назад</button>
+    <span class="ppk-lichylnyk">Крок <b data-nomer>1</b> з {kroky.length}</span>
+    <button type="button" data-ruh="1">Далі →</button>
+  </div>
+  <div class="ppk-teksty" aria-live="polite">
+    {kroky.map((k, i) => <p class="ppk-krok" data-i={i} hidden={i > 0} set:html={k.tekst} />)}
+  </div>
+  {pidpys && <p class="ill-caption" set:html={pidpys} />}
+</figure>
+
+<script>
+  for (const f of document.querySelectorAll<HTMLElement>('figure[data-ppk]')) {
+    const n = f.querySelectorAll('.ppk-teksty > p').length;
+    const [nazad, dali] = f.querySelectorAll<HTMLButtonElement>('.ppk-keruvannia button');
+    let i = 0;
+    const pokazaty = (j: number) => {
+      i = j;
+      f.querySelectorAll<HTMLElement>('.ppk-krok').forEach((k) => (k.hidden = Number(k.dataset.i) !== i));
+      f.querySelector('[data-nomer]')!.textContent = String(i + 1);
+      nazad.disabled = i === 0;
+      dali.textContent = i === n - 1 ? '↺ Спочатку' : 'Далі →';
+    };
+    nazad.addEventListener('click', () => pokazaty(Math.max(0, i - 1)));
+    dali.addEventListener('click', () => pokazaty((i + 1) % n));
+  }
+</script>
+
+<style>
+  .ppk :global(svg) {
+    margin-inline: auto;
+  }
+  .ppk-keruvannia {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    margin: 0.6rem 0 0;
+  }
+  .ppk-keruvannia button {
+    min-width: 7.2rem;
+    padding: 0.6rem 0.9rem;
+    border: 2px solid var(--ill-1);
+    border-radius: 999px;
+    background: var(--ill-1);
+    color: var(--ill-paper);
+    font: inherit;
+    font-weight: 700;
+    line-height: 1.2;
+    cursor: pointer;
+  }
+  .ppk-keruvannia button[data-ruh='-1'] {
+    background: transparent;
+    color: var(--ill-1);
+  }
+  .ppk-keruvannia button:disabled {
+    opacity: 0.4;
+    cursor: default;
+  }
+  .ppk-keruvannia button:focus-visible {
+    outline: 3px solid var(--ill-2);
+    outline-offset: 2px;
+  }
+  .ppk-lichylnyk {
+    white-space: nowrap;
+  }
+  .ppk-teksty {
+    max-width: 36rem;
+    min-height: 6.4em;
+    margin: 0.75rem auto 0;
+    font-size: var(--sl-text-base);
+  }
+  .ppk-teksty p {
+    margin: 0;
+  }
+  /* На папері кнопок не натиснеш: друкуємо всі кроки підряд. */
+  @media print {
+    .ppk-krok[hidden] {
+      display: block;
+    }
+    .ppk-keruvannia {
+      display: none;
+    }
+  }
+</style>
