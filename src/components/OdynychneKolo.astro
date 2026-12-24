@@ -1,0 +1,182 @@
+---
+// Одиничне коло (10 клас, тригонометрія): точка A(1; 0) повертається навколо O на кут α, від'ємний чи більший за повний оберт
+// теж. Абсциса точки B — cos α (синій відрізок), ордината — sin α (помаранчевий). Кут змінюють повзунком або кнопками ±15°,
+// під малюнком — значення чотирьох функцій. `dzerkalo` — ще й кут −α: косинус той самий, решта змінює знак.
+// `radiany` — кут підписано ще й у радіанах. Малюнок рахує src/trenazhery/odynychne.ts.
+//   <OdynychneKolo kut={210} pidpys="Крути точку й стеж за координатами" />
+//   <OdynychneKolo kut={60} dzerkalo vid={0} do={180} />
+import { odynychneKolo, opysPovorotu, znachennia } from '../trenazhery/odynychne.ts';
+import { FUNKTSII, tekstPi } from '../trenazhery/tochni.ts';
+
+interface Props {
+  /** Кут на початку, кратний 15°. */
+  kut?: number;
+  vid?: number;
+  do?: number;
+  dzerkalo?: boolean;
+  radiany?: boolean;
+  pidpys?: string;
+}
+const { kut = 30, vid = -360, do: kinets = 720, dzerkalo = false, radiany = false, pidpys } = Astro.props;
+const KOORDYNATY = { sin: 'y', cos: 'x', tg: 'y : x', ctg: 'x : y' };
+const zapys = (k: number) => String(k).replace('-', '−');
+---
+
+<figure class="ill not-content odk" data-odk data-dzerkalo={dzerkalo ? '' : undefined} data-radiany={radiany ? '' : undefined}>
+  <div class="ill-scroll" set:html={odynychneKolo({ kut, koordynaty: true, nazva: 'α', dzerkalo, opys: `Одиничне коло, точку A повернуто на ${zapys(kut)}°` })} />
+  <p class="odk-kut" aria-live="polite">
+    <b class="num">α = <span data-kut>{zapys(kut)}°{radiany && ` = ${tekstPi(kut)}`}</span></b>
+    <span data-opys>{opysPovorotu(kut)}</span>
+  </p>
+  <div class="odk-keruvannia">
+    <button type="button" data-krok="-15" aria-label="Повернути на 15° за годинниковою стрілкою">−15°</button>
+    <input type="range" min={vid} max={kinets} step="15" value={kut} aria-label="Кут повороту α" aria-valuetext={`${zapys(kut)} градусів`} />
+    <button type="button" data-krok="15" aria-label="Повернути на 15° проти годинникової стрілки">+15°</button>
+  </div>
+  <dl class="odk-znachennia">
+    {
+      FUNKTSII.map((f) => (
+        <div class={f}>
+          <dt>
+            {f} α{!dzerkalo && <span class="muted"> = {KOORDYNATY[f]}</span>}
+          </dt>
+          <dd class="num" data-f={f}>
+            {znachennia(f, kut)}
+          </dd>
+          {dzerkalo && (
+            <>
+              <dt>{f}(−α)</dt>
+              <dd class="num" data-f={f} data-minus>
+                {znachennia(f, -kut)}
+              </dd>
+            </>
+          )}
+        </div>
+      ))
+    }
+  </dl>
+  {pidpys && <p class="ill-caption" set:html={pidpys} />}
+</figure>
+
+<script>
+  import { nerozryvno } from '../scripts/nerozryvno.ts';
+  import { odynychneKolo, opysPovorotu, znachennia } from '../trenazhery/odynychne.ts';
+  import { tekstPi, type Fn } from '../trenazhery/tochni.ts';
+  for (const f of document.querySelectorAll<HTMLElement>('figure[data-odk]')) {
+    const povzunok = f.querySelector('input')!;
+    const dzerkalo = f.hasAttribute('data-dzerkalo');
+    const onovyty = () => {
+      const kut = Number(povzunok.value);
+      const zapys = String(kut).replace('-', '−');
+      f.querySelector('.ill-scroll')!.innerHTML = odynychneKolo({ kut, koordynaty: true, nazva: 'α', dzerkalo, opys: `Одиничне коло, точку A повернуто на ${zapys}°` });
+      f.querySelector('[data-kut]')!.textContent = `${zapys}°${f.hasAttribute('data-radiany') ? ` = ${tekstPi(kut)}` : ''}`;
+      f.querySelector('[data-opys]')!.textContent = nerozryvno(opysPovorotu(kut));
+      for (const d of f.querySelectorAll<HTMLElement>('[data-f]')) d.textContent = znachennia(d.dataset.f as Fn, 'minus' in d.dataset ? -kut : kut);
+      povzunok.setAttribute('aria-valuetext', `${zapys} градусів`);
+    };
+    povzunok.addEventListener('input', onovyty);
+    for (const k of f.querySelectorAll<HTMLElement>('[data-krok]')) {
+      k.addEventListener('click', () => {
+        povzunok.value = String(Number(povzunok.value) + Number(k.dataset.krok));
+        onovyty();
+      });
+    }
+    // Після повернення «назад» браузер сам відновлює положення повзунка.
+    window.addEventListener('pageshow', onovyty);
+  }
+</script>
+
+<style>
+  .odk :global(svg) {
+    margin-inline: auto;
+  }
+  .odk-kut {
+    margin: 0.25rem 0 0;
+    font-size: var(--sl-text-base);
+    text-align: center;
+  }
+  .odk-kut b {
+    display: block;
+    color: var(--ill-4);
+    font-size: var(--sl-text-lg);
+  }
+  /* Місце на два рядки завжди: інакше повзунок стрибав би, коли довший напис переноситься. */
+  .odk-kut [data-opys] {
+    display: block;
+    min-height: 3.2em;
+  }
+  .odk-keruvannia {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
+  }
+  .odk-keruvannia input {
+    flex: 0 1 18rem;
+    min-width: 0;
+    height: 2.75rem;
+    margin: 0;
+    accent-color: var(--ill-4);
+    cursor: ew-resize;
+  }
+  .odk-keruvannia button {
+    min-width: 3.4rem;
+    min-height: 2.75rem;
+    margin: 0;
+    padding: 0.3rem 0.5rem;
+    border: 2px solid var(--ill-line);
+    border-radius: 0.6rem;
+    background: transparent;
+    color: var(--ill-ink);
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .odk-keruvannia button:hover {
+    border-color: var(--ill-4);
+  }
+  .odk-znachennia {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem;
+    max-width: 34rem;
+    margin: 0.75rem auto 0;
+  }
+  .odk-znachennia > div {
+    margin: 0;
+    padding: 0.4rem 0.5rem;
+    border: 1px solid var(--ill-grid);
+    border-radius: 0.6rem;
+    text-align: center;
+  }
+  .odk-znachennia dt {
+    margin: 0;
+    font-weight: 700;
+  }
+  .odk-znachennia dt .muted {
+    font-weight: 400;
+  }
+  .odk-znachennia dd {
+    margin: 0;
+    font-size: var(--sl-text-lg);
+  }
+  .odk-znachennia .sin {
+    color: var(--ill-2);
+  }
+  .odk-znachennia .cos {
+    color: var(--ill-1);
+  }
+  .odk-znachennia .muted {
+    color: var(--ill-muted);
+  }
+  @media (min-width: 40rem) {
+    .odk-znachennia {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+  @media print {
+    .odk-keruvannia {
+      display: none;
+    }
+  }
+</style>

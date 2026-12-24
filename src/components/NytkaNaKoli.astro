@@ -1,0 +1,130 @@
+---
+// Радіан (10 клас): на обід колеса намотуємо нитку, шматками завдовжки з радіус. Один радіус нитки — кут 1 радіан, на півколо
+// їх піде π ≈ 3,14, на все коло — 2π ≈ 6,28. Повзунок змінює довжину нитки, кнопки ставлять 1, 2, 3, π, 2π радіусів.
+// Малюнок рахує src/trenazhery/odynychne.ts.
+//   <NytkaNaKoli x={1} pidpys="Скільки радіусів уміщується на ободі?" />
+import { nytkaNaKoli, opysNytky } from '../trenazhery/odynychne.ts';
+
+interface Props {
+  /** Скільки радіусів нитки намотано спочатку: від 0 до 6,2. */
+  x?: number;
+  pidpys?: string;
+}
+const { x = 1, pidpys } = Astro.props;
+const KNOPKY: [string, number][] = [['1', 1], ['2', 2], ['3', 3], ['π', Math.PI], ['2π', 2 * Math.PI]];
+const { nytka, kut } = opysNytky(x);
+---
+
+<figure class="ill not-content nnk" data-nnk data-x={x}>
+  <div class="ill-scroll" set:html={nytkaNaKoli(x)} />
+  <p class="nnk-opys" aria-live="polite">
+    <span>Довжина нитки: <b class="num" data-nytka>{nytka}</b></span>
+    <span>Кут: <b class="num" data-kut>{kut}</b></span>
+  </p>
+  <label class="nnk-povzunok">
+    <span>Намотуй нитку</span>
+    <input type="range" min="0" max="6.2" step="0.1" value={x} aria-valuetext={kut} />
+  </label>
+  <div class="nnk-knopky">
+    <span>Намотай радіусів:</span>
+    {
+      KNOPKY.map(([t, v]) => (
+        <button type="button" data-v={v}>
+          {t}
+        </button>
+      ))
+    }
+  </div>
+  {pidpys && <p class="ill-caption" set:html={pidpys} />}
+</figure>
+
+<script>
+  import { nytkaNaKoli, opysNytky } from '../trenazhery/odynychne.ts';
+  for (const f of document.querySelectorAll<HTMLElement>('figure[data-nnk]')) {
+    const povzunok = f.querySelector('input')!;
+    const pokazaty = (x: number) => {
+      const { nytka, kut } = opysNytky(x);
+      f.querySelector('.ill-scroll')!.innerHTML = nytkaNaKoli(x);
+      f.querySelector('[data-nytka]')!.textContent = nytka;
+      f.querySelector('[data-kut]')!.textContent = kut;
+      povzunok.setAttribute('aria-valuetext', kut);
+    };
+    povzunok.addEventListener('input', () => pokazaty(Number(povzunok.value)));
+    for (const k of f.querySelectorAll<HTMLElement>('[data-v]')) {
+      k.addEventListener('click', () => {
+        povzunok.value = k.dataset.v!;
+        pokazaty(Number(k.dataset.v));
+      });
+    }
+    // Після повернення «назад» браузер сам відновлює положення повзунка.
+    window.addEventListener('pageshow', () => pokazaty(Number(povzunok.value)));
+  }
+</script>
+
+<style>
+  .nnk :global(svg) {
+    margin-inline: auto;
+  }
+  .nnk-opys {
+    margin: 0;
+    font-size: var(--sl-text-base);
+    text-align: center;
+  }
+  .nnk-opys > span {
+    display: block;
+  }
+  .nnk-opys b {
+    color: var(--ill-4);
+  }
+  .nnk-povzunok {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0.2rem 0.9rem;
+    margin: 0.5rem 0 0;
+    font-weight: 600;
+  }
+  .nnk-povzunok input {
+    width: min(100%, 17rem);
+    height: 2.75rem;
+    accent-color: var(--ill-4);
+    cursor: ew-resize;
+  }
+  .nnk-knopky {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    margin-top: 0.25rem;
+  }
+  .nnk-knopky span {
+    flex-basis: 100%;
+    font-weight: 600;
+    text-align: center;
+  }
+  .nnk-knopky button {
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    margin: 0;
+    padding: 0.3rem 0.6rem;
+    border: 2px solid var(--ill-line);
+    border-radius: 0.6rem;
+    background: transparent;
+    color: var(--ill-ink);
+    font: inherit;
+    font-size: var(--sl-text-base);
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .nnk-knopky button:hover {
+    border-color: var(--ill-4);
+  }
+  @media print {
+    .nnk-povzunok,
+    .nnk-knopky {
+      display: none;
+    }
+  }
+</style>

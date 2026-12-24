@@ -1,0 +1,22 @@
+---
+// Знаки синуса, косинуса, тангенса й котангенса по чвертях (10 клас): три кола з «+» і «−» та підказкою, чий це знак —
+// ординати y, абсциси x чи частки y : x.
+//   <ZnakyChvertei pidpys="Знак функції — це знак координати" />
+import { znakyChvertei } from '../trenazhery/odynychne.ts';
+
+interface Props {
+  pidpys?: string;
+}
+const { pidpys } = Astro.props;
+---
+
+<figure class="ill not-content znc">
+  <div class="ill-scroll" set:html={znakyChvertei()} />
+  {pidpys && <p class="ill-caption" set:html={pidpys} />}
+</figure>
+
+<style>
+  .znc :global(svg) {
+    margin-inline: auto;
+  }
+</style>

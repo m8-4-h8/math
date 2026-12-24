@@ -1,0 +1,21 @@
+---
+// Головні кути одного оберту на колі: усередині — градуси, зовні — радіани (10 клас). Сині — кратні 30°, помаранчеві — 45°.
+//   <KoloKutiv pidpys="Ті самі кути у градусах і радіанах" />
+import { koloKutiv } from '../trenazhery/odynychne.ts';
+
+interface Props {
+  pidpys?: string;
+}
+const { pidpys } = Astro.props;
+---
+
+<figure class="ill not-content klk">
+  <div class="ill-scroll" set:html={koloKutiv()} />
+  {pidpys && <p class="ill-caption" set:html={pidpys} />}
+</figure>
+
+<style>
+  .klk :global(svg) {
+    margin-inline: auto;
+  }
+</style>
