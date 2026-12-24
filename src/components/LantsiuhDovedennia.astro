@@ -1,21 +1,22 @@
 ---
 // Ланцюжок міркувань у геометрії: кожен факт спирається на попередні. Колір картки — тип твердження:
-// аксіома (приймаємо без доведення), означення (що означає слово), теорема (доводимо).
+// аксіома (приймаємо без доведення), означення (що означає слово), теорема (доводимо). Для доведення однієї теореми
+// по кроках є ще типи `umova` (що дано) і `krok` (проміжний висновок, що випливає з попередніх карток).
 // У `chomu` — на що спирається крок (номери попередніх карток).
 //   <LantsiuhDovedennia kroky={[
 //     { typ: 'aksioma', tekst: 'Розгорнутий кут дорівнює 180°.' },
 //     { typ: 'oznachennia', tekst: 'Суміжні кути — …' },
 //     { typ: 'teorema', tekst: 'Сума суміжних кутів дорівнює 180°.', chomu: [1, 2] },
 //   ]} />
-type Typ = 'aksioma' | 'oznachennia' | 'teorema';
+type Typ = 'umova' | 'aksioma' | 'oznachennia' | 'krok' | 'teorema';
 interface Props {
   kroky: { typ: Typ; tekst: string; chomu?: number[] }[];
   pidpys?: string;
 }
 const { kroky, pidpys } = Astro.props;
-const NAZVA: Record<Typ, string> = { aksioma: 'Аксіома', oznachennia: 'Означення', teorema: 'Теорема' };
-const PRO: Record<Typ, string> = { aksioma: 'приймаємо без доведення', oznachennia: 'пояснює слово', teorema: 'доводимо' };
-const KOLIR: Record<Typ, string> = { aksioma: 'var(--ill-1)', oznachennia: 'var(--ill-3)', teorema: 'var(--ill-2)' };
+const NAZVA: Record<Typ, string> = { umova: 'Умова', aksioma: 'Аксіома', oznachennia: 'Означення', krok: 'Крок доведення', teorema: 'Теорема' };
+const PRO: Record<Typ, string> = { umova: 'що дано', aksioma: 'приймаємо без доведення', oznachennia: 'пояснює слово', krok: 'висновок із попередніх карток', teorema: 'доводимо' };
+const KOLIR: Record<Typ, string> = { umova: 'var(--ill-4)', aksioma: 'var(--ill-1)', oznachennia: 'var(--ill-3)', krok: 'var(--ill-line)', teorema: 'var(--ill-2)' };
 const typy = (Object.keys(NAZVA) as Typ[]).filter((t) => kroky.some((k) => k.typ === t));
 ---
 

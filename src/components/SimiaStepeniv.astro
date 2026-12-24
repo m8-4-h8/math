@@ -1,0 +1,192 @@
+---
+// Сім'я степеневих функцій y = x^p (10 клас). Без `razom` — кнопки з показниками: для вибраного видно графік і його
+// властивості (області визначення й значень, парність, де зростає і спадає). З `razom` — до чотирьох графіків на одній
+// сітці різними кольорами: видно, хто вище і де спільні точки. Показник — ціле число або пара [чисельник, знаменник]:
+// [1, 2] — це 1/2. Властивості рахує `stepenevi.ts`, тож вони завжди відповідають графіку. Межі сітки — в одиницях,
+// клітинка — `krok` (0,5).
+//   <SimiaStepeniv pokaznyky={[2, 3, 4, -1, -2]} />
+//   <SimiaStepeniv pokaznyky={[2, 4]} razom />
+//   <SimiaStepeniv pokaznyky={[[1, 2], [3, 2]]} razom xMin={-0.5} xMax={5} yMin={-0.5} yMax={4} />
+import { hrafikKuskiv, type TochkaKuska } from '../trenazhery/kusky.ts';
+import { kuskyStepenia, nazvaStepenia, pokaznyk, pokaznykTekst, vlastyvostiStepenia, znachStepenia, type Pokaznyk } from '../trenazhery/stepenevi.ts';
+
+interface Props {
+  pokaznyky: (number | Pokaznyk)[];
+  razom?: boolean;
+  xMin?: number;
+  xMax?: number;
+  yMin?: number;
+  yMax?: number;
+  krok?: number;
+  pidpys?: string;
+}
+const { razom = false, xMin = -2.5, xMax = 2.5, yMin = -2, yMax = 3, krok = 0.5, pidpys } = Astro.props;
+const spysok = Astro.props.pokaznyky.map(pokaznyk);
+if (razom && spysok.length > 4) throw new Error('SimiaStepeniv: разом — не більше чотирьох графіків, бо кольорів чотири');
+const kolir = (i: number) => (i + 1) as 1 | 2 | 3 | 4;
+const vikno = { xMin: Math.round(xMin / krok), xMax: Math.round(xMax / krok), yMin: Math.round(yMin / krok), yMax: Math.round(yMax / krok) };
+
+/** Спільні точки всіх графіків серед x = −1, 0, 1. Криві з показником від 0 до 2 ідуть від (1; 1) полого вгору, тож її підпис — ліворуч. */
+const spilni = (ps: Pokaznyk[]): TochkaKuska[] =>
+  [-1, 0, 1].flatMap((x) => {
+    const ys = ps.map((p) => znachStepenia(x, p));
+    return ys.every((y) => y === ys[0]) ? [{ x, y: ys[0], kolir: 4 as const, ...(x === 1 ? { pidpys: '(1; 1)', livoruch: ps.every(([m, n]) => m > 0 && m < 2 * n) } : {}) }] : [];
+  });
+const maliunok = (ps: Pokaznyk[], kolory: (1 | 2 | 3 | 4)[]) =>
+  hrafikKuskiv(vikno, {
+    kusky: ps.flatMap((p, i) => kuskyStepenia(p, kolory[i]).map((k) => ({ ...k, bezKintsiv: true }))),
+    tochky: spilni(ps),
+    odX: krok,
+    odY: krok,
+    opys: ps.length > 1 ? `Графіки функцій ${ps.map(nazvaStepenia).join(', ')} на одній сітці` : `Графік функції ${nazvaStepenia(ps[0])}`,
+  });
+const imia = `sst-${spysok.map(pokaznykTekst).join('_')}`;
+/** «x<sup>2</sup>», а для показника 1 — просто «x». */
+const zapys = (p: Pokaznyk) => (pokaznykTekst(p) === '1' ? 'x' : `x<sup>${pokaznykTekst(p)}</sup>`);
+const RIADKY = [
+  ['oblast', 'Область визначення'],
+  ['znachen', 'Область значень'],
+  ['parnist', 'Парність'],
+  ['zrostaie', 'Зростає на'],
+  ['spadaie', 'Спадає на'],
+] as const;
+---
+
+{
+  razom ? (
+    <figure class="ill not-content sst">
+      <div class="ill-scroll" set:html={maliunok(spysok, spysok.map((_, i) => kolir(i)))} />
+      <p class="ill-caption sst-nazvy">
+        {spysok.map((p, i) => (
+          <span class={`c${kolir(i)}`} set:html={`y = ${zapys(p)}`} />
+        ))}
+      </p>
+      {pidpys && <p class="sst-pidpys" set:html={pidpys} />}
+    </figure>
+  ) : (
+    <figure class="ill not-content sst" data-vybir>
+      <fieldset class="sst-vybir">
+        <legend>Обери показник</legend>
+        {spysok.map((p, i) => (
+          <label>
+            <input type="radio" name={imia} value={i} checked={i === 0} aria-label={nazvaStepenia(p)} />
+            <span set:html={zapys(p)} />
+          </label>
+        ))}
+      </fieldset>
+      <div aria-live="polite">
+        {spysok.map((p, i) => {
+          const v = vlastyvostiStepenia(p);
+          return (
+            <div class="sst-panel" data-i={i} hidden={i > 0}>
+              <div class="ill-scroll" set:html={maliunok([p], [1])} />
+              <p class="ill-caption c1" set:html={`y = ${zapys(p)}`} />
+              <dl class="sst-vlastyvosti">
+                {RIADKY.filter(([kliuch]) => v[kliuch]).map(([kliuch, nazva]) => (
+                  <>
+                    <dt>{nazva}</dt>
+                    <dd>{v[kliuch]}</dd>
+                  </>
+                ))}
+              </dl>
+            </div>
+          );
+        })}
+      </div>
+      {pidpys && <p class="sst-pidpys" set:html={pidpys} />}
+    </figure>
+  )
+}
+
+<script>
+  // Вибраний показник → його графік і властивості. Після повернення «назад» браузер сам відновлює вибір, тож звіряємось і тоді.
+  for (const f of document.querySelectorAll<HTMLElement>('.sst[data-vybir]')) {
+    const onovyty = () => {
+      const i = f.querySelector<HTMLInputElement>('input:checked')?.value ?? '0';
+      f.querySelectorAll<HTMLElement>('.sst-panel').forEach((p) => (p.hidden = p.dataset.i !== i));
+    };
+    f.addEventListener('change', onovyty);
+    window.addEventListener('pageshow', onovyty);
+  }
+</script>
+
+<style>
+  .sst :global(svg) {
+    margin-inline: auto;
+  }
+  .sst :global(sup) {
+    font-size: 0.72em;
+    line-height: 0;
+  }
+  .sst-nazvy {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.2rem 1.4rem;
+  }
+  .sst-pidpys {
+    margin: 0.5rem 0 0;
+    text-align: center;
+  }
+  .sst-vybir {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.45rem;
+    margin: 0 0 0.75rem;
+    padding: 0;
+    border: 0;
+  }
+  .sst-vybir legend {
+    margin: 0 auto 0.5rem;
+    padding: 0;
+    font-weight: 600;
+  }
+  .sst-vybir label {
+    position: relative;
+    margin: 0;
+    cursor: pointer;
+  }
+  .sst-vybir input {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+  .sst-vybir span {
+    display: block;
+    min-width: 3rem;
+    padding: 0.55rem 0.75rem;
+    border: 2px solid var(--ill-line);
+    border-radius: 999px;
+    font-size: var(--sl-text-base);
+    font-weight: 700;
+    line-height: 1.2;
+    text-align: center;
+  }
+  .sst-vybir input:checked + span {
+    border-color: var(--ill-1);
+    background: var(--ill-1);
+    color: var(--ill-paper);
+  }
+  .sst-vybir input:focus-visible + span {
+    outline: 3px solid var(--ill-2);
+    outline-offset: 2px;
+  }
+  .sst-vlastyvosti {
+    display: grid;
+    grid-template-columns: auto auto;
+    justify-content: center;
+    gap: 0.2rem 1rem;
+    margin: 0.6rem 0 0;
+  }
+  .sst-vlastyvosti dt {
+    margin: 0;
+    color: var(--ill-muted);
+  }
+  .sst-vlastyvosti dd {
+    margin: 0;
+    font-weight: 600;
+  }
+</style>

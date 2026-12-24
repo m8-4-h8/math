@@ -203,6 +203,7 @@ function rivnostiVTeksti(tekst: string): { perevireno: number; pomylky: string[]
     .replace(/(\d+)\\(?:d|t)?frac\{(\d+)\}\{(\d+)\}/g, '($1 + $2/$3)') // мішане число 3\frac{4}{5}
     .replace(/\\(?:d|t)?frac\{(\d+)\}\{(\d+)\}/g, '($1/$2)')
     .replace(/\\cdot|\\times/g, '·')
+    .replace(/_(?:\d|\{\d+\})/g, '') // індекс — частина назви: «CC_1 = 8 · 2 = 16» — це не «1 = 8 · 2»
     .replace(/\^\{(-?\d+)\}/g, '^($1)') // степінь у формулі: «2^{-3}» → «2^(-3)»
     .replace(/\{,\}/g, ',')
     .replace(/(\d)(?:\\ |\u00a0|\u202f)(?=\d{3}(?!\d))/g, '$1')
@@ -220,8 +221,8 @@ function rivnostiVTeksti(tekst: string): { perevireno: number; pomylky: string[]
     const pislia = t.slice(pochatok + syryi.length, pochatok + syryi.length + 2);
     // Шматок, вирваний із довшого запису (перед ним «?», знак дії, буква-змінна, двокрапка пропорції
     // «x : 3 = 4 : 6»), не перевіряємо.
-    // Але «x = 240 · 7 : 4 = 420» перевіряємо: змінна лише називає результат.
-    const pislia_zminnoi = /(?:^|[\s;,(])[a-z]\s*=\s*$/i.test(t.slice(Math.max(0, pochatok - 6), pochatok));
+    // Але «x = 240 · 7 : 4 = 420» і «AB = 2 · 5 = 10» перевіряємо: змінна чи відрізок лише називає результат.
+    const pislia_zminnoi = /(?:^|[\s;,(])(?:[a-z]|[A-Z]{2,3})\s*=\s*$/i.test(t.slice(Math.max(0, pochatok - 6), pochatok));
     if ((/[?□+\-−·×/=^:a-z]\s*$/i.test(pered) && !pislia_zminnoi) || /^\s*[?□+\-−·×/^=:a-z]/i.test(pislia)) continue;
     const chastyny = syryi.split('=').map((x) => x.trim());
     if (chastyny.some((x) => !x)) continue;

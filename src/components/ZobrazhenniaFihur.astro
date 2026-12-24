@@ -1,0 +1,57 @@
+---
+// Плоскі фігури та їхні зображення в стереометрії (10 клас): ліворуч сама фігура, праворуч її паралельна проєкція.
+// Усі точки й допоміжні лінії переходять за одним правилом, тож середина лишається серединою, а паралельні — паралельними.
+//   <ZobrazhenniaFihur />
+//   <ZobrazhenniaFihur fihury={['trykutnyk', 'kolo']} />
+import { fihuraIZobrazhennia, type VydFihury } from '../trenazhery/proiektsii.ts';
+
+interface Props {
+  fihury?: VydFihury[];
+  pidpys?: string;
+}
+const { fihury = ['trykutnyk', 'kvadrat', 'trapetsiia', 'shestykutnyk', 'kolo'], pidpys } = Astro.props;
+const PIDPYSY: Record<VydFihury, [string, string]> = {
+  trykutnyk: ['Будь-який трикутник', 'довільний трикутник. Медіана лишається медіаною.'],
+  kvadrat: ['Квадрат, прямокутник, ромб', 'довільний паралелограм. Центр лишається центром.'],
+  trapetsiia: ['Трапеція', 'трапеція з тим самим відношенням основ.'],
+  shestykutnyk: ['Правильний шестикутник', 'шестикутник, у якого протилежні сторони паралельні й рівні.'],
+  kolo: ['Коло', 'еліпс. Центр кола стає центром еліпса.'],
+};
+---
+
+<figure class="ill not-content zfg">
+  <div class="zfg-sitka">
+    {
+      fihury.map((v) => (
+        <div class="zfg-kartka">
+          <Fragment set:html={fihuraIZobrazhennia(v)} />
+          <p>
+            <b>{PIDPYSY[v][0]}</b> → {PIDPYSY[v][1]}
+          </p>
+        </div>
+      ))
+    }
+  </div>
+  {pidpys && <p class="ill-caption" set:html={pidpys} />}
+</figure>
+
+<style>
+  .zfg-sitka {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+    gap: 0.75rem;
+  }
+  .zfg-kartka {
+    padding: 0.5rem 0.75rem 0.6rem;
+    border: 1px solid var(--ill-grid);
+    border-radius: 0.6rem;
+  }
+  .zfg-kartka :global(svg) {
+    margin-inline: auto;
+  }
+  .zfg-kartka p {
+    margin: 0.35rem 0 0;
+    text-align: center;
+    text-wrap: balance;
+  }
+</style>

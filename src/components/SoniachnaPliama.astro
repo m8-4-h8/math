@@ -1,0 +1,105 @@
+---
+// Паралельна проєкція з життя (10 клас): сонячне проміння крізь квадратне вікно ABCD лишає на підлозі пляму A₁B₁C₁D₁.
+// Повзунок рухає сонце від ранку до вечора: кути й довжини змінюються, а паралельність сторін і середина діагоналей — ні.
+// Малюнок рахує src/trenazhery/proiektsii.ts.
+//   <SoniachnaPliama pidpys="Рухай сонце: що змінюється, а що ні?" />
+import { pliamaDani, soniachnaPliama } from '../trenazhery/proiektsii.ts';
+
+interface Props {
+  pidpys?: string;
+  /** Положення сонця від −10 (ранок) до 10 (вечір). */
+  sontse?: number;
+}
+const { pidpys, sontse = 8 } = Astro.props;
+const m = (v: number) => String(v).replace('.', ',');
+const { kut, storona } = pliamaDani(sontse / 10);
+---
+
+<figure class="ill not-content spl" data-spl>
+  <div class="ill-scroll" set:html={soniachnaPliama(sontse / 10)} />
+  <label class="spl-sontse">
+    <span>Рухай сонце</span>
+    <span class="spl-shkala">
+      <span class="muted">ранок</span>
+      <input type="range" min="-10" max="10" step="1" value={sontse} aria-valuetext={`Кут плями ${kut}°, сторона ${m(storona)} м`} />
+      <span class="muted">вечір</span>
+    </span>
+  </label>
+  <div class="spl-kartky">
+    <div>
+      <b class="c2">Змінюється</b>
+      <ul>
+        <li>кут при вершині <i>A</i>: у вікні 90°, на підлозі <b class="num" data-kut>{kut}°</b></li>
+        <li>сторона <i>AD</i>: у вікні 1 м, на підлозі <b class="num" data-storona>{m(storona)} м</b></li>
+      </ul>
+    </div>
+    <div>
+      <b class="c3">Не змінюється</b>
+      <ul>
+        <li>протилежні сторони паралельні</li>
+        <li>точка перетину діагоналей ділить їх навпіл</li>
+      </ul>
+    </div>
+  </div>
+  {pidpys && <p class="ill-caption" set:html={pidpys} />}
+</figure>
+
+<script>
+  import { pliamaDani, soniachnaPliama } from '../trenazhery/proiektsii.ts';
+  for (const f of document.querySelectorAll<HTMLElement>('figure[data-spl]')) {
+    const mal = f.querySelector('.ill-scroll')!;
+    const povzunok = f.querySelector('input')!;
+    const onovyty = () => {
+      const t = Number(povzunok.value) / 10;
+      const { kut, storona } = pliamaDani(t);
+      const metriv = `${String(storona).replace('.', ',')} м`;
+      mal.innerHTML = soniachnaPliama(t);
+      f.querySelector('[data-kut]')!.textContent = `${kut}°`;
+      f.querySelector('[data-storona]')!.textContent = metriv;
+      povzunok.setAttribute('aria-valuetext', `Кут плями ${kut}°, сторона ${metriv}`);
+    };
+    povzunok.addEventListener('input', onovyty);
+    // Після повернення «назад» браузер сам відновлює положення повзунка.
+    window.addEventListener('pageshow', onovyty);
+  }
+</script>
+
+<style>
+  .spl :global(svg) {
+    margin-inline: auto;
+  }
+  .spl-sontse {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin: 0.5rem 0 0;
+    font-weight: 600;
+  }
+  .spl-shkala {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-weight: 400;
+  }
+  .spl-shkala input {
+    width: min(48vw, 15rem);
+    height: 2.5rem;
+    accent-color: var(--ill-2);
+    cursor: ew-resize;
+  }
+  .spl-kartky {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+    gap: 0.75rem;
+    margin-top: 0.75rem;
+  }
+  .spl-kartky > div {
+    padding: 0.6rem 0.8rem;
+    border: 1px solid var(--ill-grid);
+    border-radius: 0.6rem;
+  }
+  .spl-kartky ul {
+    margin: 0.25rem 0 0;
+    padding-inline-start: 1.1rem;
+  }
+</style>

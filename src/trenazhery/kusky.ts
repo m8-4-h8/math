@@ -1,7 +1,8 @@
 // Графіки, складені зі шматків (10 клас, § 1–2): кожен шматок — своя формула на своєму проміжку, на кінцях —
 // зафарбовані (точка належить графіку) або порожні кружечки. Ще вміє вертикальні й горизонтальні прямі-перевірки зі
 // спільними точками, довільну криву (коло, парабола «на боці»), точки з підписами (зокрема x₁, f(x₁) на осях), пари
-// симетричних точок і осі з власною ціною клітинки («1 клітинка — 30 грн»). Спільне для компонента HrafikKuskiv і тренажерів (поле `malunok`).
+// симетричних точок і осі з власною ціною клітинки («1 клітинка — 30 грн», «1 клітинка — 0,5»). Спільне для компонентів HrafikKuskiv,
+// SimiaStepeniv, KorinIPriama і тренажерів (поле `malunok`).
 // Підписи точок і `opys` задає той, хто викликає, тож малюнок не видає відповідь.
 // Файл не є генератором: генератори лежать у `<N>-klas/`.
 import { masshtab, shmatky, sitka, tochkySvg, type Vikno } from './sitka.ts';
@@ -19,6 +20,8 @@ export interface Kusok {
   /** Не малювати кружечків на кінцях: вітка y = k/x біля нуля, половина графіка. */
   bezKintsiv?: boolean;
   kolir?: 1 | 2 | 3 | 4;
+  /** Пунктиром: нижня вітка y = −√x, якої в рівнянні немає. */
+  punktyr?: boolean;
 }
 
 export interface TochkaKuska {
@@ -26,6 +29,10 @@ export interface TochkaKuska {
   y: number;
   /** Підпис біля точки: «A», «?», «(4; 2)». */
   pidpys?: string;
+  /** Підпис ліворуч від точки: біля кривої, що йде вгору, вільно саме там. */
+  livoruch?: boolean;
+  /** На скільки пікселів підняти підпис, щоб він не лежав на пологій кривій. */
+  pidniaty?: number;
   kolir?: 1 | 2 | 3 | 4;
   /** Пунктир від точки до осей: до осі x, до осі y або до обох. */
   punktyr?: 'x' | 'y' | 'oby';
@@ -48,7 +55,7 @@ export interface HrafikKuskivOpts {
   vidrizky?: { a: [number, number]; b: [number, number]; kolir?: 1 | 2 | 3 | 4 }[];
   /** Малюнок «у загальному вигляді»: без сітки й чисел на осях. */
   zahalnyi?: boolean;
-  /** Скільки одиниць у клітинці сітки: 30 на осі y — підписи 30, 60, 90… */
+  /** Скільки одиниць у клітинці сітки: 30 на осі y — підписи 30, 60, 90…; 0,5 — підписані лише цілі числа. */
   odX?: number;
   odY?: number;
   /** Назви осей замість x та y. */
@@ -59,7 +66,7 @@ export interface HrafikKuskivOpts {
 }
 
 const r1 = (n: number) => n.toFixed(1);
-const minus = (n: number) => (n < 0 ? `−${-n}` : `${n}`);
+const minus = (n: number) => `${n < 0 ? '−' : ''}${String(Math.abs(n)).replace('.', ',')}`;
 const TLO = 'stroke="var(--ill-paper)" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round"';
 const maizhe = (a: number, b: number) => Math.abs(a - b) < 1e-9;
 
@@ -130,16 +137,18 @@ export function hrafikKuskiv(v: Vikno, o: HrafikKuskivOpts) {
   // Лінії.
   for (const k of kusky)
     for (const pts of shmatky((x) => yk(k.f(x * odX)), k.vid === null ? v.xMin - 0.5 : xk(k.vid), k.do_ === null ? v.xMax + 0.5 : xk(k.do_), v))
-      s += `<polyline points="${tochkySvg(pts, X, Y)}" fill="none" stroke="${kol(k.kolir ?? 1)}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`;
+      s += `<polyline points="${tochkySvg(pts, X, Y)}" fill="none" stroke="${kol(k.kolir ?? 1)}" stroke-width="${k.punktyr ? 2.4 : 3}"${k.punktyr ? ' stroke-dasharray="6 5"' : ''} stroke-linecap="round" stroke-linejoin="round"/>`;
   for (const pts of kryvi)
     s += `<polyline points="${tochkySvg(pts.map(([x, y]): [number, number] => [xk(x), yk(y)]), X, Y)}" fill="none" stroke="var(--ill-1)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`;
 
   // Числа на осях — поверх ліній, з підкладкою.
   const krok = o.zahalnyi ? Infinity : kl < 18 ? 2 : 1;
+  /** Чи підписувати клітинку n: коли клітинка — це 0,5, досить цілих чисел, бо «−1,5» не стало б поруч із «−1». */
+  const pidpysuiemo = (n: number, od: number) => n !== 0 && (Number.isInteger(od) ? n % krok === 0 : !o.zahalnyi && Number.isInteger(n * od));
   for (let x = v.xMin; x <= v.xMax; x++)
-    if (x !== 0 && x % krok === 0) s += `<text x="${r1(X(x))}" y="${r1(Y(0) + 15)}" text-anchor="middle" font-size="10" fill="var(--ill-muted)" ${TLO}>${minus(x * odX)}</text>`;
+    if (pidpysuiemo(x, odX)) s += `<text x="${r1(X(x))}" y="${r1(Y(0) + 15)}" text-anchor="middle" font-size="10" fill="var(--ill-muted)" ${TLO}>${minus(x * odX)}</text>`;
   for (let y = v.yMin; y <= v.yMax; y++)
-    if (y !== 0 && y % krok === 0) s += `<text x="${r1(X(0) - 6)}" y="${r1(Y(y) + 3.5)}" text-anchor="end" font-size="10" fill="var(--ill-muted)" ${TLO}>${minus(y * odY)}</text>`;
+    if (pidpysuiemo(y, odY)) s += `<text x="${r1(X(0) - 6)}" y="${r1(Y(y) + 3.5)}" text-anchor="end" font-size="10" fill="var(--ill-muted)" ${TLO}>${minus(y * odY)}</text>`;
   s += `<text x="${r1(X(0) - 6)}" y="${r1(Y(0) + 15)}" text-anchor="end" font-size="10" fill="var(--ill-muted)" ${TLO}>0</text>`;
   s += `<text x="${r1(W - 4)}" y="${r1(Y(0) - 8)}" text-anchor="end" font-size="13" font-style="italic" fill="var(--ill-ink)" ${TLO}>${o.nazvaX ?? 'x'}</text>`;
   s += `<text x="${r1(X(0) + 8)}" y="14" font-size="13" font-style="italic" fill="var(--ill-ink)" ${TLO}>${o.nazvaY ?? 'y'}</text>`;
@@ -172,9 +181,9 @@ export function hrafikKuskiv(v: Vikno, o: HrafikKuskivOpts) {
     if (t.naY) s += `<text x="${r1(X(0) + (px < X(0) - 1 ? 8 : -8))}" y="${r1(py + 5)}" text-anchor="${px < X(0) - 1 ? 'start' : 'end'}" font-size="14" font-style="italic" font-weight="700" fill="${kt}" ${TLO}>${t.naY}</text>`;
     if (t.pidpys) {
       const w = 7.4 * t.pidpys.length;
-      const pravoruch = px + 9 + w <= W - 2;
+      const pravoruch = !t.livoruch && px + 9 + w <= W - 2;
       const vgori = py - 22 > 0;
-      s += `<text x="${r1(px + (pravoruch ? 8 : -8))}" y="${r1(py + (vgori ? -8 : 20))}" text-anchor="${pravoruch ? 'start' : 'end'}" font-size="13" font-weight="700" fill="${kt}" ${TLO}>${t.pidpys}</text>`;
+      s += `<text x="${r1(px + (pravoruch ? 8 : -8))}" y="${r1(py + (vgori ? -8 - (t.pidniaty ?? 0) : 20))}" text-anchor="${pravoruch ? 'start' : 'end'}" font-size="13" font-weight="700" fill="${kt}" ${TLO}>${t.pidpys}</text>`;
     }
   }
   // Підписи ліворуч від осі y («120», «f(x₁)») бувають ширші, ніж місце до краю: тоді додаємо поле, а малюнок трохи зменшуємо.

@@ -12,7 +12,7 @@ const f = (v: number) => v.toFixed(1);
 const kolir = (k = 0) => (k ? `var(--ill-${k})` : 'var(--ill-ink)');
 
 /** Косокутна проєкція: x — праворуч, y — углиб (праворуч угору під 40°, скорочено вдвічі), z — угору. */
-const proektsiia = ([x, y, z]: V3): P => [x + 0.5 * y * Math.cos(0.7), z + 0.5 * y * Math.sin(0.7)];
+export const proektsiia = ([x, y, z]: V3): P => [x + 0.5 * y * Math.cos(0.7), z + 0.5 * y * Math.sin(0.7)];
 
 /** «A1» → «A₁» для підпису на малюнку. */
 export const nazva = (v: string) => v.replace('1', '₁');
@@ -48,10 +48,10 @@ export const GRANI: Vershyna[][] = [
 const VYDYMI: string[][] = [['A', 'B', 'B1', 'A1'], ['A1', 'B1', 'C1', 'D1'], ['B', 'C', 'C1', 'B1']];
 const vydymyi = (p: string, q: string) => VYDYMI.some((g) => g.includes(p) && g.includes(q));
 
-const riz = (a: V3, b: V3): V3 => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
-const vekt = (a: V3, b: V3): V3 => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
-const skal = (a: V3, b: V3) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
-const nul = (a: V3) => a.every((x) => Math.abs(x) < 1e-9);
+export const riz = (a: V3, b: V3): V3 => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+export const vekt = (a: V3, b: V3): V3 => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+export const skal = (a: V3, b: V3) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+export const nul = (a: V3) => a.every((x) => Math.abs(x) < 1e-9);
 
 export type RozmishchenniaPriamykh = 'збігаються' | 'перетинаються' | 'паралельні' | 'мимобіжні';
 
