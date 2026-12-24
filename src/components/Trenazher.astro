@@ -284,6 +284,17 @@ const RIVNI = [
         pidihnatyPole();
       });
 
+      // Довжина запису не завжди каже, яка завширшки формула: у «\cos^2\alpha» назв не рахуємо, і чотири такі кнопки
+      // налазили одна на одну. Тому міряємо: формула не влізла в кнопку — кладемо в рядок менше кнопок.
+      const rozsunutyKnopky = () => {
+        for (const vyd of ['dva', 'stovpchyk']) {
+          const tisno = [...variantyEl.querySelectorAll('.katex-base')].some(
+            (f) => f.getBoundingClientRect().right > f.closest('button')!.getBoundingClientRect().right - 6,
+          );
+          if (tisno && variantyEl.dataset.vyd !== 'stovpchyk') variantyEl.dataset.vyd = vyd;
+        }
+      };
+
       let hra: Hra = { plan: [] };
       let kroky: Krok[] = [];
       let krok = 0;
@@ -370,6 +381,8 @@ const RIVNI = [
           const vRiadok = z.varianty.length > 3 ? 3 : 4; // чотири чотирицифрові числа на 320 px уже тісно
           variantyEl.dataset.vyd = dovzhyna <= vRiadok ? 'riadok' : dovzhyna <= 10 ? 'dva' : 'stovpchyk';
           variantyEl.style.setProperty('--kilkist', String(Math.min(z.varianty.length, 4)));
+          rozsunutyKnopky();
+          document.fonts.ready.then(rozsunutyKnopky); // шрифти формул могли ще не завантажитись
           (variantyEl.firstElementChild as HTMLElement | null)?.focus({ preventScroll: true });
           dovesty(this, variantyEl, 'do');
         } else {
@@ -393,6 +406,8 @@ const RIVNI = [
           forma.classList.toggle('rivniannia', !!shuk);
           shukaneEl.innerHTML = shuk ? html(shuk) + ' =' : '';
           shukaneEl.hidden = !shuk;
+          vvidEl.classList.remove('dva-riadky');
+          vvidEl.classList.toggle('dva-riadky', !!shuk && vvidEl.scrollWidth > vvidEl.clientWidth + 1);
           const nazva = shuk?.replace(/\$/g, '').replace(/□|\\square/, 'віконце');
           pole.setAttribute('aria-label', nazva ? `Відповідь: ${nazva} =` : 'Відповідь');
           dovesty(this, forma, 'do');
@@ -905,6 +920,15 @@ const RIVNI = [
   }
   .tren-shukane :global(.katex) {
     font-size: 1.1em;
+  }
+  /* «tg² α + ctg² α = [ ]» на телефоні ширше за картку: тоді назва стоїть над полем. */
+  .tren-vvid.dva-riadky {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .tren-vvid.dva-riadky .tren-shukane {
+    flex-basis: 100%;
+    text-align: center;
   }
   .tren-odynytsi {
     font-size: 1.3rem;

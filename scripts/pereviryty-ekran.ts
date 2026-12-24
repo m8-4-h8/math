@@ -12,12 +12,14 @@
 //   npm run test:ekran                                — усі тренажери
 //   npm run test:ekran -- 4-klas/drobi 9-klas         — лише ці
 //   IHOR=10 npm run test:ekran -- 4-klas/drobi        — більше ігор на рівень (гра — 10 завдань)
+//   SHYR=320 npm run test:ekran -- 10-klas            — вужчий телефон (звичайно 390 px)
 //
 // Потрібен Chrome: свій можна вказати змінною CHROME=/шлях/до/chrome.
 import type { Page } from 'playwright-core';
 import { adresa, server, zapustytyBrauzer } from './zibranyi-sait.ts';
 
 const IHOR = Number(process.env.IHOR || 3);
+const SHYR = Number(process.env.SHYR || 390);
 const STORINOK = 4;
 
 // ——— Код для сторінки: одна тема, усі рівні ———
@@ -122,7 +124,13 @@ async function hratyTemu({ tema, ihor, test }: { tema: string; ihor: number; tes
           if (z.varianty) {
             const knopky = [...tren.querySelectorAll('.tren-variant')].filter((b) => tekst(b));
             if (knopky.length !== z.varianty.length) vada(`${koly}, кнопки: видно ${knopky.length} з ${z.varianty.length}`);
+            for (const b of knopky) {
+              const k = b.getBoundingClientRect();
+              const f = [...b.querySelectorAll('.katex-base')].map((x) => x.getBoundingClientRect());
+              if (f.some((x) => x.left < k.left || x.right > k.right)) vada(`${koly}, кнопка ${tekst(b)}: формула ширша за кнопку`);
+            }
           } else if (!vydno($('.tren-pole')) || !vydno($('.tren-ok'))) vada(`${koly}, поле для відповіді: не видно`);
+          else if ($('.tren-ok').getBoundingClientRect().right > tren.getBoundingClientRect().right) vada(`${koly}, поле для відповіді: вилазить за край картки`);
         };
         umova('до відповіді');
         if (vydno($('.tren-rozviazok'))) vada('розв’язок видно ще до відповіді');
@@ -269,7 +277,7 @@ async function proityProhalyny(storinka: Page): Promise<string | null> {
 // ——— Запуск ———
 const brauzer = await zapustytyBrauzer();
 const vidkryty = async (): Promise<Page> => {
-  const kontekst = await brauzer.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
+  const kontekst = await brauzer.newContext({ viewport: { width: SHYR, height: 844 }, reducedMotion: 'reduce' });
   const storinka = await kontekst.newPage();
   storinka.on('pageerror', (e) => void pomylkyJs.add(e.message));
   storinka.on('console', (m) => void (m.type() === 'error' && pomylkyJs.add(m.text())));
