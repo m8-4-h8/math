@@ -124,6 +124,18 @@ const hotovi = malunky.map((s) => s.replace(RAMKA, (_, _w, _h, inshe) => `<svg v
   .ppk-lichylnyk {
     white-space: nowrap;
   }
+  /* Вузькі телефони: лічильник — окремим рядком над кнопками, інакше ряд торкається рамки. */
+  @media (max-width: 24rem) {
+    .ppk-keruvannia {
+      flex-wrap: wrap;
+      gap: 0.4rem 0.75rem;
+    }
+    .ppk-lichylnyk {
+      flex-basis: 100%;
+      order: -1;
+      text-align: center;
+    }
+  }
   .ppk-teksty {
     max-width: 36rem;
     min-height: 6.4em;
