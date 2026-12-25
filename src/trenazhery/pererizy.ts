@@ -169,6 +169,8 @@ export interface MnohohrannykOpts {
   pereriz?: { cherez: [string | Mistse, string | Mistse, string | Mistse]; k?: number };
   /** Підписи відрізків: { AM: '4 см' }. */
   pidpysy?: Record<string, string>;
+  /** Прямі кути: [вершина, точка на одній стороні, точка на другій]. */
+  kuty?: [string, string, string][];
   /** Позначити кольором ці вершини (додаткові точки кольорові завжди). */
   vydileni?: string[];
   /** Не підписувати ці точки. */
@@ -209,6 +211,21 @@ function chastyny(a: V3, b: V3, skhovana: (p: V3) => boolean) {
   return res;
 }
 /** Обведення кольором паперу: лінія, що проходить поруч, не перекреслює напис. */
+/** Прямий кут при вершині `v`: малий квадрат у площині двох сторін, тож на екрані він — паралелограм. Повертає дві видимі сторони. */
+function znakPriamohoKuta(v: V3, a: V3, b: V3, m: (p: V3) => P, k: number): [P, P, P] {
+  const [ea, eb] = [a, b].map((p) => {
+    const d = riz(p, v);
+    const dovzh = Math.sqrt(skal(d, d));
+    return { d: d.map((x) => x / dovzh) as V3, dovzh };
+  });
+  /** У скільки разів екран стискає цей напрям. */
+  const styskaie = (e: V3) => Math.hypot(...proektsiia(e));
+  const s = Math.min(Math.max(10, 6.5 / Math.min(styskaie(ea.d), styskaie(eb.d))) / k, 0.4 * ea.dovzh, 0.4 * eb.dovzh);
+  const na = (x: number, y: number) => m([0, 1, 2].map((i) => v[i] + s * (x * ea.d[i] + y * eb.d[i])) as V3);
+  return [na(1, 0), na(1, 1), na(0, 1)];
+}
+const lamana = (tt: P[]) => `<path d="${tt.map((p, i) => `${i ? 'L' : 'M'} ${f(p[0])} ${f(p[1])}`).join(' ')}" fill="none" stroke="var(--ill-ink)" stroke-width="1.5" stroke-linejoin="round"/>`;
+
 const halo = (s: string) => s.replaceAll('text-anchor="middle"', 'text-anchor="middle" stroke="var(--ill-paper)" stroke-width="4" stroke-linejoin="round" paint-order="stroke"');
 
 /** Опис точки для читача екрана: лише те, що дано. */
@@ -329,6 +346,15 @@ export function mnohohrannyk(o: MnohohrannykOpts = {}) {
   for (const { a, b, l } of provedeni) tilo += liniia(a, b, l.k ?? (l.tonka ? 0 : 4), l.tonka ? 1.3 : 2.8, l.tonka ? 1.1 : 2.2);
   const priami = (o.linii ?? []).map((l) => `${l.priama ? 'пряму' : 'відрізок'} ${l.vid.map(nazva).join('')}`);
   if (priami.length) opys.push(`проведено ${priami.join(', ')}`);
+  for (const [v, a, b] of o.kuty ?? []) {
+    const zn = znakPriamohoKuta(...([v, a, b].map((n) => poverni(riz(T[n], tsentr), g)) as [V3, V3, V3]), (p) => {
+      const [x, y] = proektsiia(p);
+      return [pole + (x - xmin) * k, pole + (ymax - y) * k];
+    }, k);
+    tilo += lamana(zn);
+    vidrizky.push([zn[0], zn[1]], [zn[1], zn[2]]);
+    opys.push(`кут ${nazva(a)}${nazva(v)}${nazva(b)} прямий`);
+  }
 
   // Точки, букви й підписи — поверх ліній.
   tilo += halo(nazvyPloshchyn.join(''));
@@ -386,12 +412,20 @@ export interface PloshchynyOpts {
   fihury?: { tochky: string[]; k?: number }[];
   /** Відрізки між точками; `priama` — продовжити за кінці, `nazva` — мала буква прямої біля її кінця, `pidpys` — довжина, `tonka` — допоміжна лінія. */
   linii?: { vid: [string, string]; k?: number; priama?: boolean; tonka?: boolean; nazva?: string; pidpys?: string }[];
+  /** Прямі кути: [вершина, точка на одній стороні, точка на другій]. */
+  kuty?: [string, string, string][];
+  /** Кола в горизонтальній площині: центр і радіус (у координатах малюнка). */
+  kola?: { tsentr: string; r: number; k?: number }[];
   /** Точки, які лише задають прямі: без позначки й букви. */
   bezNazv?: string[];
+  /** Ці букви ставимо раніше за підписи довжин: для точки посеред підписаного відрізка. */
+  spershu?: string[];
+  /** Довжини сторін зафарбованої фігури — назовні від неї. */
+  nazovni?: boolean;
   W?: number;
 }
 
-export function ploshchynyIPriami({ ploshchyny, tochky: T = {}, fihury = [], linii = [], bezNazv = [], W: W0 = 300 }: PloshchynyOpts) {
+export function ploshchynyIPriami({ ploshchyny, tochky: T = {}, fihury = [], linii = [], kuty: priamiKuty = [], kola = [], bezNazv = [], spershu = [], nazovni = false, W: W0 = 300 }: PloshchynyOpts) {
   /** Чи закриває точку p котрийсь зі шматків: чи перетинає його промінь від неї до ока. */
   const skhovana = (p: V3) =>
     ploshchyny.some(({ kut, u, v }) => {
@@ -404,7 +438,8 @@ export function ploshchynyIPriami({ ploshchyny, tochky: T = {}, fihury = [], lin
     });
   const suma = (...x: V3[]) => x.reduce((s, y) => [s[0] + y[0], s[1] + y[1], s[2] + y[2]] as V3);
   const kuty = ploshchyny.map(({ kut, u, v }) => [kut, suma(kut, u), suma(kut, u, v), suma(kut, v)]);
-  const pt = [...kuty.flat(), ...Object.values(T)].map(proektsiia);
+  const kolo = ({ tsentr, r }: { tsentr: string; r: number }) => Array.from({ length: 60 }, (_, i) => (i * Math.PI) / 30).map((u): V3 => [T[tsentr][0] + r * Math.cos(u), T[tsentr][1] + r * Math.sin(u), T[tsentr][2]]);
+  const pt = [...kuty.flat(), ...Object.values(T), ...kola.flatMap(kolo)].map(proektsiia);
   const [xmin, xmax] = [Math.min(...pt.map((p) => p[0])), Math.max(...pt.map((p) => p[0]))];
   const [ymin, ymax] = [Math.min(...pt.map((p) => p[1])), Math.max(...pt.map((p) => p[1]))];
   const pole = 28;
@@ -434,6 +469,10 @@ export function ploshchynyIPriami({ ploshchyny, tochky: T = {}, fihury = [], lin
     tilo += `<path d="${tochky.map((n) => m(T[n])).map((p, j) => `${j ? 'L' : 'M'} ${f(p[0])} ${f(p[1])}`).join(' ')} Z" fill="${kolir(kk)}" fill-opacity="0.22" stroke="none"/>`;
     opys.push(`зафарбовано ${tochky.map(nazva).join('')}`);
   }
+  for (const { tsentr: ts, r, k: kk = 1 } of kola) {
+    tilo += `<path d="${kolo({ tsentr: ts, r }).map(m).map((p, i) => `${i ? 'L' : 'M'} ${f(p[0])} ${f(p[1])}`).join(' ')} Z" fill="none" stroke="${kolir(kk)}" stroke-width="1.7"/>`;
+    opys.push(`коло з центром ${nazva(ts)}`);
+  }
   const vidrizky: [P, P][] = [];
   const kintsi: { p: P; t: string; k: number }[] = [];
   for (const l of linii) {
@@ -448,6 +487,12 @@ export function ploshchynyIPriami({ ploshchyny, tochky: T = {}, fihury = [], lin
     vidrizky.push([m(a), m(b)]);
     if (l.nazva) kintsi.push({ p: m(b), t: l.nazva, k: kk });
     opys.push(l.nazva ? `пряма ${l.nazva}` : `${l.priama ? 'пряма' : 'відрізок'} ${l.vid.map(nazva).join('')}${l.pidpys ? ` = ${l.pidpys}` : ''}`);
+  }
+  for (const [v, a, b] of priamiKuty) {
+    const zn = znakPriamohoKuta(T[v], T[a], T[b], m, k);
+    tilo += lamana(zn);
+    vidrizky.push([zn[0], zn[1]], [zn[1], zn[2]]);
+    if (![v, a, b].some((n) => bezNazv.includes(n))) opys.push(`кут ${nazva(a)}${nazva(v)}${nazva(b)} прямий`);
   }
 
   const zainiati: Ramka[] = [];
@@ -474,14 +519,18 @@ export function ploshchynyIPriami({ ploshchyny, tochky: T = {}, fihury = [], lin
           }
     return undefined;
   };
+  for (const n of spershu) tilo += halo(bukvaBilia(m(T[n]), nazva(n), vidrizky, zainiati, { rozmir: 15 }));
   for (const { vid: [v1, v2], pidpys: t } of linii) {
     if (!t) continue;
     const [a, b] = [m(T[v1]), m(T[v2])];
-    const q = zboku(a, b, t);
+    const fihura = nazovni ? fihury.find(({ tochky: tt }) => tt.some((n, i) => [`${v1}${v2}`, `${v2}${v1}`].includes(n + tt[(i + 1) % tt.length]))) : undefined;
+    const q = fihura ? undefined : zboku(a, b, t);
     if (q) zainiati.push(q);
-    tilo += halo(q ? napys([q.x, q.y], t, { k: t === '?' ? 4 : undefined }) : rozstavyty([{ a, b, t, vid: tsentr, obydva: true }], vidrizky, zainiati).s);
+    const vid = fihura ? (fihura.tochky.map((n) => m(T[n])).reduce((x, y, _, tt) => [x[0] + y[0] / tt.length, x[1] + y[1] / tt.length], [0, 0]) as P) : tsentr;
+    tilo += halo(q ? napys([q.x, q.y], t, { k: t === '?' ? 4 : undefined }) : rozstavyty([{ a, b, t, vid, obydva: true }], vidrizky, zainiati).s);
   }
   for (const n of imena) {
+    if (spershu.includes(n)) continue;
     // Спершу шукаємо місце, де буква не зачіпає й країв площин; якщо такого немає — лише ліній.
     const probna = [...zainiati];
     const { s, dobre } = bukvaBiliaZ(m(T[n]), nazva(n), [...vidrizky, ...kraii], probna, { rozmir: 15 });
@@ -498,6 +547,16 @@ export function ploshchynyIPriami({ ploshchyny, tochky: T = {}, fihury = [], lin
       return Math.hypot(p[0] - q[0] - t * dx, p[1] - q[1] - t * dy);
     };
     const inshi = [...vidrizky, ...kraii.filter((_, j) => Math.floor(j / 4) !== i)];
+    // Усередині фігури, що лежить у цій площині, назві не місце: здавалося б, що так названо фігуру.
+    const uTsiiPloshchyni = fihury.map((x) => x.tochky.map((n) => T[n])).filter((tt) => tt.every((p) => uPloshchyni(p, [kut, suma(kut, u), suma(kut, v)])));
+    const uFihuri = (p: P) =>
+      uTsiiPloshchyni.some((tt) => {
+        const q = tt.map(m);
+        return q.reduce((r, a, j) => {
+          const b = q[(j + 1) % q.length];
+          return a[1] > p[1] !== b[1] > p[1] && p[0] < a[0] + ((b[0] - a[0]) * (p[1] - a[1])) / (b[1] - a[1]) ? !r : r;
+        }, false);
+      });
     // Малий шматок площини — відступаємо від країв щонайменше на 16 точок.
     const [o, au, av] = [kut, suma(kut, u), suma(kut, v)].map(m);
     const vidstup = (b: P, d: number) => Math.min(0.5, Math.max(d, 16 / Math.max(Math.abs(b[0] - o[0]), Math.abs(b[1] - o[1]))));
@@ -505,13 +564,13 @@ export function ploshchynyIPriami({ ploshchyny, tochky: T = {}, fihury = [], lin
     const mistsia = [t0, 1 - t0].flatMap((t) => [x0, 1 - x0, 0.3, 0.45, 0.6, 0.72].map((x) => ({ p: m(suma(kut, mizh([0, 0, 0], u, x), mizh([0, 0, 0], v, t))), kutove: x === x0 || x === 1 - x0 })));
     const zVidstanniu = mistsia.map(({ p, kutove }) => ({
       p,
-      v: Math.min(24, ...inshi.map((x) => vid(p, x)), ...zainiati.map((q) => Math.hypot(Math.max(Math.abs(q.x - p[0]) - q.w, 0), Math.max(Math.abs(q.y - p[1]) - q.h, 0)))) + (kutove ? 4 : 0),
+      v: Math.min(24, ...inshi.map((x) => vid(p, x)), ...zainiati.map((q) => Math.hypot(Math.max(Math.abs(q.x - p[0]) - q.w, 0), Math.max(Math.abs(q.y - p[1]) - q.h, 0)))) + (kutove ? 4 : 0) - (uFihuri(p) ? 100 : 0),
     }));
     const naikr = zVidstanniu.reduce((x, y) => (y.v > x.v + 0.5 ? y : x));
     zainiati.push(ramka(naikr.p, nz, 17));
     tilo += halo(napys(naikr.p, nz, { k: kk, rozmir: 17, kursyv: true }));
   });
-  return svgZaVmistom(opys.join('; '), tilo, [...kuty.flat().map(m), ...vidrizky.flat()], 6);
+  return svgZaVmistom(opys.join('; '), tilo, [...[...kuty.flat(), ...kola.flatMap(kolo)].map(m), ...vidrizky.flat()], 6);
 }
 
 export interface VidrizokIPloshchynaOpts {
