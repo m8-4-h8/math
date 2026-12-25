@@ -10,6 +10,8 @@ const { id, entry, headings } = Astro.locals.starlightRoute;
 const { paragraf, title, ikonka } = entry.data;
 const baza = import.meta.env.BASE_URL.replace(/\/$/, '');
 const [papka, slug] = id.split('/');
+/** Скільки букв у найдовшому слові заголовка: від цього залежить розмір букв на телефоні (`h1#_top` у dytiacha-tema.css). */
+const naidovshe = Math.max(...title.split(/[\s-]+/).map((s) => s.length));
 const nomer = /^\d+-klas$/.test(papka) ? parseInt(papka, 10) : null;
 
 // Розділи, що не є класами, — їхні сторінки зі списком лежать у src/pages.
@@ -50,14 +52,16 @@ const perekhody =
 }
 {
   nomer && !slug ? (
-    <div class="zaholovok-klasu">
+    <div class="zaholovok-klasu" style={`--naidovshe: ${naidovshe}`}>
       <span class="zaholovok-znachok" aria-hidden="true">
         {znachokKlasu(nomer)}
       </span>
       <Default />
     </div>
   ) : (
-    <Default />
+    <div style={`--naidovshe: ${naidovshe}`}>
+      <Default />
+    </div>
   )
 }
 {
