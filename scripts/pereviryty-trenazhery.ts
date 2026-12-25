@@ -321,7 +321,8 @@ function nezalezhnaPerevirka(z: TrenZavdannia, vidpovidi: string[]): Nezalezhna 
     const a = obchyslyty(v.replace(/=\s*$/, ''));
     const b = vidpovidQ(pravylna);
     if (!a || !b) {
-      const [x, y] = [obchyslytyTryh(v.replace(/=\s*$/, '')), obchyslytyTryh(pravylna.replace(/\$/g, ''))]; // «cos(−300°) =»
+      const odynytsi = z.odynytsi === '°' ? '°' : ''; // «arccos(−1/2) =», у полі — градуси
+      const [x, y] = [obchyslytyTryh(v.replace(/=\s*$/, '')), obchyslytyTryh(pravylna.replace(/\$/g, '') + odynytsi)]; // «cos(−300°) =»
       if (x === null || y === null) return 'nemozhlyvo';
       return Math.abs(x - y) < 1e-9 ? 'tak' : `насправді ${x}`;
     }

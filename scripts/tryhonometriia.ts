@@ -1,4 +1,4 @@
-// Наближена перевірка рівностей із sin, cos, tg, ctg, π, градусами й коренями, які не добуваються, — для `npm test`
+// Наближена перевірка рівностей із sin, cos, tg, ctg, їхніми арками, π, градусами й коренями, які не добуваються, — для `npm test`
 // (раціональні числа й корені на зразок √49 там рахуються точно).
 //
 // Значок «°» — це множник π/180, тож градуси й радіани порівнюємо напряму: «150° = 5π/6», «sin 750° = sin 30° = 1/2».
@@ -11,6 +11,10 @@ const FUN: Record<string, (x: number) => number> = {
   cos: Math.cos,
   tg: (x) => (Math.abs(Math.cos(x)) < 1e-12 ? NaN : Math.tan(x)),
   ctg: (x) => (Math.abs(Math.sin(x)) < 1e-12 ? NaN : Math.cos(x) / Math.sin(x)),
+  arcsin: Math.asin, // за межами [−1; 1] — NaN, такий запис не приймаємо
+  arccos: Math.acos,
+  arctg: Math.atan,
+  arcctg: (x) => Math.PI / 2 - Math.atan(x),
 };
 
 /** Запис сайту (TeX або звичайний текст) → рядок із чисел, знаків дій, функцій, π і °. */
@@ -31,12 +35,12 @@ function sprostyty(t: string) {
     .replace(/½/g, '(1/2)')
     .replace(/√(\d+)/g, '\\sqrt{$1}')
     .replace(/\\pi(?![a-z])|π/g, 'π')
-    .replace(/\\(sin|cos|ctg|tg)(?![a-z])/g, '$1')
+    .replace(/\\((?:arc)?(?:sin|cos|ctg|tg))(?![a-z])/g, '$1')
     .replace(/\^\\circ/g, '°')
     .replace(/\\[,;! ]|\\quad/g, ' ');
 }
 
-const TOKEN = /\s*(\d+(?:\.\d+)?|sin|cos|ctg|tg|\\frac|\\sqrt|[π°+\-*/^(){}[\]])/y;
+const TOKEN = /\s*(\d+(?:\.\d+)?|(?:arc)?(?:sin|cos|ctg|tg)|\\frac|\\sqrt|[π°+\-*/^(){}[\]])/y;
 
 /** Число або null, якщо у виразі є щось, крім чисел, дій, коренів, π, ° і тригонометричних функцій. `pi` — яке π брати: точне чи 3,14. */
 export function obchyslytyTryh(vyraz: string, pi = Math.PI): number | null {
