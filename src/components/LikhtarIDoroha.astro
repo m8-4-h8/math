@@ -1,0 +1,118 @@
+---
+// Теорема про три перпендикуляри з життя (10 клас): ліхтар AH біля дороги a, точка M рухається краєм дороги. Відстані HM (по землі)
+// і AM (від лампи) найменші в одному й тому самому місці, бо AM² = AH² + HM², а висота AH не змінюється. Отже, відрізки HM і AM
+// стають перпендикулярними до дороги одночасно. Малюнок рахує src/trenazhery/perpendykuliarnist.ts.
+//   <LikhtarIDoroha pidpys="Де точка M найближча до основи ліхтаря? А до лампи?" />
+import { likhtar, likhtarDani, LIKHTAR } from '../trenazhery/perpendykuliarnist.ts';
+
+interface Props {
+  /** Де точка M спочатку: від −9 до 9 метрів від найближчої точки дороги. */
+  x?: number;
+  pidpys?: string;
+}
+const { x = 7, pidpys } = Astro.props;
+const o = likhtarDani(x);
+const des = (v: number) => v.toFixed(1).replace('.', ',');
+const NAIB = Math.hypot(LIKHTAR.h, LIKHTAR.d, LIKHTAR.mezha);
+const smuhy = [
+  ['HM', 'по землі', 1, o.hm],
+  ['AM', 'від лампи', 2, o.am],
+] as const;
+---
+
+<figure class="ill not-content lkhd" data-lkhd data-naib={NAIB}>
+  <div class="ill-scroll" set:html={likhtar(x)} />
+  <div class="lkhd-smuhy">
+    {
+      smuhy.map(([n, t, k, v]) => (
+        <p style={`--k: var(--ill-${k})`} data-smuha={n}>
+          <span>
+            <i>{n}</i> ({t}): <b>{des(v)} м</b>
+          </span>
+          <span class="lkhd-smuha" style={`width: ${((100 * v) / NAIB).toFixed(1)}%`} />
+        </p>
+      ))
+    }
+  </div>
+  <label class="lkhd-povzunok">
+    <span>Веди точку M уздовж дороги</span>
+    <input type="range" min={-LIKHTAR.mezha} max={LIKHTAR.mezha} step="1" value={x} aria-valuetext={`HM = ${des(o.hm)} м, AM = ${des(o.am)} м`} />
+  </label>
+  <p class="lkhd-vysnovok" aria-live="polite">{o.vysnovok}</p>
+  {pidpys && <p class="ill-caption" set:html={pidpys} />}
+</figure>
+
+<script>
+  import { likhtar, likhtarDani } from '../trenazhery/perpendykuliarnist.ts';
+  import { nerozryvno } from '../scripts/nerozryvno.ts';
+
+  const des = (v: number) => v.toFixed(1).replace('.', ',');
+  for (const fig of document.querySelectorAll<HTMLElement>('figure[data-lkhd]')) {
+    const povzunok = fig.querySelector<HTMLInputElement>('input')!;
+    const naib = Number(fig.dataset.naib);
+    const onovyty = () => {
+      const x = Number(povzunok.value);
+      const o = likhtarDani(x);
+      fig.querySelector('.ill-scroll')!.innerHTML = likhtar(x);
+      for (const [n, v] of [
+        ['HM', o.hm],
+        ['AM', o.am],
+      ] as const) {
+        const r = fig.querySelector(`[data-smuha=${n}]`)!;
+        r.querySelector('b')!.textContent = nerozryvno(`${des(v)} м`);
+        r.querySelector<HTMLElement>('.lkhd-smuha')!.style.width = `${((100 * v) / naib).toFixed(1)}%`;
+      }
+      fig.querySelector('.lkhd-vysnovok')!.textContent = nerozryvno(o.vysnovok);
+      povzunok.setAttribute('aria-valuetext', `HM = ${des(o.hm)} м, AM = ${des(o.am)} м`);
+    };
+    povzunok.addEventListener('input', onovyty);
+    // Після повернення «назад» браузер сам відновлює положення повзунка.
+    window.addEventListener('pageshow', onovyty);
+  }
+</script>
+
+<style>
+  .lkhd :global(svg) {
+    margin-inline: auto;
+  }
+  .lkhd-smuhy {
+    max-width: 22rem;
+    margin: 0.4rem auto 0;
+  }
+  .lkhd-smuhy p {
+    margin: 0 0 0.4rem;
+    color: var(--k);
+    font-weight: 700;
+  }
+  .lkhd-smuhy span {
+    display: block;
+  }
+  .lkhd-smuha {
+    height: 0.6rem;
+    border-radius: 0.3rem;
+    background: var(--k);
+  }
+  .lkhd-povzunok {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0.2rem 0.9rem;
+    margin: 0.3rem 0 0;
+    font-weight: 600;
+  }
+  .lkhd-povzunok input {
+    width: min(100%, 18rem);
+    height: 2.5rem;
+    margin: 0;
+    accent-color: var(--ill-4);
+    cursor: ew-resize;
+  }
+  .lkhd-vysnovok {
+    max-width: 32rem;
+    min-height: 4.8em;
+    margin: 0.3rem auto 0;
+    text-align: center;
+    font-size: var(--sl-text-base);
+  }
+</style>
