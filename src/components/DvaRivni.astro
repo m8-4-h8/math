@@ -1,0 +1,89 @@
+---
+// Ознака паралельності площин з життя (10 клас): на дошці над підлогою лежать два рівні — уздовж прямих a і b, що
+// перетинаються. Повзунок нахиляє дошку навколо прямої a: перший рівень весь час каже «рівно», нахил видає лише другий.
+// Тому однієї прямої (чи одного напрямку) замало. Малюнок рахує src/trenazhery/paralelnist.ts.
+//   <DvaRivni pidpys="Чому майстер кладе рівень двічі?" />
+import { NAKHYL, dvaRivni, rivniDani, shkalaRivnia } from '../trenazhery/paralelnist.ts';
+
+interface Props {
+  /** Нахил дошки спочатку, градуси: від −12 до 12. */
+  nakhyl?: number;
+  pidpys?: string;
+}
+const { nakhyl = 8, pidpys } = Astro.props;
+const stan = (n: number) => (n === 0 ? 'рівно ✓' : 'нахил ✗');
+---
+
+<figure class="ill not-content dvrv" data-dvrv>
+  <div class="ill-scroll" set:html={dvaRivni(nakhyl)} />
+  <div class="dvrv-shkaly">
+    <div>
+      <span>уздовж <i class="c1">a</i>: <b>{stan(0)}</b></span>
+      <div set:html={shkalaRivnia(0, 1)} />
+    </div>
+    <div>
+      <span>уздовж <i class="c4">b</i>: <b data-stan>{stan(nakhyl)}</b></span>
+      <div data-shkala set:html={shkalaRivnia(nakhyl, 4)} />
+    </div>
+  </div>
+  <label class="dvrv-povzunok">
+    <span>Нахиляй дошку</span>
+    <input type="range" min={-NAKHYL} max={NAKHYL} step="2" value={nakhyl} aria-valuetext={`${String(nakhyl).replace('-', '−')}°`} />
+  </label>
+  <p class="dvrv-vysnovok" aria-live="polite">{rivniDani(nakhyl)}</p>
+  {pidpys && <p class="ill-caption" set:html={pidpys} />}
+</figure>
+
+<script>
+  import { dvaRivni, rivniDani, shkalaRivnia } from '../trenazhery/paralelnist.ts';
+  for (const f of document.querySelectorAll<HTMLElement>('figure[data-dvrv]')) {
+    const povzunok = f.querySelector('input')!;
+    const onovyty = () => {
+      const n = Number(povzunok.value);
+      f.querySelector('.ill-scroll')!.innerHTML = dvaRivni(n);
+      f.querySelector('[data-shkala]')!.innerHTML = shkalaRivnia(n, 4);
+      f.querySelector('[data-stan]')!.textContent = n === 0 ? 'рівно ✓' : 'нахил ✗';
+      f.querySelector('.dvrv-vysnovok')!.textContent = rivniDani(n);
+      povzunok.setAttribute('aria-valuetext', `${povzunok.value.replace('-', '−')}°`);
+    };
+    povzunok.addEventListener('input', onovyty);
+    // Після повернення «назад» браузер сам відновлює положення повзунка.
+    window.addEventListener('pageshow', onovyty);
+  }
+</script>
+
+<style>
+  .dvrv :global(svg) {
+    margin-inline: auto;
+  }
+  .dvrv-shkaly {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.5rem 1.5rem;
+    margin: 0.5rem 0 0;
+    text-align: center;
+  }
+  .dvrv-povzunok {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0.2rem 0.9rem;
+    margin: 0.5rem 0 0;
+    font-weight: 600;
+  }
+  .dvrv-povzunok input {
+    width: min(100%, 15rem);
+    height: 2.5rem;
+    accent-color: var(--ill-4);
+    cursor: ew-resize;
+  }
+  .dvrv-vysnovok {
+    max-width: 32rem;
+    min-height: 6.4em;
+    margin: 0.4rem auto 0;
+    text-align: center;
+    font-size: var(--sl-text-base);
+  }
+</style>

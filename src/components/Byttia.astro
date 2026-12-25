@@ -1,0 +1,141 @@
+---
+// Биття двох струн (10 клас, сума в добуток): одна секунда звуку. Угорі дві струни з близькими частотами, унизу їхня сума — одна нота, що то
+// гучнішає, то стихає; пунктир — множник 2cos. Повзунок міняє, наскільки частіше коливається друга струна, кнопка дає це послухати.
+// Без кнопки звуку немає, він сам змовкає через 15 секунд. Малюнок рахує src/trenazhery/sumaVDobutok.ts.
+//   <Byttia riznytsia={2} pidpys="Послаблюй другу струну, доки биття не зникне" />
+import { byttia, opysByttia } from '../trenazhery/sumaVDobutok.ts';
+
+interface Props {
+  /** На скільки коливань за секунду друга струна частіша: від 0 до 4. */
+  riznytsia?: number;
+  pidpys?: string;
+}
+const { riznytsia = 2, pidpys } = Astro.props;
+const o = opysByttia(riznytsia);
+---
+
+<figure class="ill not-content btt" data-btt>
+  <div class="ill-scroll" set:html={byttia(riznytsia, 'Одна секунда звуку: коливання двох струн окремо і їхня сума, висота якої то росте, то спадає')} />
+  <div class="btt-keruvannia">
+    <button type="button" data-hraty>▶ Послухати</button>
+    <label>
+      <span>Друга струна частіша на <b><output data-r>{riznytsia}</output></b></span>
+      <input type="range" min="0" max="4" step="1" value={riznytsia} aria-label="На скільки коливань за секунду частіша друга струна" />
+    </label>
+  </div>
+  <div class="btt-opys" aria-live="polite">
+    <b data-chastoty>{o.chastoty}</b>
+    <span class="c4" data-bytt>{o.bytt}</span>
+  </div>
+  {pidpys && <p class="ill-caption" set:html={pidpys} />}
+</figure>
+
+<script>
+  import { byttia, NOTA, opysByttia } from '../trenazhery/sumaVDobutok.ts';
+  import { nerozryvno } from '../scripts/nerozryvno.ts';
+
+  for (const fig of document.querySelectorAll<HTMLElement>('figure[data-btt]')) {
+    const povzunok = fig.querySelector<HTMLInputElement>('input[type=range]')!;
+    const knopka = fig.querySelector<HTMLButtonElement>('[data-hraty]')!;
+    let zvuk: { ctx: AudioContext; druha: OscillatorNode; stop: () => void } | undefined;
+
+    const onovyty = () => {
+      const r = Number(povzunok.value);
+      fig.querySelector('.ill-scroll')!.innerHTML = byttia(r, 'Одна секунда звуку: коливання двох струн окремо і їхня сума, висота якої то росте, то спадає');
+      const o = opysByttia(r);
+      fig.querySelector('[data-r]')!.textContent = String(r);
+      fig.querySelector('[data-chastoty]')!.textContent = nerozryvno(o.chastoty);
+      fig.querySelector('[data-bytt]')!.textContent = nerozryvno(o.bytt);
+      // Струну підтягують просто під час звучання: чути, як биття рідшає.
+      if (zvuk) zvuk.druha.frequency.setTargetAtTime(NOTA + r, zvuk.ctx.currentTime, 0.03);
+    };
+    const zihraty = () => {
+      const ctx = new AudioContext();
+      const guchnist = ctx.createGain();
+      guchnist.gain.setValueAtTime(0, ctx.currentTime);
+      guchnist.gain.linearRampToValueAtTime(0.14, ctx.currentTime + 0.05);
+      guchnist.connect(ctx.destination);
+      const [persha, druha] = [NOTA, NOTA + Number(povzunok.value)].map((f) => {
+        const o = ctx.createOscillator();
+        o.frequency.value = f;
+        o.connect(guchnist);
+        o.start();
+        o.stop(ctx.currentTime + 15);
+        return o;
+      });
+      const stop = () => {
+        zvuk = undefined;
+        knopka.textContent = '▶ Послухати';
+        ctx.close();
+      };
+      persha.onended = () => zvuk && stop();
+      zvuk = { ctx, druha, stop };
+      knopka.textContent = '■ Зупинити';
+    };
+    povzunok.addEventListener('input', onovyty);
+    if ('AudioContext' in window) knopka.addEventListener('click', () => (zvuk ? zvuk.stop() : zihraty()));
+    else knopka.hidden = true;
+    window.addEventListener('pagehide', () => zvuk?.stop());
+    // Після повернення «назад» браузер сам відновлює положення повзунка.
+    window.addEventListener('pageshow', onovyty);
+  }
+</script>
+
+<style>
+  .btt :global(svg) {
+    display: block;
+    width: 100%;
+    max-width: 34rem;
+    height: auto;
+    margin-inline: auto;
+  }
+  .btt-keruvannia {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem 1.2rem;
+    margin-top: 0.4rem;
+  }
+  .btt-keruvannia button {
+    min-width: 8.6rem;
+    min-height: 2.75rem;
+    margin: 0;
+    padding: 0.2rem 0.9rem;
+    border: 2px solid var(--ill-line);
+    border-radius: 0.6rem;
+    background: transparent;
+    color: var(--ill-ink);
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .btt-keruvannia label {
+    display: grid;
+    flex: 0 1 16rem;
+    margin: 0;
+    text-align: center;
+  }
+  .btt-keruvannia input {
+    width: 100%;
+    height: 2.75rem;
+    margin: 0;
+    accent-color: var(--ill-3);
+    cursor: ew-resize;
+  }
+  .btt-opys {
+    display: grid;
+    justify-items: center;
+    gap: 0.1rem;
+    margin-top: 0.3rem;
+    font-size: var(--sl-text-base);
+    text-align: center;
+    line-height: 1.5;
+  }
+  .btt-opys span {
+    font-weight: 700;
+  }
+  .c4 {
+    color: var(--ill-4);
+  }
+</style>

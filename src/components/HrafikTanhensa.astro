@@ -1,0 +1,75 @@
+---
+// Графіки y = A·tg(kx + bπ) + c і y = A·ctg(kx + bπ) + c (10 клас) окремими гілками, асимптоти — крапчастим пунктиром. Вісь x з
+// поділками через π/2, межі `vid` і `do` — у частках π; гілки обрізано на висоті ±`maks`. `hilky` — самі графіки (`kolir`, `punktyr` —
+// блідіша лінія для порівняння, без асимптот), `tochky` — точки (x теж у частках π; `naOsi` — підпис абсциси), `priama` — пряма y = a,
+// `smuha` — виділений проміжок, `chvertky` — ще й лінії через π/4. `nazvy` — підписи графіків. Малюнок рахує src/trenazhery/tanhensoida.ts.
+//   <HrafikTanhensa hilky={[{ f: 'tg' }]} nazvy={['y = tg x']} opys="Графік y = tg x від −2π до 2π" />
+import { hrafikTanhensa, type HrafikTanhensaOpts } from '../trenazhery/tanhensoida.ts';
+
+interface Props extends HrafikTanhensaOpts {
+  nazvy?: string[];
+  pidpys?: string;
+}
+const { nazvy = [], pidpys, ...o } = Astro.props;
+---
+
+<figure class="ill not-content hrt">
+  <div class="ill-scroll" set:html={hrafikTanhensa(o)} />
+  {
+    nazvy.length > 0 && (
+      <p class="hrt-nazvy">
+        {nazvy.map((n, i) => (
+          <span class={`c${o.hilky[i]?.kolir ?? 3}`}>
+            <i class:list={{ punktyr: o.hilky[i]?.punktyr }} />
+            {n}
+          </span>
+        ))}
+      </p>
+    )
+  }
+  {pidpys && <p class="ill-caption" set:html={pidpys} />}
+</figure>
+
+<style>
+  .hrt :global(svg) {
+    display: block;
+    width: 100%;
+    max-width: 34rem;
+    height: auto;
+    margin-inline: auto;
+  }
+  .hrt-nazvy {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.2rem 1.4rem;
+    margin: 0.3rem 0 0;
+    font-weight: 700;
+  }
+  .hrt-nazvy span {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    white-space: nowrap;
+  }
+  .hrt-nazvy i {
+    display: inline-block;
+    width: 1.7rem;
+    border-top: 0.25rem solid currentColor;
+  }
+  .hrt-nazvy i.punktyr {
+    border-top-style: dashed;
+  }
+  .c1 {
+    color: var(--ill-1);
+  }
+  .c2 {
+    color: var(--ill-2);
+  }
+  .c3 {
+    color: var(--ill-3);
+  }
+  .c4 {
+    color: var(--ill-4);
+  }
+</style>

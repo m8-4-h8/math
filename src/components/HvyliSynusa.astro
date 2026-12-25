@@ -1,0 +1,114 @@
+---
+// Хвилі y = sin kx для k = 1/2, 1, 2, 3, 4: скільки їх уміщується на відрізку від 0 до 2π (зафарбований) і який період — розмірна
+// лінія «T» над першою хвилею; пунктиром — y = sin x. Функцію вибирають кнопками. Малюнок рахує src/trenazhery/periodychni.ts.
+//   <HvyliSynusa k={3} pidpys="Що більше k, то коротша хвиля" />
+import { hvyli, HVYLI } from '../trenazhery/periodychni.ts';
+
+interface Props {
+  /** Коефіцієнт на початку: 0.5, 1, 2, 3 або 4. */
+  k?: number;
+  pidpys?: string;
+}
+const { k = 1, pidpys } = Astro.props;
+const pochatok = HVYLI.findIndex((h) => h.k === k);
+if (pochatok < 0) throw new Error(`HvyliSynusa: немає k = ${k}`);
+const opys = (i: number) => `Графік y = sin ${HVYLI[i].arh} на відрізку від 0 до 4π, першу хвилю виділено`;
+const ryadky = HVYLI.map((h) => ({ sk: `y = sin ${h.arh}: ${h.skilky}.`, t: `Період T = ${h.T}` }));
+---
+
+<figure class="ill not-content hvs" data-hvs>
+  <fieldset class="hvs-vybir">
+    <legend>Вибери функцію</legend>
+    {
+      HVYLI.map((h, i) => (
+        <label>
+          <input type="radio" name="hvs" value={i} checked={i === pochatok} />
+          <span>sin {h.arh}</span>
+        </label>
+      ))
+    }
+  </fieldset>
+  {
+    HVYLI.map((_, i) => (
+      <div class="hvs-malunok" data-malunok={i} hidden={i !== pochatok}>
+        <div class="ill-scroll" set:html={hvyli(i, opys(i))} />
+        <p class="hvs-opys">
+          {ryadky[i].sk} <b>{ryadky[i].t}</b>
+        </p>
+      </div>
+    ))
+  }
+  {pidpys && <p class="ill-caption" set:html={pidpys} />}
+</figure>
+
+<script>
+  document.querySelectorAll<HTMLElement>('figure[data-hvs]').forEach((fig, i) => {
+    // Кілька таких малюнків на сторінці не мають ділити один вибір.
+    for (const r of fig.querySelectorAll<HTMLInputElement>('input[type=radio]')) r.name = `hvs-${i}`;
+    const onovyty = () => {
+      const v = fig.querySelector<HTMLInputElement>('input[type=radio]:checked')!.value;
+      for (const m of fig.querySelectorAll<HTMLElement>('[data-malunok]')) m.hidden = m.dataset.malunok !== v;
+    };
+    fig.addEventListener('input', onovyty);
+    // Після повернення «назад» браузер сам відновлює положення перемикача.
+    window.addEventListener('pageshow', onovyty);
+  });
+</script>
+
+<style>
+  .hvs :global(svg) {
+    margin-inline: auto;
+  }
+  .hvs-vybir {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.45rem;
+    margin: 0 0 0.6rem;
+    padding: 0;
+    border: 0;
+  }
+  .hvs-vybir legend {
+    margin: 0 auto 0.35rem;
+    padding: 0;
+    font-weight: 600;
+  }
+  .hvs-vybir label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 2.75rem;
+    margin: 0;
+    padding: 0.3rem 0.7rem;
+    border: 2px solid var(--ill-line);
+    border-radius: 0.6rem;
+    font-size: var(--sl-text-base);
+    font-weight: 700;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .hvs-vybir label:has(input:checked) {
+    border-color: var(--ill-4);
+    color: var(--ill-4);
+  }
+  .hvs-vybir label:has(input:focus-visible) {
+    outline: 2px solid var(--ill-ink);
+    outline-offset: 2px;
+  }
+  .hvs-vybir input {
+    margin: 0;
+    accent-color: var(--ill-4);
+  }
+  .hvs-malunok[hidden] {
+    display: none;
+  }
+  .hvs-opys {
+    margin: 0.4rem 0 0;
+    text-align: center;
+    line-height: 1.5;
+  }
+  .hvs-opys b {
+    display: block;
+    color: var(--ill-4);
+  }
+</style>

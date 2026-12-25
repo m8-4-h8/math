@@ -159,7 +159,7 @@ export const VIKNO_ZAVDAN: Vikno = { xMin: -6, xMax: 6, yMin: -5, yMax: 6 };
 export function zobrazhenniaNaSittsi({ tochky, linii = [], vikno = VIKNO_ZAVDAN }: SitkaZobrazhenniaOpts) {
   const { W, H, X, Y } = masshtab(vikno);
   const na = (n: string): P => [X(tochky[n][0]), Y(tochky[n][1])];
-  let tilo = sitka(vikno) + tsyfry(vikno);
+  let tilo = sitka(vikno) + tsyfry(vikno, !Object.values(tochky).some(([x, y]) => !x && !y));
   const vidrizky: [P, P][] = [];
   const opys = [`Координатна сітка; точки ${Object.entries(tochky).map(([n, [x, y]]) => `${n} (${x < 0 ? `−${-x}` : x}; ${y < 0 ? `−${-y}` : y})`).join(', ')}`];
   for (const { cherez, zamknena, tonka, k = 4 } of linii) {

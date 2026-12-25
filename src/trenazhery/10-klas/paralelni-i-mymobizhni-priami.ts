@@ -3,7 +3,7 @@
 // паралельність третій прямій); прямі довкола нас; яким розміщення може бути, а яким ні; скільки ребер мимобіжні з прямою;
 // яке твердження правильне. Далі — довжини: відрізок і площина з паралельними прямими, просторовий чотирикутник.
 import { type Henerator, type TrenZavdannia, type Vypadok, nsd } from '../dopomoha.ts';
-import { TILA, type Mistse, type VydTila, imiaHrani, mnohohrannyk, rebraTila, spilnaHran, tochkyTila, uPloshchyni, vidrizokIPloshchyna } from '../pererizy.ts';
+import { TILA, type Mistse, type VydTila, imiaHrani, mnohohrannyk, poPoriadku, rebraPoPoriadku as rebra, spilnaHran, tochkyTila, uPloshchyni, vidrizokIPloshchyna } from '../pererizy.ts';
 import { PLOSHCHYNY_PAR, type RozmishchenniaPriamykh, type V3, nazva, nul, proektsiia, riz, rozmishchennia, tnazva, tploshchyna, vekt } from '../prostir.ts';
 
 const BUKVY = ['А', 'Б', 'В'];
@@ -15,18 +15,9 @@ const ROZM = ['перетинаються', 'паралельні', 'мимоб�
 
 const TILO = ['tetraedr', 'piramida', 'pryzma', 'kub'] as const;
 const vershynyVporiadku = (vyd: VydTila) => Object.keys(TILA[vyd].vershyny);
-/** Букви в порядку вершин тіла, середини ребер — в кінці. */
-const poriadok = (p: string[], vyd: VydTila) => {
-  const V = [...vershynyVporiadku(vyd), 'M', 'N'];
-  return [...p].sort((a, b) => V.indexOf(a) - V.indexOf(b));
-};
+const poriadok = (p: string[], vyd: VydTila) => poPoriadku(vyd, p);
 const imia = (p: string[], vyd: VydTila) => poriadok(p, vyd).map(nazva).join('');
 const timia = (p: string[], vyd: VydTila) => `$${tploshchyna(poriadok(p, vyd))}$`;
-/** Ребра по порядку: нижня основа, верхня, бічні. */
-const rebra = (vyd: VydTila) => {
-  const de = ([a, b]: Pr) => (a.endsWith('1') ? 1 : b.endsWith('1') ? 2 : 0);
-  return rebraTila(vyd).map((e) => poriadok(e, vyd) as Pr).sort((x, y) => de(x) - de(y) || (de(x) === 2 ? x[0].localeCompare(y[0]) : 0));
-};
 const usiPriami = (vyd: VydTila) => vershynyVporiadku(vyd).flatMap((a, i, V) => V.slice(i + 1).map((b): Pr => [a, b]));
 
 const rozm = (T: Tochky, p: Pr, q: Pr) => rozmishchennia(T[p[0]], T[p[1]], T[q[0]], T[q[1]]);
@@ -358,6 +349,8 @@ function obydvaKintsi(r: Vypadok): TrenZavdannia {
   for (;;) {
     const [a, b] = [r.chyslo(2, 24), r.chyslo(2, 24)];
     if ((a + b) % 2 || Math.abs(a - b) < 2 || Math.max(a, b) > 4 * Math.min(a, b)) continue;
+    // Кінці по різні боки: якщо відстані майже рівні, C і C₁ на малюнку зливаються.
+    if (rizni && Math.abs(a - b) * 3 < Math.max(a, b)) continue;
     const zvychaina = `Через кінці відрізка $AB$ і його середину $C$ проведено паралельні прямі, що перетинають площину $\\alpha$ в точках $A_1$, $B_1$ і $C_1$. `;
     if (rizni) {
       const c = Math.abs(a - b) / 2;

@@ -1,0 +1,22 @@
+---
+// Підказка до формул зведення: кінь киває вздовж вертикальної осі (90° і 270°) — «так, назва змінюється», а вздовж горизонтальної
+// (180° і 360°) хитає головою — «ні, назва та сама». Малюнок — src/trenazhery/odynychne.ts.
+//   <KyvokKonia pidpys="Дивись, від якої осі відкладаємо α" />
+import { kyvok } from '../trenazhery/odynychne.ts';
+
+interface Props {
+  pidpys?: string;
+}
+const { pidpys } = Astro.props;
+---
+
+<figure class="ill not-content kyvok">
+  <div class="ill-scroll" set:html={kyvok()} />
+  {pidpys && <p class="ill-caption" set:html={pidpys} />}
+</figure>
+
+<style>
+  .kyvok :global(svg) {
+    margin-inline: auto;
+  }
+</style>

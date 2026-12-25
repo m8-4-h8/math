@@ -1,0 +1,135 @@
+---
+// Кубик сиру і ніж (10 клас): обери, як тримати ніж, і рухай його повзунком. Видно многокутник перерізу й скільки в нього
+// сторін. Паралельно грані — квадрат, паралельно ребру — прямокутник, а навскіс виходять трикутник, чотирикутник,
+// п'ятикутник і шестикутник: стільки сторін, скільки граней зачепив ніж. Переріз рахує src/trenazhery/pererizy.ts.
+//   <RozrizKuba pidpys="Скільки сторін може бути в перерізу куба?" />
+import { NAZVY_PEREROZU, rozrizKuba, type NapriamNozha } from '../trenazhery/pererizy.ts';
+
+interface Props {
+  napriam?: NapriamNozha;
+  /** Де ніж спочатку: від 0 до 20. */
+  krok?: number;
+  pidpys?: string;
+}
+const { napriam = 'hran', krok = 8, pidpys } = Astro.props;
+const NAPRIAMY: [NapriamNozha, string][] = [['hran', 'паралельно грані'], ['rebro', 'паралельно ребру'], ['naviskis', 'навскіс']];
+const { malunok, storin } = rozrizKuba(napriam, krok / 20);
+const nazva = napriam === 'hran' ? 'квадрат' : napriam === 'rebro' ? 'прямокутник' : NAZVY_PEREROZU[storin];
+---
+
+<figure class="ill not-content rzk" data-rzk>
+  <fieldset class="rzk-vybir">
+    <legend>Як тримаємо ніж?</legend>
+    {
+      NAPRIAMY.map(([v, t]) => (
+        <label>
+          <input type="radio" name={`rzk-${napriam}-${krok}`} value={v} checked={v === napriam} />
+          <span>{t}</span>
+        </label>
+      ))
+    }
+  </fieldset>
+  <div class="ill-scroll" set:html={malunok} />
+  <p class="ill-caption rzk-pidsumok" aria-live="polite">
+    <span>Переріз — <span data-nazva>{nazva}</span>.</span>
+    <span>Граней зачеплено: <span data-storin>{storin}</span></span>
+  </p>
+  <label class="rzk-povzunok">
+    <span>Рухай ніж</span>
+    <input type="range" min="0" max="20" step="1" value={krok} aria-valuetext={`Переріз — ${nazva}`} />
+  </label>
+  {pidpys && <p class="rzk-pidpys" set:html={pidpys} />}
+</figure>
+
+<script>
+  import { NAZVY_PEREROZU, rozrizKuba, type NapriamNozha } from '../trenazhery/pererizy.ts';
+  for (const f of document.querySelectorAll<HTMLElement>('figure[data-rzk]')) {
+    const povzunok = f.querySelector<HTMLInputElement>('input[type="range"]')!;
+    const onovyty = () => {
+      const napriam = f.querySelector<HTMLInputElement>('input[type="radio"]:checked')!.value as NapriamNozha;
+      const { malunok, storin } = rozrizKuba(napriam, Number(povzunok.value) / 20);
+      const nazva = napriam === 'hran' ? 'квадрат' : napriam === 'rebro' ? 'прямокутник' : NAZVY_PEREROZU[storin];
+      f.querySelector('.ill-scroll')!.innerHTML = malunok;
+      f.querySelector('[data-nazva]')!.textContent = nazva;
+      f.querySelector('[data-storin]')!.textContent = String(storin);
+      povzunok.setAttribute('aria-valuetext', `Переріз — ${nazva}`);
+    };
+    f.addEventListener('input', onovyty);
+    // Після повернення «назад» браузер сам відновлює вибір і положення повзунка.
+    window.addEventListener('pageshow', onovyty);
+  }
+</script>
+
+<style>
+  .rzk :global(svg) {
+    margin-inline: auto;
+  }
+  .rzk-vybir {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.45rem;
+    margin: 0 0 0.75rem;
+    padding: 0;
+    border: 0;
+  }
+  .rzk-vybir legend {
+    margin: 0 auto 0.5rem;
+    padding: 0;
+    font-weight: 600;
+  }
+  .rzk-vybir label {
+    position: relative;
+    margin: 0;
+    cursor: pointer;
+  }
+  .rzk-vybir input {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+  .rzk-vybir span {
+    display: block;
+    padding: 0.55rem 0.9rem;
+    border: 2px solid var(--ill-line);
+    border-radius: 999px;
+    font-size: var(--sl-text-base);
+    font-weight: 700;
+    line-height: 1.2;
+    text-align: center;
+  }
+  .rzk-vybir input:checked + span {
+    border-color: var(--ill-1);
+    background: var(--ill-1);
+    color: var(--ill-paper);
+  }
+  .rzk-vybir input:focus-visible + span {
+    outline: 3px solid var(--ill-2);
+    outline-offset: 2px;
+  }
+  /* Два рядки завжди: інакше повзунок стрибав би, коли довший напис переноситься. */
+  .rzk-pidsumok > span {
+    display: block;
+  }
+  .rzk-povzunok {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0.2rem 0.9rem;
+    margin: 0.5rem 0 0;
+    font-weight: 600;
+  }
+  .rzk-povzunok input {
+    width: min(100%, 15rem);
+    height: 2.5rem;
+    accent-color: var(--ill-4);
+    cursor: ew-resize;
+  }
+  .rzk-pidpys {
+    margin: 0.5rem 0 0;
+    text-align: center;
+  }
+</style>

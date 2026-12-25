@@ -1,0 +1,175 @@
+---
+// Сума в добуток (10 клас): дві кабінки на колесі огляду з радіусом 1, між ними гірлянда, посередині ліхтарик M. Перемикач: де ліхтарик
+// (суми синусів і косинусів — двічі, через кабінки і через центр) або на скільки одна кабінка вища й лівіша за другу (різниці — катети
+// трикутника з гірляндою). Два повзунки рухають кабінки. Малюнок рахує src/trenazhery/sumaVDobutok.ts.
+//   <HirliandaNaKoli a={90} b={30} pidpys="Посунь кабінки. Котрий кут завжди посередині?" />
+import { hirlianda, opysHirliandy } from '../trenazhery/sumaVDobutok.ts';
+
+interface Props {
+  /** Кути кабінок: a — від 80 до 130, b — від 0 до 40, кратні 10. */
+  a?: number;
+  b?: number;
+  vyd?: 'sumy' | 'riznytsi';
+  pidpys?: string;
+}
+const { a = 90, b = 30, vyd = 'sumy', pidpys } = Astro.props;
+const o = opysHirliandy(a, b, vyd);
+---
+
+<figure class="ill not-content hrl" data-hrl>
+  <fieldset class="hrl-vybir">
+    <legend>Що порівнюємо?</legend>
+    <label>
+      <input type="radio" name="hrl" value="sumy" checked={vyd === 'sumy'} />
+      <span>суми: де ліхтарик</span>
+    </label>
+    <label>
+      <input type="radio" name="hrl" value="riznytsi" checked={vyd === 'riznytsi'} />
+      <span>різниці: котра кабінка вища</span>
+    </label>
+  </fieldset>
+  <div class="ill-scroll" set:html={hirlianda(a, b, vyd, `Верхня половина колеса огляду: кабінка A під кутом ${a}°, кабінка B під кутом ${b}°, між ними гірлянда з ліхтариком M посередині`)} />
+  <div class="hrl-kuty">
+    <label>
+      <span>Кабінка A: <b>α = <output data-a>{a}</output>°</b></span>
+      <input type="range" min="80" max="130" step="10" value={a} data-kut="a" aria-label="Кут кабінки A" aria-valuetext={`${a} градусів`} />
+    </label>
+    <label>
+      <span>Кабінка B: <b>β = <output data-b>{b}</output>°</b></span>
+      <input type="range" min="0" max="40" step="10" value={b} data-kut="b" aria-label="Кут кабінки B" aria-valuetext={`${b} градусів`} />
+    </label>
+  </div>
+  <div class="hrl-opys" aria-live="polite">
+    {(['kuty', 'vysota', 'zsuv'] as const).map((n) => (
+      <p class:list={{ c2: n === 'vysota', c1: n === 'zsuv' }} data-riadky={n}>
+        {o[n].map((t) => <span>{t}</span>)}
+      </p>
+    ))}
+  </div>
+  {pidpys && <p class="ill-caption" set:html={pidpys} />}
+</figure>
+
+<script>
+  import { hirlianda, opysHirliandy, type VydHirliandy } from '../trenazhery/sumaVDobutok.ts';
+  import { nerozryvno } from '../scripts/nerozryvno.ts';
+
+  document.querySelectorAll<HTMLElement>('figure[data-hrl]').forEach((fig, i) => {
+    const kut = (n: string) => fig.querySelector<HTMLInputElement>(`[data-kut=${n}]`)!;
+    // Кілька таких малюнків на сторінці не мають ділити один вибір.
+    for (const r of fig.querySelectorAll<HTMLInputElement>('input[type=radio]')) r.name = `hrl-${i}`;
+    const onovyty = () => {
+      const vyd = fig.querySelector<HTMLInputElement>('input[type=radio]:checked')!.value as VydHirliandy;
+      const [a, b] = [Number(kut('a').value), Number(kut('b').value)];
+      fig.querySelector('.ill-scroll')!.innerHTML = hirlianda(
+        a,
+        b,
+        vyd,
+        `Верхня половина колеса огляду: кабінка A під кутом ${a}°, кабінка B під кутом ${b}°, між ними гірлянда з ліхтариком M посередині`,
+      );
+      const o = opysHirliandy(a, b, vyd);
+      fig.querySelector('[data-a]')!.textContent = String(a);
+      fig.querySelector('[data-b]')!.textContent = String(b);
+      for (const n of ['kuty', 'vysota', 'zsuv'] as const) {
+        fig.querySelectorAll(`[data-riadky=${n}] span`).forEach((e, j) => (e.textContent = nerozryvno(o[n][j])));
+      }
+      kut('a').setAttribute('aria-valuetext', `${a} градусів`);
+      kut('b').setAttribute('aria-valuetext', `${b} градусів`);
+    };
+    fig.addEventListener('input', onovyty);
+    // Після повернення «назад» браузер сам відновлює положення повзунків і перемикача.
+    window.addEventListener('pageshow', onovyty);
+  });
+</script>
+
+<style>
+  .hrl :global(svg) {
+    display: block;
+    width: 100%;
+    max-width: 32rem;
+    height: auto;
+    margin-inline: auto;
+  }
+  .hrl-vybir {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.4rem;
+    margin: 0 0 0.5rem;
+    padding: 0;
+    border: 0;
+  }
+  .hrl-vybir legend {
+    width: 100%;
+    margin-bottom: 0.3rem;
+    padding: 0;
+    text-align: center;
+    font-weight: 700;
+  }
+  .hrl-vybir label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    min-height: 2.75rem;
+    margin: 0;
+    padding: 0.2rem 0.9rem;
+    border: 2px solid var(--ill-line);
+    border-radius: 0.6rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .hrl-vybir label:has(input:checked) {
+    border-color: var(--ill-3);
+    background: color-mix(in srgb, var(--ill-3) 16%, transparent);
+  }
+  .hrl-vybir label:has(input:focus-visible) {
+    outline: 3px solid var(--sl-color-accent);
+    outline-offset: 2px;
+  }
+  .hrl-vybir input {
+    width: 1.1rem;
+    height: 1.1rem;
+    margin: 0;
+    accent-color: var(--ill-3);
+  }
+  .hrl-kuty {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.2rem 1.5rem;
+    margin-top: 0.4rem;
+  }
+  .hrl-kuty label {
+    display: grid;
+    flex: 0 1 15rem;
+    margin: 0;
+    text-align: center;
+  }
+  .hrl-kuty input {
+    width: 100%;
+    height: 2.75rem;
+    margin: 0;
+    accent-color: var(--ill-3);
+    cursor: ew-resize;
+  }
+  .hrl-opys {
+    display: grid;
+    gap: 0.4rem;
+    margin-top: 0.3rem;
+    font-size: var(--sl-text-base);
+    font-weight: 700;
+    text-align: center;
+    line-height: 1.4;
+  }
+  .hrl-opys p {
+    margin: 0;
+  }
+  .hrl-opys span {
+    display: block;
+  }
+  .c1 {
+    color: var(--ill-1);
+  }
+  .c2 {
+    color: var(--ill-2);
+  }
+</style>

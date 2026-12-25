@@ -1,0 +1,68 @@
+---
+// Двері біля стіни (10 клас): завіси — пряма b у площині стіни α, вільний край дверей — пряма a, паралельна b. Повзунок
+// відчиняє двері: край a весь час паралельний стіні, а коли двері зачинено — лежить у ній. Під малюнком — відстань від краю
+// до площини стіни вгорі й унизу. Малюнок рахує src/trenazhery/paralelnist.ts.
+//   <Dveri pidpys="Чи торкнеться край дверей стіни?" />
+import { dveri, dveriDani } from '../trenazhery/paralelnist.ts';
+
+interface Props {
+  /** На скільки градусів відчинено спочатку: від 0 до 90. */
+  kut?: number;
+  pidpys?: string;
+}
+const { kut = 60, pidpys } = Astro.props;
+---
+
+<figure class="ill not-content dvr" data-dvr>
+  <div class="ill-scroll" set:html={dveri(kut)} />
+  <label class="dvr-povzunok">
+    <span>Відчиняй двері</span>
+    <input type="range" min="0" max="90" step="5" value={kut} aria-valuetext={`${kut}°`} />
+  </label>
+  <p class="dvr-vysnovok" aria-live="polite">{dveriDani(kut).vysnovok}</p>
+  {pidpys && <p class="ill-caption" set:html={pidpys} />}
+</figure>
+
+<script>
+  import { dveri, dveriDani } from '../trenazhery/paralelnist.ts';
+  for (const f of document.querySelectorAll<HTMLElement>('figure[data-dvr]')) {
+    const povzunok = f.querySelector('input')!;
+    const onovyty = () => {
+      const kut = Number(povzunok.value);
+      f.querySelector('.ill-scroll')!.innerHTML = dveri(kut);
+      f.querySelector('.dvr-vysnovok')!.textContent = dveriDani(kut).vysnovok;
+      povzunok.setAttribute('aria-valuetext', `${kut}°`);
+    };
+    povzunok.addEventListener('input', onovyty);
+    // Після повернення «назад» браузер сам відновлює положення повзунка.
+    window.addEventListener('pageshow', onovyty);
+  }
+</script>
+
+<style>
+  .dvr :global(svg) {
+    margin-inline: auto;
+  }
+  .dvr-povzunok {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0.2rem 0.9rem;
+    margin: 0.5rem 0 0;
+    font-weight: 600;
+  }
+  .dvr-povzunok input {
+    width: min(100%, 15rem);
+    height: 2.5rem;
+    accent-color: var(--ill-4);
+    cursor: ew-resize;
+  }
+  .dvr-vysnovok {
+    max-width: 32rem;
+    min-height: 4.8em;
+    margin: 0.4rem auto 0;
+    text-align: center;
+    font-size: var(--sl-text-base);
+  }
+</style>

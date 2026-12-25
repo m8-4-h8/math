@@ -1,0 +1,110 @@
+---
+// Рівняння з кутом 2x (10 клас): одна хвиля косинуса і дві шкали. Угорі — кут mx, унизу — сам x, тобто числа в m разів менші.
+// Корені cos mx = 1/2 на обох шкалах стоять в одних місцях, тож видно: на m ділиться і корінь, і крок 2π. Повзунок міняє m від 1 до 4.
+// Малюнок рахує src/trenazhery/rivnianniaNaKoli.ts.
+//   <DviShkaly m={2} pidpys="Збільш множник. Що стається з кроком на нижній шкалі?" />
+import { dviShkaly, opysShkal } from '../trenazhery/rivnianniaNaKoli.ts';
+
+interface Props {
+  /** Множник перед x: від 1 до 4. */
+  m?: number;
+  pidpys?: string;
+}
+const { m = 2, pidpys } = Astro.props;
+const o = opysShkal(m);
+---
+
+<figure class="ill not-content dsh" data-dsh>
+  <div class="ill-scroll" set:html={dviShkaly(m, `Хвиля косинуса і дві шкали під нею: верхня — кут ${m}x, нижня — сам x. Точки хвилі на рівні 1/2 позначено на обох шкалах`)} />
+  <div class="dsh-keruvannia">
+    <button type="button" data-krok="-1" aria-label="Зменшити множник">−</button>
+    <input type="range" min="1" max="4" step="1" value={m} aria-label="Множник перед x" aria-valuetext={`cos ${m}x`} />
+    <button type="button" data-krok="1" aria-label="Збільшити множник">+</button>
+  </div>
+  <div class="dsh-opys" aria-live="polite">
+    <p data-riadok="rivn">{o.rivn}</p>
+    <p data-riadok="verkh">{o.verkh}</p>
+    <p data-riadok="nyz">{o.nyz}</p>
+    <p data-riadok="skilky">{o.skilky}</p>
+  </div>
+  {pidpys && <p class="ill-caption" set:html={pidpys} />}
+</figure>
+
+<script>
+  import { dviShkaly, opysShkal } from '../trenazhery/rivnianniaNaKoli.ts';
+  import { nerozryvno } from '../scripts/nerozryvno.ts';
+
+  for (const fig of document.querySelectorAll<HTMLElement>('figure[data-dsh]')) {
+    const povzunok = fig.querySelector<HTMLInputElement>('input[type=range]')!;
+    const onovyty = () => {
+      const m = Number(povzunok.value);
+      fig.querySelector('.ill-scroll')!.innerHTML = dviShkaly(m, `Хвиля косинуса і дві шкали під нею: верхня — кут ${m}x, нижня — сам x. Точки хвилі на рівні 1/2 позначено на обох шкалах`);
+      const o = opysShkal(m);
+      for (const n of ['rivn', 'verkh', 'nyz', 'skilky'] as const) fig.querySelector(`[data-riadok=${n}]`)!.textContent = nerozryvno(o[n]);
+      povzunok.setAttribute('aria-valuetext', `cos ${m}x`);
+    };
+    povzunok.addEventListener('input', onovyty);
+    for (const k of fig.querySelectorAll<HTMLElement>('[data-krok]')) {
+      k.addEventListener('click', () => {
+        povzunok.value = String(Number(povzunok.value) + Number(k.dataset.krok));
+        onovyty();
+      });
+    }
+    // Після повернення «назад» браузер сам відновлює положення повзунка.
+    window.addEventListener('pageshow', onovyty);
+  }
+</script>
+
+<style>
+  .dsh :global(svg) {
+    display: block;
+    width: 100%;
+    max-width: 32rem;
+    height: auto;
+    margin-inline: auto;
+  }
+  .dsh-keruvannia {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
+    margin-top: 0.4rem;
+  }
+  .dsh-keruvannia input {
+    flex: 0 1 14rem;
+    min-width: 0;
+    height: 2.75rem;
+    margin: 0;
+    accent-color: var(--ill-3);
+    cursor: ew-resize;
+  }
+  .dsh-keruvannia button {
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    margin: 0;
+    border: 2px solid var(--ill-line);
+    border-radius: 0.6rem;
+    background: transparent;
+    color: var(--ill-ink);
+    font: inherit;
+    font-size: var(--sl-text-xl);
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .dsh-opys {
+    display: grid;
+    justify-items: center;
+    gap: 0.1rem;
+    margin-top: 0.3rem;
+    font-size: var(--sl-text-base);
+    font-weight: 600;
+    text-align: center;
+    line-height: 1.5;
+  }
+  .dsh-opys p {
+    margin: 0;
+  }
+  .dsh-opys p:first-child {
+    font-weight: 700;
+  }
+</style>

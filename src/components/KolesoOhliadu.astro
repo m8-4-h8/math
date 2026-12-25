@@ -1,0 +1,27 @@
+---
+// Колесо огляду (10 клас, синус будь-якого кута): вісь O на висоті H, кабінка повернулася з крайньої правої точки A на кут kut
+// (додатний — проти годинникової стрілки, можна й понад 360°). Помаранчевий відрізок — наскільки кабінка вище чи нижче за вісь:
+// R · sin α. Малюнок рахує src/trenazhery/odynychne.ts.
+//   <KolesoOhliadu kut={390} R="20 м" H="22 м" pidpys="Висота кабінки: 22 + 20 · sin 390°" />
+import { kolesoOhliadu } from '../trenazhery/odynychne.ts';
+
+interface Props {
+  kut: number;
+  R: string;
+  H: string;
+  pidpys?: string;
+}
+const { kut, R, H, pidpys } = Astro.props;
+const opys = `Колесо огляду радіуса ${R}, вісь на висоті ${H}. Кабінка повернулася на ${String(kut).replace('-', '−')}° з крайньої правої точки A в точку B`;
+---
+
+<figure class="ill not-content klo">
+  <div class="ill-scroll" set:html={kolesoOhliadu({ kut, R, H, opys })} />
+  {pidpys && <p class="ill-caption" set:html={pidpys} />}
+</figure>
+
+<style>
+  .klo :global(svg) {
+    margin-inline: auto;
+  }
+</style>

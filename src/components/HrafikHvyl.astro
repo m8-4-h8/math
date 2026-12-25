@@ -1,0 +1,74 @@
+---
+// Графіки y = A·sin(kx + bπ) + c і y = A·cos(kx + bπ) + c (10 клас): вісь x з поділками через π/2, межі `vid` і `do` — у частках π
+// (−2 і 2 — від −2π до 2π). `hvyli` — самі графіки (`kolir`, `punktyr`), `tochky` — точки (x теж у частках π), `priama` — пряма y = a,
+// `smuha` — виділений проміжок. `nazvy` — підписи графіків їхніми кольорами. Малюнок рахує src/trenazhery/synusoida.ts.
+//   <HrafikHvyl hvyli={[{ f: 'sin', kolir: 2 }]} nazvy={['y = sin x']} opys="Графік y = sin x від −2π до 2π" />
+import { hrafikHvyl, type HrafikHvylOpts } from '../trenazhery/synusoida.ts';
+
+interface Props extends HrafikHvylOpts {
+  nazvy?: string[];
+  pidpys?: string;
+}
+const { nazvy = [], pidpys, ...o } = Astro.props;
+---
+
+<figure class="ill not-content hrh">
+  <div class="ill-scroll" set:html={hrafikHvyl(o)} />
+  {
+    nazvy.length > 0 && (
+      <p class="hrh-nazvy">
+        {nazvy.map((n, i) => (
+          <span class={`c${o.hvyli[i]?.kolir ?? 1}`}>
+            <i class:list={{ punktyr: o.hvyli[i]?.punktyr }} />
+            {n}
+          </span>
+        ))}
+      </p>
+    )
+  }
+  {pidpys && <p class="ill-caption" set:html={pidpys} />}
+</figure>
+
+<style>
+  .hrh :global(svg) {
+    display: block;
+    width: 100%;
+    max-width: 34rem;
+    height: auto;
+    margin-inline: auto;
+  }
+  .hrh-nazvy {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.2rem 1.4rem;
+    margin: 0.3rem 0 0;
+    font-weight: 700;
+  }
+  .hrh-nazvy span {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    white-space: nowrap;
+  }
+  .hrh-nazvy i {
+    display: inline-block;
+    width: 1.7rem;
+    border-top: 0.25rem solid currentColor;
+  }
+  .hrh-nazvy i.punktyr {
+    border-top-style: dashed;
+  }
+  .c1 {
+    color: var(--ill-1);
+  }
+  .c2 {
+    color: var(--ill-2);
+  }
+  .c3 {
+    color: var(--ill-3);
+  }
+  .c4 {
+    color: var(--ill-4);
+  }
+</style>

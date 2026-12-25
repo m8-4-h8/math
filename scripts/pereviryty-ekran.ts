@@ -4,7 +4,7 @@
 // тренажер на всіх рівнях і дивимось на екран очима дитини:
 // • кожна частина умови (малюнок, текст, вираз, одиниці, кнопки) справді видима й не порожня — і до відповіді, і поруч
 //   з розв'язком, і в розборі помилок у кінці гри; на ширині телефона ніщо не вилазить за край картки;
-// • на екрані немає сирого TeX («\square», «$»), а формули розібрав KaTeX;
+// • на екрані немає сирого TeX («\square», «$») — ні в умові, ні у відгуку на помилку, ні в розв'язку, а формули розібрав KaTeX;
 // • два завдання, які на екрані однакові, мають однакову відповідь. Якщо ні — умови не видно («Порівняй дроби.» без дробів).
 // Те саме перевіряємо в тесті «Знайди прогалини», де замість поля стоять кнопки, а потім проходимо цю сторінку від вибору
 // класів до карти тем.
@@ -12,12 +12,14 @@
 //   npm run test:ekran                                — усі тренажери
 //   npm run test:ekran -- 4-klas/drobi 9-klas         — лише ці
 //   IHOR=10 npm run test:ekran -- 4-klas/drobi        — більше ігор на рівень (гра — 10 завдань)
+//   SHYR=320 npm run test:ekran -- 10-klas            — вужчий телефон (звичайно 390 px)
 //
 // Потрібен Chrome: свій можна вказати змінною CHROME=/шлях/до/chrome.
 import type { Page } from 'playwright-core';
 import { adresa, server, zapustytyBrauzer } from './zibranyi-sait.ts';
 
 const IHOR = Number(process.env.IHOR || 3);
+const SHYR = Number(process.env.SHYR || 390);
 const STORINOK = 4;
 
 // ——— Код для сторінки: одна тема, усі рівні ———
@@ -48,6 +50,10 @@ async function hratyTemu({ tema, ihor, test }: { tema: string; ihor: number; tes
     return kopiia.textContent!.replace(/[\s\u200b\u2060]+/g, ' ').trim();
   };
   const bezProbiliv = (s: string) => s.replace(/[\s\u200b\u2060]+/g, '');
+  const syryiTeX = (el: Element | null) => {
+    const vydymo = tekst(el);
+    return el?.querySelector('.katex-error') || /\$|\\[a-z]/i.test(vydymo.replace(/⟨[^⟩]*⟩/g, '')) ? `сирий TeX «${vydymo}»` : '';
+  };
   /** Чим показане в `el` відрізняється від тексту завдання: '' — нічим. Формули рахуємо, решту звіряємо дослівно. */
   const riznytsia = (el: Element | null, ochikuvano: string) => {
     const vydymo = tekst(el);
@@ -55,7 +61,7 @@ async function hratyTemu({ tema, ihor, test }: { tema: string; ihor: number; tes
     const kopiia = el!.cloneNode(true) as Element;
     kopiia.querySelectorAll('svg').forEach((x) => x.remove());
     const formuly = kopiia.querySelectorAll('.katex');
-    if (kopiia.querySelector('.katex-error') || /\$|\\[a-z]/i.test(vydymo.replace(/⟨[^⟩]*⟩/g, ''))) return `сирий TeX «${vydymo}»`;
+    if (syryiTeX(el)) return syryiTeX(el);
     if (formuly.length < (ochikuvano.match(/\$[^$]+\$/g) || []).length) return `бракує формул: «${vydymo}»`;
     formuly.forEach((x) => x.remove());
     return bezProbiliv(kopiia.textContent!) === bezProbiliv(ochikuvano.replace(/\$[^$]+\$/g, '')) ? '' : `видно не все: «${vydymo}»`;
@@ -118,7 +124,13 @@ async function hratyTemu({ tema, ihor, test }: { tema: string; ihor: number; tes
           if (z.varianty) {
             const knopky = [...tren.querySelectorAll('.tren-variant')].filter((b) => tekst(b));
             if (knopky.length !== z.varianty.length) vada(`${koly}, кнопки: видно ${knopky.length} з ${z.varianty.length}`);
+            for (const b of knopky) {
+              const k = b.getBoundingClientRect();
+              const f = [...b.querySelectorAll('.katex-base')].map((x) => x.getBoundingClientRect());
+              if (f.some((x) => x.left < k.left || x.right > k.right)) vada(`${koly}, кнопка ${tekst(b)}: формула ширша за кнопку`);
+            }
           } else if (!vydno($('.tren-pole')) || !vydno($('.tren-ok'))) vada(`${koly}, поле для відповіді: не видно`);
+          else if ($('.tren-ok').getBoundingClientRect().right > tren.getBoundingClientRect().right) vada(`${koly}, поле для відповіді: вилазить за край картки`);
         };
         umova('до відповіді');
         if (vydno($('.tren-rozviazok'))) vada('розв’язок видно ще до відповіді');
@@ -148,10 +160,16 @@ async function hratyTemu({ tema, ihor, test }: { tema: string; ihor: number; tes
           if (!tren.querySelectorAll('.tren-krapky li')[k].classList.contains('tak')) vada(`правильну відповідь «${pravylna}» не зараховано`);
           continue;
         }
+        // Через раз не виправляємось, а відкриваємо відповідь: там інший відгук («Порівняй зі своєю відповіддю …»).
         vidpovisty(null);
-        if ($('.tren-dali').hidden && $('.tren-vidhuk').classList.contains('pohano')) vidpovisty(pravylna);
+        if ($('.tren-dali').hidden && $('.tren-vidhuk').classList.contains('pohano')) {
+          if (k % 2) $('.tren-pokazaty').click();
+          else vidpovisty(pravylna);
+        }
         if (!$('.tren-dali').hidden) {
           umova('поруч з розв’язком');
+          for (const [nazva, el] of [['відгук', $('.tren-vidhuk')], ['розв’язок', $('.tren-rozviazok')]] as const)
+            if (syryiTeX(el)) vada(`${nazva}: ${syryiTeX(el)}`);
           $('.tren-dali').click();
         }
       }
@@ -259,7 +277,7 @@ async function proityProhalyny(storinka: Page): Promise<string | null> {
 // ——— Запуск ———
 const brauzer = await zapustytyBrauzer();
 const vidkryty = async (): Promise<Page> => {
-  const kontekst = await brauzer.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
+  const kontekst = await brauzer.newContext({ viewport: { width: SHYR, height: 844 }, reducedMotion: 'reduce' });
   const storinka = await kontekst.newPage();
   storinka.on('pageerror', (e) => void pomylkyJs.add(e.message));
   storinka.on('console', (m) => void (m.type() === 'error' && pomylkyJs.add(m.text())));
