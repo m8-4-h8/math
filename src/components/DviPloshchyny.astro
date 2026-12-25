@@ -1,0 +1,48 @@
+---
+// Дві площини, що перетинаються (10 клас): готові малюнки до задач, ті самі, що в тренажерах. Малюнки рахує
+// src/trenazhery/kutyVidstani.ts. `tochka` — двогранний кут з ребром a: точка A на грані β, AB ⊥ α, AK ⊥ a; `phi` — кут на
+// малюнку, `kut` — його підпис. `kut` — дві площини з прямими b і c, перпендикулярними до лінії перетину a: `hostryi` і `tupyi` —
+// підписи двох суміжних кутів. `perp` — перпендикулярні площини: прямокутники ABCD та ABMN (`vyd: 'pryamokutnyky'`) або
+// трикутники ABC та ABD (`vyd: 'trykutnyky'`) зі спільною стороною AB, чи відрізок AB з кінцями у двох площинах (`vyd: 'vidrizok'`).
+//   <DviPloshchyny tochka={{ phi: 30, kut: '30°', pidpysy: { AK: '12 см', AB: '?' } }} />
+//   <DviPloshchyny kut={{ phi: 60, hostryi: '60°', tupyi: '120°' }} />
+//   <DviPloshchyny perp={{ vyd: 'trykutnyky', linii: ['CD'], pidpysy: { CK: '8 см', DK: '6 см', CD: '?' } }} />
+import {
+  dviPloshchyny,
+  kutMizhPloshchynamy,
+  tochkaNaHrani,
+  type DviPloshchynyOpts,
+  type KutPloshchynOpts,
+  type TochkaNaHraniOpts,
+} from '../trenazhery/kutyVidstani.ts';
+
+interface Props {
+  tochka?: TochkaNaHraniOpts;
+  kut?: KutPloshchynOpts;
+  perp?: DviPloshchynyOpts;
+  pidpys?: string;
+  /** false — без рамки: для картки задачі або щоб поставити кілька малюнків у <Ryad>. */
+  ramka?: boolean;
+}
+const { tochka, kut, perp, pidpys, ramka = true } = Astro.props;
+const malunok = tochka ? tochkaNaHrani(tochka) : kut ? kutMizhPloshchynamy(kut) : dviPloshchyny(perp);
+---
+
+<figure class:list={['dvpl', 'not-content', { ill: ramka }]}>
+  <div class="ill-scroll" set:html={malunok} />
+  {pidpys && <p class="ill-caption" set:html={pidpys} />}
+</figure>
+
+<style>
+  .dvpl :global(svg) {
+    margin-inline: auto;
+  }
+  .dvpl:not(.ill) {
+    margin: 0;
+  }
+  /* У картці задачі місця менше, ніж у рамці на всю ширину. */
+  .dvpl:not(.ill) :global(svg) {
+    max-width: 100%;
+    height: auto;
+  }
+</style>

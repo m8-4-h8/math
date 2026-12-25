@@ -59,6 +59,11 @@ const o: MnohohrannykOpts = obertaty ? { ...opts, stala: true } : opts;
   .mng:not(.ill) {
     margin: 0;
   }
+  /* У картці задачі місця менше, ніж у рамці на всю ширину. */
+  .mng:not(.ill) :global(svg) {
+    max-width: 100%;
+    height: auto;
+  }
   .mng-povorot {
     display: flex;
     flex-wrap: wrap;

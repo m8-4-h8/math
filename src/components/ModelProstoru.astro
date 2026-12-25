@@ -1,0 +1,128 @@
+---
+// Моделі з повзунками про кути й відстані в просторі (10 клас). Малюнки, висновки й межі повзунків рахує
+// src/trenazhery/kutyVidstani.ts (список MODELI).
+// `noutbuk` — двогранний кут: кришку відкривають, а промені OA і OB повертають; кут AOB дорівнює куту між півплощинами лише
+// тоді, коли промені перпендикулярні до ребра. `dveri` — ознака перпендикулярності площин: двері за будь-якого кута
+// перпендикулярні до підлоги. `mist` — відстань між мимобіжними прямими: точки M на дорозі та N на мосту рухають, поруч вигляд
+// згори. `olivets` — кут між прямою і площиною: найменший з кутів між олівцем і лінійкою на аркуші. `shchyt` — площа
+// ортогональної проєкції: суха ділянка під похилим щитом, поруч вигляд згори.
+//   <ModelProstoru vyd="noutbuk" pidpys="Коли кут AOB дорівнює куту, на який відкрито кришку?" />
+//   <ModelProstoru vyd="mist" spochatku={[4, -3]} pidpys="Знайди найкоротший відрізок MN." />
+import { MODELI, type Model, type VydModeli } from '../trenazhery/kutyVidstani.ts';
+
+interface Props {
+  vyd: VydModeli;
+  /** Початкові положення повзунків, якщо потрібні не типові. */
+  spochatku?: number[];
+  pidpys?: string;
+}
+const { vyd, spochatku, pidpys } = Astro.props;
+const model: Model = MODELI[vyd];
+const v = spochatku ?? model.povzunky.map((p) => p.spochatku);
+---
+
+<figure class="ill not-content mpr" data-mpr={vyd}>
+  <div class="mpr-malunky">
+    <div class="ill-scroll" data-holovnyi set:html={model.malunok(...v)} />
+    {
+      model.zhory && (
+        <div class="mpr-zhory">
+          <div data-zhory set:html={model.zhory(...v)} />
+          <p>Вигляд згори</p>
+        </div>
+      )
+    }
+  </div>
+  <div class="mpr-povzunky">
+    {
+      model.povzunky.map((p, i) => (
+        <label>
+          <span>{p.nazva}</span>
+          <input type="range" min={p.min} max={p.max} step={p.krok} value={v[i]} aria-valuetext={p.stan(v[i])} />
+        </label>
+      ))
+    }
+  </div>
+  <p class="mpr-vysnovok" aria-live="polite">{model.vysnovok(...v)}</p>
+  {pidpys && <p class="ill-caption" set:html={pidpys} />}
+</figure>
+
+<script>
+  import { MODELI, type Model, type VydModeli } from '../trenazhery/kutyVidstani.ts';
+  import { nerozryvno } from '../scripts/nerozryvno.ts';
+
+  for (const fig of document.querySelectorAll<HTMLElement>('figure[data-mpr]')) {
+    const model: Model = MODELI[fig.dataset.mpr as VydModeli];
+    const povzunky = [...fig.querySelectorAll<HTMLInputElement>('input')];
+    const zhory = fig.querySelector('[data-zhory]');
+    const onovyty = () => {
+      const v = povzunky.map((p) => Number(p.value));
+      fig.querySelector('[data-holovnyi]')!.innerHTML = model.malunok(...v);
+      if (zhory && model.zhory) zhory.innerHTML = model.zhory(...v);
+      fig.querySelector('.mpr-vysnovok')!.textContent = nerozryvno(model.vysnovok(...v));
+      povzunky.forEach((p, i) => p.setAttribute('aria-valuetext', model.povzunky[i].stan(v[i])));
+    };
+    for (const p of povzunky) p.addEventListener('input', onovyty);
+    // Після повернення «назад» браузер сам відновлює положення повзунків.
+    window.addEventListener('pageshow', onovyty);
+  }
+</script>
+
+<style>
+  .mpr :global(svg) {
+    margin-inline: auto;
+  }
+  .mpr-malunky {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem 1.6rem;
+  }
+  .mpr-malunky > .ill-scroll {
+    max-width: 100%;
+  }
+  .mpr-zhory {
+    text-align: center;
+  }
+  .mpr-zhory p {
+    margin: 0;
+    color: var(--ill-muted);
+    font-size: var(--sl-text-sm);
+    font-weight: 600;
+  }
+  .mpr-povzunky {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.2rem 2rem;
+    margin: 0.4rem 0 0;
+  }
+  .mpr-povzunky label {
+    display: grid;
+    justify-items: center;
+    width: min(100%, 16rem);
+    margin: 0;
+    font-weight: 600;
+  }
+  .mpr-povzunky input {
+    width: 100%;
+    height: 2.5rem;
+    margin: 0;
+    accent-color: var(--ill-4);
+    cursor: ew-resize;
+  }
+  .mpr-vysnovok {
+    max-width: 34rem;
+    min-height: 4.8em;
+    margin: 0.3rem auto 0;
+    text-align: center;
+    font-size: var(--sl-text-base);
+  }
+  /* На вузькому екрані висновок довший на рядок: місце під нього стале, щоб повзунок не стрибав. */
+  @media (max-width: 30rem) {
+    .mpr-vysnovok {
+      min-height: 6.4em;
+    }
+  }
+</style>

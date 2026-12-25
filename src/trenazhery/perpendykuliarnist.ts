@@ -12,17 +12,17 @@ import { type P, napys, svg, vidrizok } from './trykutnyky.ts';
 
 const f = (v: number) => v.toFixed(1);
 const RAD = Math.PI / 180;
-const kolir = (k = 0) => (k ? `var(--ill-${k})` : 'var(--ill-ink)');
+export const kolir = (k = 0) => (k ? `var(--ill-${k})` : 'var(--ill-ink)');
 /** Обведення букви кольором паперу: лінії її не перекреслюють. */
-const halo = (s: string) => s.replace('text-anchor="middle"', 'text-anchor="middle" stroke="var(--ill-paper)" stroke-width="4" stroke-linejoin="round" paint-order="stroke"');
-const shliakh = (tt: P[]) => tt.map((p, i) => `${i ? 'L' : 'M'} ${f(p[0])} ${f(p[1])}`).join(' ');
-const mnohokutnyk = (tt: P[], k: number, prozorist: number, tovshch = 0) =>
+export const halo = (s: string) => s.replace('text-anchor="middle"', 'text-anchor="middle" stroke="var(--ill-paper)" stroke-width="4" stroke-linejoin="round" paint-order="stroke"');
+export const shliakh = (tt: P[]) => tt.map((p, i) => `${i ? 'L' : 'M'} ${f(p[0])} ${f(p[1])}`).join(' ');
+export const mnohokutnyk = (tt: P[], k: number, prozorist: number, tovshch = 0) =>
   `<path d="${shliakh(tt)} Z" fill="${kolir(k)}" fill-opacity="${prozorist}" stroke="${tovshch ? kolir(k) : 'none'}" stroke-width="${tovshch}" stroke-linejoin="round"/>`;
-const kryva = (tt: P[], k: number, tovshch: number) => `<path d="${shliakh(tt)}" fill="none" stroke="${kolir(k)}" stroke-width="${tovshch}" stroke-linejoin="round"/>`;
+export const kryva = (tt: P[], k: number, tovshch: number) => `<path d="${shliakh(tt)}" fill="none" stroke="${kolir(k)}" stroke-width="${tovshch}" stroke-linejoin="round"/>`;
 /** Погляд трохи згори: землю видно краще, ніж у звичній проєкції. */
 const zverkhu = ([x, y, z]: V3): P => [x + 0.37 * y, z + 0.5 * y];
 /** Екран для сталого набору точок простору: рамка не залежить від положення повзунка. */
-function ekran(mezhi: V3[], k: number, pole: number) {
+export function ekran(mezhi: V3[], k: number, pole: number) {
   const pt = mezhi.map(zverkhu);
   const [x0, x1] = [Math.min(...pt.map((p) => p[0])), Math.max(...pt.map((p) => p[0]))];
   const [y0, y1] = [Math.min(...pt.map((p) => p[1])), Math.max(...pt.map((p) => p[1]))];
@@ -35,10 +35,10 @@ function ekran(mezhi: V3[], k: number, pole: number) {
     H: Math.round((y1 - y0) * k + 2 * pole),
   };
 }
-const na = (v: V3, d: number): V3 => [v[0] * d, v[1] * d, v[2] * d];
-const suma = (...x: V3[]) => x.reduce((s, y) => [s[0] + y[0], s[1] + y[1], s[2] + y[2]] as V3);
+export const na = (v: V3, d: number): V3 => [v[0] * d, v[1] * d, v[2] * d];
+export const suma = (...x: V3[]) => x.reduce((s, y) => [s[0] + y[0], s[1] + y[1], s[2] + y[2]] as V3);
 /** Прямий кут при вершині `v` між одиничними напрямами `a` і `b`: малий квадрат зі стороною `s`. */
-const priamyiKut = (m: (p: V3) => P, v: V3, a: V3, b: V3, s: number, k = 0) => kryva([suma(v, na(a, s)), suma(v, na(a, s), na(b, s)), suma(v, na(b, s))].map(m), k, 1.7);
+export const priamyiKut = (m: (p: V3) => P, v: V3, a: V3, b: V3, s: number, k = 0) => kryva([suma(v, na(a, s)), suma(v, na(a, s), na(b, s)), suma(v, na(b, s))].map(m), k, 1.7);
 
 // ——— Стовп і прямі на землі ———
 
@@ -191,6 +191,8 @@ export interface FihuraOpts {
   vPloshchyni?: string[];
   /** Прямі кути: 'MAC' — вершина посередині. */
   kuty?: string[];
+  /** Дуги кутів з підписами: { SKO: '45°', SAO: '' }. */
+  duhy?: Record<string, string>;
   W?: number;
 }
 const vidrizkom = (s: string) => s.match(/[A-Z]/g) as [string, string];
@@ -199,7 +201,7 @@ const kutom = (s: string): [string, string, string] => [s[1], s[0], s[2]];
 
 /** Фігура `fihura` і точка над нею: `verh` — відрізок, перпендикулярний до площини фігури. */
 function nadFihuroiu(tochky: Record<string, V3>, fihura: string, verh: string, o: FihuraOpts, spershu: string[] = [], kola: PloshchynyOpts['kola'] = []): string {
-  const { pidpysy = {}, linii = [], vPloshchyni = [], kuty = [], W = 310 } = o;
+  const { pidpysy = {}, linii = [], vPloshchyni = [], kuty = [], duhy = {}, W = 310 } = o;
   const storony = [...fihura].map((a, i) => a + fihura[(i + 1) % fihura.length]);
   const pid = (s: string) => pidpysy[s] ?? pidpysy[[...s].reverse().join('')];
   const l = (s: string, k: number, tonka = false): NonNullable<PloshchynyOpts['linii']>[number] => ({ vid: vidrizkom(s), k, tonka, pidpys: pid(s) });
@@ -210,6 +212,7 @@ function nadFihuroiu(tochky: Record<string, V3>, fihura: string, verh: string, o
     fihury: [{ tochky: [...fihura], k: 1 }],
     linii: [...storony.map((s) => l(s, 1)), ...vPloshchyni.map((s) => l(s, 1)), l(verh, 4), ...linii.map((s) => l(s, 2))],
     kuty: kuty.map(kutom),
+    duhy: Object.entries(duhy).map(([s, t], i) => ({ kut: kutom(s), pidpys: t, k: i ? 3 : 4 })),
     kola,
     spershu: spershu.filter((n) => vzhe.has(n)),
     nazovni: true,
@@ -252,11 +255,13 @@ export interface PokhyliOpts {
   pidpysy?: Pidpysy;
   /** Одна похила (AB) чи дві (AB і AC). */
   dvi?: boolean;
+  /** Підпис кута ABH між похилою і площиною: «30°», «?». */
+  kut?: string;
   W?: number;
 }
-/** Перпендикуляр AH до площини α і похилі AB, AC з проєкціями HB, HC. Довша похила — AC. */
-export function pokhyliDoPloshchyny({ pidpysy: p = {}, dvi = false, W = 310 }: PokhyliOpts = {}) {
-  const t: Record<string, V3> = { A: [0.9, 1.15, 1.4], H: [0.9, 1.15, 0], B: dvi ? [0.5, 0.75, 0] : [1.7, 0.6, 0], C: [2, 0.65, 0] };
+/** Перпендикуляр AH до площини α і похилі AB, AC з проєкціями HB, HC. Довша похила — AC. Для підпису кута проєкція довша: інакше він не вліз би. */
+export function pokhyliDoPloshchyny({ pidpysy: p = {}, dvi = false, kut, W = 310 }: PokhyliOpts = {}) {
+  const t: Record<string, V3> = { A: [0.9, 1.15, 1.4], H: [0.9, 1.15, 0], B: dvi ? [0.5, 0.75, 0] : kut ? [2.02, 0.5, 0] : [1.7, 0.6, 0], C: [2, 0.65, 0] };
   if (!dvi) delete t.C;
   const l = (s: string, k: number) => ({ vid: vidrizkom(s), k, pidpys: p[s] });
   return ploshchynyIPriami({
@@ -264,6 +269,7 @@ export function pokhyliDoPloshchyny({ pidpysy: p = {}, dvi = false, W = 310 }: P
     tochky: t,
     linii: [l('HB', 1), l('AB', 2), ...(dvi ? [l('HC', 1), l('AC', 2)] : []), l('AH', 4)],
     kuty: [['H', 'A', 'B'], ...(dvi ? [['H', 'A', 'C'] as [string, string, string]] : [])],
+    duhy: kut ? [{ kut: ['B', 'A', 'H'], pidpys: kut, k: 2 }] : [],
     W,
   });
 }
