@@ -38,8 +38,8 @@ export function sitka(v: Vikno) {
   return s;
 }
 
-/** Числа на осях — окремо, щоб малювати їх поверх графіка. */
-export function tsyfry(v: Vikno) {
+/** Числа на осях — окремо, щоб малювати їх поверх графіка; `nul` = false — без нуля: на початку координат стоїть точка з буквою. */
+export function tsyfry(v: Vikno, nul = true) {
   const { kl, X, Y } = masshtab(v);
   const krok = kl < 18 ? 2 : 1;
   let s = '';
@@ -47,7 +47,7 @@ export function tsyfry(v: Vikno) {
     if (x !== 0 && x % krok === 0) s += `<text x="${r1(X(x))}" y="${r1(Y(0) + 15)}" text-anchor="middle" font-size="10" fill="var(--ill-muted)" ${TLO}>${minus(x)}</text>`;
   for (let y = v.yMin; y <= v.yMax; y++)
     if (y !== 0 && y % krok === 0) s += `<text x="${r1(X(0) - 6)}" y="${r1(Y(y) + 3.5)}" text-anchor="end" font-size="10" fill="var(--ill-muted)" ${TLO}>${minus(y)}</text>`;
-  s += `<text x="${r1(X(0) - 6)}" y="${r1(Y(0) + 15)}" text-anchor="end" font-size="10" fill="var(--ill-muted)">0</text>`;
+  if (nul) s += `<text x="${r1(X(0) - 6)}" y="${r1(Y(0) + 15)}" text-anchor="end" font-size="10" fill="var(--ill-muted)">0</text>`;
   return s;
 }
 
