@@ -184,8 +184,8 @@ const RIVNI = [
   let katex: Katex | null = null;
   const pidhotuvatyKatex = () => (katexObitsianka ??= import('katex').then((m) => (katex = m.default)));
 
-  // 30400 → «30 400», як у розв'язку (чотирицифрові не розбиваємо).
-  const rozbyty = (v: string) => (/^-?\d{5,}$/.test(v) ? v.replace(/\B(?=(\d{3})+$)/g, '\u00a0') : v);
+  // 30400 → «30 400», як у розв'язку (чотирицифрові не розбиваємо), а «-5» → «−5»: мінус, а не дефіс.
+  const rozbyty = (v: string) => (/^-?\d{5,}$/.test(v) ? v.replace(/\B(?=(\d{3})+$)/g, '\u00a0') : v).replace(/^-(?=\d)/, '−');
   // «64°» — градус пишемо впритул, решту одиниць — через пробіл: «12 см».
   const odynytsi = (o?: string) => (o ? (o.startsWith('°') ? '' : ' ') + ekran(o) : '');
   const html = (tekst: string, abzats = false) => zFormulamy(tekst, katex, abzats);
