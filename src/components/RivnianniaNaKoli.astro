@@ -1,0 +1,179 @@
+---
+// Рівняння sin x = a і cos x = a (10 клас): рівень a перетинає коло у двох точках, а графік — у тих самих точках на кожному оберті.
+// Перемикач обирає функцію, повзунок — рівень (табличні числа, 0,3 і числа, більші за 1). Під малюнком — серії тих самих кольорів
+// і запис одним рядком. Малюнок рахує src/trenazhery/rivnianniaNaKoli.ts.
+//   <RivnianniaNaKoli f="sin" a="1/2" pidpys="Посунь рівень камери. Коли знімків за оберт два, а коли жодного?" />
+import { opysRivniannia, RIVNI_SC, rivnianniaNaKoli, zStepenem } from '../trenazhery/rivnianniaNaKoli.ts';
+
+interface Props {
+  f?: 'sin' | 'cos';
+  /** Рівень зі списку RIVNI_SC: «1/2», «−√2/2», «0,3», «0», «1,2»… */
+  a?: string;
+  pidpys?: string;
+}
+const { f = 'sin', a = '1/2', pidpys } = Astro.props;
+const i = RIVNI_SC.findIndex((r) => r.t === a);
+if (i < 0) throw new Error(`RivnianniaNaKoli: рівня «${a}» немає у списку ${RIVNI_SC.map((r) => r.t).join('; ')}`);
+const o = opysRivniannia(f, RIVNI_SC[i]);
+const opys = `Коло радіуса 1 з рівнем ${a} і під ним графік y = ${f} x на трьох обертах, спільні точки позначено`;
+---
+
+<figure class="ill not-content rnk" data-rnk>
+  <fieldset class="rnk-vybir">
+    <legend>Яке рівняння?</legend>
+    <label>
+      <input type="radio" name="rnk" value="sin" checked={f === 'sin'} />
+      <span>sin x = a: висота</span>
+    </label>
+    <label>
+      <input type="radio" name="rnk" value="cos" checked={f === 'cos'} />
+      <span>cos x = a: зсув убік</span>
+    </label>
+  </fieldset>
+  <div class="ill-scroll" set:html={rivnianniaNaKoli(f, RIVNI_SC[i], opys)} />
+  <div class="rnk-keruvannia">
+    <button type="button" data-krok="-1" aria-label="Зменшити a">−</button>
+    <input type="range" min="0" max={RIVNI_SC.length - 1} step="1" value={i} aria-label="Рівень a" aria-valuetext={a} />
+    <button type="button" data-krok="1" aria-label="Збільшити a">+</button>
+  </div>
+  <div class="rnk-opys" aria-live="polite">
+    <p data-riadok="rivn">{o.rivn}</p>
+    <p data-riadok="zel" class="c3">{o.zel}</p>
+    <p data-riadok="rozh" class="c4">{o.rozh}</p>
+    <p data-riadok="razom" set:html={zStepenem(o.razom)} />
+  </div>
+  {pidpys && <p class="ill-caption" set:html={pidpys} />}
+</figure>
+
+<script>
+  import { opysRivniannia, RIVNI_SC, rivnianniaNaKoli, zStepenem } from '../trenazhery/rivnianniaNaKoli.ts';
+  import { nerozryvno } from '../scripts/nerozryvno.ts';
+
+  document.querySelectorAll<HTMLElement>('figure[data-rnk]').forEach((fig, i) => {
+    const povzunok = fig.querySelector<HTMLInputElement>('input[type=range]')!;
+    // Кілька таких малюнків на сторінці не мають ділити один вибір.
+    for (const r of fig.querySelectorAll<HTMLInputElement>('input[type=radio]')) r.name = `rnk-${i}`;
+    const onovyty = () => {
+      const f = fig.querySelector<HTMLInputElement>('input[type=radio]:checked')!.value as 'sin' | 'cos';
+      const a = RIVNI_SC[Number(povzunok.value)];
+      const opys = `Коло радіуса 1 з рівнем ${a.t} і під ним графік y = ${f} x на трьох обертах, спільні точки позначено`;
+      fig.querySelector('.ill-scroll')!.innerHTML = rivnianniaNaKoli(f, a, opys);
+      const o = opysRivniannia(f, a);
+      for (const n of ['rivn', 'zel', 'rozh', 'razom'] as const) fig.querySelector(`[data-riadok=${n}]`)!.innerHTML = zStepenem(nerozryvno(o[n]));
+      povzunok.setAttribute('aria-valuetext', a.t);
+    };
+    fig.addEventListener('input', onovyty);
+    for (const k of fig.querySelectorAll<HTMLElement>('[data-krok]')) {
+      k.addEventListener('click', () => {
+        povzunok.value = String(Number(povzunok.value) + Number(k.dataset.krok));
+        onovyty();
+      });
+    }
+    // Після повернення «назад» браузер сам відновлює положення повзунка й перемикача.
+    window.addEventListener('pageshow', onovyty);
+  });
+</script>
+
+<style>
+  .rnk :global(svg) {
+    display: block;
+    width: 100%;
+    max-width: 30rem;
+    height: auto;
+    margin-inline: auto;
+  }
+  .rnk-vybir {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.4rem;
+    margin: 0 0 0.5rem;
+    padding: 0;
+    border: 0;
+  }
+  .rnk-vybir legend {
+    width: 100%;
+    margin-bottom: 0.3rem;
+    padding: 0;
+    text-align: center;
+    font-weight: 700;
+  }
+  .rnk-vybir label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    min-height: 2.75rem;
+    margin: 0;
+    padding: 0.2rem 0.9rem;
+    border: 2px solid var(--ill-line);
+    border-radius: 0.6rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .rnk-vybir label:has(input:checked) {
+    border-color: var(--ill-3);
+    background: color-mix(in srgb, var(--ill-3) 16%, transparent);
+  }
+  .rnk-vybir label:has(input:focus-visible) {
+    outline: 3px solid var(--sl-color-accent);
+    outline-offset: 2px;
+  }
+  .rnk-vybir input {
+    width: 1.1rem;
+    height: 1.1rem;
+    margin: 0;
+    accent-color: var(--ill-3);
+  }
+  .rnk-keruvannia {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
+    margin-top: 0.4rem;
+  }
+  .rnk-keruvannia input {
+    flex: 0 1 18rem;
+    min-width: 0;
+    height: 2.75rem;
+    margin: 0;
+    accent-color: var(--ill-3);
+    cursor: ew-resize;
+  }
+  .rnk-keruvannia button {
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    margin: 0;
+    border: 2px solid var(--ill-line);
+    border-radius: 0.6rem;
+    background: transparent;
+    color: var(--ill-ink);
+    font: inherit;
+    font-size: var(--sl-text-xl);
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .rnk-opys {
+    display: grid;
+    justify-items: center;
+    gap: 0.1rem;
+    margin-top: 0.3rem;
+    font-size: var(--sl-text-base);
+    font-weight: 700;
+    text-align: center;
+    line-height: 1.5;
+  }
+  .rnk-opys p {
+    min-height: 1.5em; /* рядок без тексту лишає місце, щоб повзунок не стрибав */
+    margin: 0;
+  }
+  .rnk-opys :global(sup) {
+    font-size: 0.75em;
+    line-height: 0;
+  }
+  .c3 {
+    color: var(--ill-3);
+  }
+  .c4 {
+    color: var(--ill-4);
+  }
+</style>

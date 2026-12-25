@@ -1,0 +1,114 @@
+---
+// Рівняння tg x = a (10 клас): ліхтар у центрі кола світить в обидва боки, стіна — пряма x = 1. Щоб світло було на висоті a, ліхтар стає
+// під кутом arctg a або повертається ще на пів оберту. Під стіною — п'ять гілок графіка, на кожній рівно один корінь. Повзунок міняє a.
+// Малюнок рахує src/trenazhery/rivnianniaNaKoli.ts.
+//   <RivnianniaTanhensa a="1" pidpys="Постав a = 2. Чи є розв'язок?" />
+import { opysTanhensa, RIVNI_TG, rivnianniaTanhensa } from '../trenazhery/rivnianniaNaKoli.ts';
+
+interface Props {
+  /** Висота зі списку RIVNI_TG: «−2», «−√3», «−1», «−√3/3», «0», «√3/3», «1», «√3», «2». */
+  a?: string;
+  pidpys?: string;
+}
+const { a = '1', pidpys } = Astro.props;
+const i = RIVNI_TG.findIndex((r) => r.t === a);
+if (i < 0) throw new Error(`RivnianniaTanhensa: висоти «${a}» немає у списку ${RIVNI_TG.map((r) => r.t).join('; ')}`);
+const o = opysTanhensa(RIVNI_TG[i]);
+---
+
+<figure class="ill not-content rtg" data-rtg>
+  <div class="ill-scroll" set:html={rivnianniaTanhensa(RIVNI_TG[i], `Промінь ліхтаря з центра кола на стіну x = 1, світло на висоті ${a}. Під ним п'ять гілок графіка тангенса і той самий рівень`)} />
+  <div class="rtg-keruvannia">
+    <button type="button" data-krok="-1" aria-label="Зменшити a">−</button>
+    <input type="range" min="0" max={RIVNI_TG.length - 1} step="1" value={i} aria-label="Висота a" aria-valuetext={a} />
+    <button type="button" data-krok="1" aria-label="Збільшити a">+</button>
+  </div>
+  <div class="rtg-opys" aria-live="polite">
+    <p data-riadok="rivn">{o.rivn}</p>
+    <p data-riadok="rozv" class="c4">{o.rozv}</p>
+    <p data-riadok="chomu">{o.chomu}</p>
+  </div>
+  {pidpys && <p class="ill-caption" set:html={pidpys} />}
+</figure>
+
+<script>
+  import { opysTanhensa, RIVNI_TG, rivnianniaTanhensa } from '../trenazhery/rivnianniaNaKoli.ts';
+  import { nerozryvno } from '../scripts/nerozryvno.ts';
+
+  for (const fig of document.querySelectorAll<HTMLElement>('figure[data-rtg]')) {
+    const povzunok = fig.querySelector<HTMLInputElement>('input[type=range]')!;
+    const onovyty = () => {
+      const a = RIVNI_TG[Number(povzunok.value)];
+      fig.querySelector('.ill-scroll')!.innerHTML = rivnianniaTanhensa(a, `Промінь ліхтаря з центра кола на стіну x = 1, світло на висоті ${a.t}. Під ним п'ять гілок графіка тангенса і той самий рівень`);
+      const o = opysTanhensa(a);
+      for (const n of ['rivn', 'rozv', 'chomu'] as const) fig.querySelector(`[data-riadok=${n}]`)!.textContent = nerozryvno(o[n]);
+      povzunok.setAttribute('aria-valuetext', a.t);
+    };
+    povzunok.addEventListener('input', onovyty);
+    for (const k of fig.querySelectorAll<HTMLElement>('[data-krok]')) {
+      k.addEventListener('click', () => {
+        povzunok.value = String(Number(povzunok.value) + Number(k.dataset.krok));
+        onovyty();
+      });
+    }
+    // Після повернення «назад» браузер сам відновлює положення повзунка.
+    window.addEventListener('pageshow', onovyty);
+  }
+</script>
+
+<style>
+  .rtg :global(svg) {
+    display: block;
+    width: 100%;
+    max-width: 30rem;
+    height: auto;
+    margin-inline: auto;
+  }
+  .rtg-keruvannia {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
+    margin-top: 0.4rem;
+  }
+  .rtg-keruvannia input {
+    flex: 0 1 18rem;
+    min-width: 0;
+    height: 2.75rem;
+    margin: 0;
+    accent-color: var(--ill-4);
+    cursor: ew-resize;
+  }
+  .rtg-keruvannia button {
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    margin: 0;
+    border: 2px solid var(--ill-line);
+    border-radius: 0.6rem;
+    background: transparent;
+    color: var(--ill-ink);
+    font: inherit;
+    font-size: var(--sl-text-xl);
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .rtg-opys {
+    display: grid;
+    justify-items: center;
+    gap: 0.1rem;
+    margin-top: 0.3rem;
+    font-size: var(--sl-text-base);
+    font-weight: 700;
+    text-align: center;
+    line-height: 1.5;
+  }
+  .rtg-opys p {
+    margin: 0;
+  }
+  .rtg-opys p:last-child {
+    font-weight: 400;
+  }
+  .c4 {
+    color: var(--ill-4);
+  }
+</style>
