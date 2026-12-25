@@ -1,0 +1,152 @@
+---
+// Складніше тригонометричне рівняння як прямі на колі радіуса 1 (10 клас): sin x = a — горизонтальна, cos x = a — вертикальна,
+// tg x = a — пряма через центр; корені — спільні точки з колом. Зі `stany` над малюнком є перемикач: наприклад, «винесли за
+// дужки» і «поділили на cos x». Прямі зі списку `hubymo` в такому стані бліді, а їхні точки порожні: ці корені загублено.
+// Малюнок рахує src/trenazhery/priamiNaKoli.ts.
+//   <PriamiNaKoli priami={[{ f: 'sin', a: 0.5, nazva: 'sin x = 1/2' }, { f: 'sin', a: 2, nazva: 'sin x = 2' }]} />
+//   <PriamiNaKoli priami={[{ f: 'cos', a: 0, nazva: 'cos x = 0' }, { f: 'sin', a: 0.5, nazva: 'sin x = 1/2' }]}
+//     stany={[{ knopka: 'Виносимо cos x', tekst: '…' }, { knopka: 'Ділимо на cos x', tekst: '…', hubymo: [0] }]} />
+import { priamiNaKoli, type PriamaKola } from '../trenazhery/priamiNaKoli.ts';
+
+interface Stan {
+  knopka: string;
+  /** Рядки під малюнком. */
+  tekst: string[];
+  hubymo?: number[];
+}
+interface Props {
+  priami: PriamaKola[];
+  stany?: Stan[];
+  /** Запитання над перемикачем. */
+  pytannia?: string;
+  pidpys?: string;
+}
+const { priami, stany = [], pytannia = "Як розв'язуємо?", pidpys } = Astro.props;
+const opys = `Коло радіуса 1 і прямі: ${priami.map((p) => p.nazva).join(', ')}. Спільні точки прямих з колом позначено`;
+---
+
+<figure class="ill not-content pnk" data-pnk={stany.length ? '' : undefined}>
+  {
+    stany.length > 0 && (
+      <fieldset class="pnk-vybir">
+        <legend>{pytannia}</legend>
+        {stany.map((s, i) => (
+          <label>
+            <input type="radio" name="pnk" value={i} checked={i === 0} />
+            <span>{s.knopka}</span>
+          </label>
+        ))}
+      </fieldset>
+    )
+  }
+  {
+    stany.length ? (
+      stany.map((s, i) => (
+        <div class="pnk-stan" data-stan={i} hidden={i > 0}>
+          <div class="ill-scroll" set:html={priamiNaKoli(priami, `${opys}${s.hubymo?.length ? '. Частину точок загублено' : ''}`, s.hubymo)} />
+        </div>
+      ))
+    ) : (
+      <div class="ill-scroll" set:html={priamiNaKoli(priami, opys)} />
+    )
+  }
+  {
+    stany.length > 0 && (
+      <div class="pnk-teksty" aria-live="polite">
+        {stany.map((s, i) => (
+          <div class="pnk-stan" data-stan={i} hidden={i > 0}>
+            {s.tekst.map((t) => (
+              <p set:html={t} />
+            ))}
+          </div>
+        ))}
+      </div>
+    )
+  }
+  {pidpys && <p class="ill-caption" set:html={pidpys} />}
+</figure>
+
+<script>
+  document.querySelectorAll<HTMLElement>('figure[data-pnk]').forEach((fig, i) => {
+    const radio = fig.querySelectorAll<HTMLInputElement>('input[type=radio]');
+    // Кілька таких малюнків на сторінці не мають ділити один вибір.
+    for (const r of radio) r.name = `pnk-${i}`;
+    const onovyty = () => {
+      const stan = fig.querySelector<HTMLInputElement>('input[type=radio]:checked')!.value;
+      for (const s of fig.querySelectorAll<HTMLElement>('.pnk-stan')) s.hidden = s.dataset.stan !== stan;
+    };
+    fig.addEventListener('input', onovyty);
+    // Після повернення «назад» браузер сам відновлює вибір.
+    window.addEventListener('pageshow', onovyty);
+  });
+</script>
+
+<style>
+  .pnk :global(svg) {
+    display: block;
+    width: 100%;
+    max-width: 28rem;
+    height: auto;
+    margin-inline: auto;
+  }
+  .pnk-vybir {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.4rem;
+    margin: 0 0 0.5rem;
+    padding: 0;
+    border: 0;
+  }
+  .pnk-vybir legend {
+    width: 100%;
+    margin-bottom: 0.3rem;
+    padding: 0;
+    text-align: center;
+    font-weight: 700;
+  }
+  .pnk-vybir label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    min-height: 2.75rem;
+    margin: 0;
+    padding: 0.2rem 0.9rem;
+    border: 2px solid var(--ill-line);
+    border-radius: 0.6rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .pnk-vybir label:has(input:checked) {
+    border-color: var(--ill-3);
+    background: color-mix(in srgb, var(--ill-3) 16%, transparent);
+  }
+  .pnk-vybir label:has(input:focus-visible) {
+    outline: 3px solid var(--sl-color-accent);
+    outline-offset: 2px;
+  }
+  .pnk-vybir input {
+    width: 1.1rem;
+    height: 1.1rem;
+    margin: 0;
+    accent-color: var(--ill-3);
+  }
+  /* Тексти обох станів стоять в одній клітинці сітки: висота не стрибає, коли перемикаєш. */
+  .pnk-teksty {
+    display: grid;
+    margin-top: 0.3rem;
+    font-weight: 700;
+    text-align: center;
+    line-height: 1.5;
+  }
+  .pnk-teksty .pnk-stan {
+    grid-area: 1 / 1;
+  }
+  .pnk-teksty .pnk-stan[hidden] {
+    display: block;
+    visibility: hidden;
+  }
+  .pnk-teksty p {
+    margin: 0;
+  }
+</style>
