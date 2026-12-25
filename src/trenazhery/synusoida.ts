@@ -58,6 +58,29 @@ export const opysHvyli = (f: SC, kut: number) => ({
   znach: `${f === 'sin' ? 'Висота точки' : 'Зміщення вбік'}: ${f} x ${znachennia(f, kut)}`,
 });
 
+/**
+ * Числа від `vid` до `do_` на осі y, яка стоїть у x0: ліворуч від осі, а якщо там проходить лінія — праворуч або трохи вище чи нижче від
+ * своєї поділки. `linii` — висота кожної лінії в пікселях над точкою px (NaN, де її немає), `priama` — висота горизонтальної прямої,
+ * `storch` — де стоять вертикальні лінії (асимптоти).
+ */
+export function chyslaOsi(x0: number, Y: (y: number) => number, vid: number, do_: number, linii: ((px: number) => number)[], priama?: number, storch: number[] = []): string {
+  const vilno = (x1: number, x2: number, y1: number, y2: number) => {
+    if (storch.some((x) => x > x1 - 2 && x < x2 + 2)) return false;
+    for (let px = x1 - 3; px <= x2 + 3; px += 0.25) if (linii.some((l) => Math.abs(l(px) - (y1 + y2) / 2) < (y2 - y1) / 2 + 3)) return false;
+    return priama === undefined || priama < y1 - 2 || priama > y2 + 2;
+  };
+  let s = '';
+  for (let y = vid; y <= do_; y++) {
+    if (!y) continue;
+    const shyr = y < 0 ? 15 : 8;
+    const [dali, blyzhche] = y > 0 ? [-4, 15] : [13, -6];
+    const mistsia: [boolean, number][] = [4, dali, blyzhche].flatMap((d): [boolean, number][] => [[true, d], [false, d]]);
+    const [livoruch, dy] = mistsia.find(([l, d]) => vilno(l ? x0 - 6 - shyr : x0 + 6, l ? x0 - 6 : x0 + 6 + shyr, Y(y) + d - 9, Y(y) + d)) ?? mistsia[0];
+    s += napys(x0 + (livoruch ? -6 : 6), Y(y) + dy, String(y).replace('-', '−'), 'var(--ill-muted)', 11.5, livoruch ? 'end' : 'start', false);
+  }
+  return s;
+}
+
 // ——— Графік на осі з поділками через π/2 ———
 
 /** y = A·f(kx + bπ) + c. */
@@ -120,23 +143,11 @@ export function hrafikHvyl(o: HrafikHvylOpts): string {
   // Підписи осі x — під сіткою, щоб хвиля їх не перекривала; числа осі y — біля неї.
   for (let i = Math.ceil(vid * 2); i <= Math.floor(kinets * 2); i++) s += napys(X(i / 2), niz + 15, tekstPi(90 * i), 'var(--ill-muted)', 11.5, 'middle', false);
   if (vid <= 0 && kinets >= 0) {
-    // Число ставимо ліворуч від осі, а якщо там проходить хвиля — праворуч або трохи вище чи нижче від своєї лінії.
-    const vilno = (x1: number, x2: number, y1: number, y2: number) => {
-      for (let px = x1 - 3; px <= x2 + 3; px += 0.25) {
-        const x = vid + (px - LIVO) / naPi;
-        if (x >= vid && x <= kinets && hvyli.some((h) => Math.abs(Y(znachHvyli(h, x)) - (y1 + y2) / 2) < (y2 - y1) / 2 + 3)) return false;
-      }
-      return priama === undefined || Y(priama) < y1 - 2 || Y(priama) > y2 + 2;
-    };
-    for (let y = Math.ceil(yMin); y <= yMax; y++) {
-      if (!y) continue;
-      const shyr = y < 0 ? 15 : 8;
-      const [dali, blyzhche] = y > 0 ? [-4, 15] : [13, -6];
-      const mistsia: [boolean, number][] = [4, dali, blyzhche].flatMap((d): [boolean, number][] => [[true, d], [false, d]]);
-      const [livoruch, dy] =
-        mistsia.find(([l, d]) => vilno(l ? X(0) - 6 - shyr : X(0) + 6, l ? X(0) - 6 : X(0) + 6 + shyr, Y(y) + d - 9, Y(y) + d)) ?? mistsia[0];
-      s += napys(X(0) + (livoruch ? -6 : 6), Y(y) + dy, String(y).replace('-', '−'), 'var(--ill-muted)', 11.5, livoruch ? 'end' : 'start', false);
-    }
+    const linii = hvyli.map((h) => (px: number) => {
+      const x = vid + (px - LIVO) / naPi;
+      return x >= vid && x <= kinets ? Y(znachHvyli(h, x)) : NaN;
+    });
+    s += chyslaOsi(X(0), Y, Math.ceil(yMin), yMax, linii, priama === undefined ? undefined : Y(priama));
     s += napys(X(0) + 11, 14, 'y', 'var(--ill-ink)', 13, 'middle', false);
   }
   s += napys(W - 8, Y(0) - 9, 'x', 'var(--ill-ink)', 13, 'middle', false);

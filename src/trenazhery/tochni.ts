@@ -144,6 +144,12 @@ export function knopkyZ(r: Vypadok, v: Tochne | null): string[] {
   return r.peremishaty([v, minus(v), susid, minus(susid)].map(knopkaZ));
 }
 
+/** Значення функції як відповідь: раціональне вписують, для кореня — кнопки. */
+export function vidpovidT(r: Vypadok, f: Fn, kut: number): { vidpovid: string | string[]; varianty?: string[] } {
+  const v = znach(f, kut);
+  return v && racionalne(v) ? { vidpovid: vidpovidZ(v) } : { vidpovid: knopkaZ(v), varianty: knopkyZ(r, v) };
+}
+
 /** Як відкинути повні оберти: «750° − 2 · 360° = 30°», «−300° + 360° = 60°». Для кута від 0° до 360° — порожньо. */
 export function bezObertiv(kut: number) {
   const n = Math.floor(kut / 360);

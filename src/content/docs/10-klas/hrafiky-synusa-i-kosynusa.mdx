@@ -54,7 +54,7 @@ import HrafikHvyl from '../../../components/HrafikHvyl.astro';
 <HrafikHvyl
   hvyli={[{ f: 'sin', kolir: 2 }]}
   tochky={[{ x: 0, y: 0 }, { x: 0.5, y: 1 }, { x: 1, y: 0 }, { x: 1.5, y: -1 }, { x: 2, y: 0 }]}
-  nazvy={['y = sin x']}
+  nazvy={['y = sin x']}
   opys="Графік y = sin x від −2π до 2π, на одній хвилі позначено п'ять точок"
 />
 
@@ -68,7 +68,7 @@ $\frac{\pi}{2}$. Сполучай їх **плавною** лінією: осі $
 <HrafikHvyl
   hvyli={[{ f: 'sin', kolir: 2, punktyr: true }, { f: 'cos', kolir: 1 }]}
   tochky={[{ x: 0, y: 1, kolir: 1 }, { x: 0.5, y: 0, kolir: 1 }, { x: 1, y: -1, kolir: 1 }, { x: 1.5, y: 0, kolir: 1 }, { x: 2, y: 1, kolir: 1 }]}
-  nazvy={['y = sin x', 'y = cos x']}
+  nazvy={['y = sin x', 'y = cos x']}
   opys="Графіки y = sin x (пунктир) і y = cos x від −2π до 2π"
 />
 
@@ -98,7 +98,7 @@ $\frac{\pi}{2}$. Сполучай їх **плавною** лінією: осі $
 <HrafikHvyl
   hvyli={[{ f: 'cos', kolir: 1, punktyr: true }, { f: 'cos', c: 1, kolir: 3 }]}
   tochky={[{ x: 0, y: 2, kolir: 3 }, { x: 0.5, y: 1, kolir: 3 }, { x: 1, y: 0, kolir: 3 }, { x: 1.5, y: 1, kolir: 3 }, { x: 2, y: 2, kolir: 3 }]}
-  nazvy={['y = cos x', 'y = cos x + 1']}
+  nazvy={['y = cos x', 'y = cos x + 1']}
   vid={-1}
   do={3}
   opys="Графіки y = cos x (пунктир) і y = cos x + 1 від −π до 3π"
@@ -148,7 +148,7 @@ $\frac{\pi}{2}$. Сполучай їх **плавною** лінією: осі $
 
 <HrafikHvyl hvyli={[{ f: 'cos', A: -1, kolir: 1 }]} opys="Графік однієї з функцій: sin x, cos x, −sin x, −cos x" />
 
-<Zavdannia vidpovid="y = −cos x" varianty={['y = sin x', 'y = −sin x', 'y = cos x', 'y = −cos x']} pidkazka="Подивись, яке значення функція має при x = 0. А потім — куди прямує графік.">
+<Zavdannia vidpovid="y = −cos x" varianty={['y = sin x', 'y = −sin x', 'y = cos x', 'y = −cos x']} pidkazka="Подивись, яке значення функція має при x = 0. А потім — куди прямує графік.">
   Графік якої функції на малюнку?
 
   <span slot="rozviazok">При $x = 0$ маємо $-1$. У синуса там $0$, у косинуса $1$, тож це $y = -\cos x$: косинус, перевернутий відносно осі $x$.</span>
@@ -213,6 +213,7 @@ $\frac{\pi}{2}$. Сполучай їх **плавною** лінією: осі $
 ## Пов'язані теми
 
 - [Періодичні функції](/math/10-klas/periodychni-funktsii/) — попередня тема: чому досить накреслити одну хвилю
+- [Графіки функцій y = tg x і y = ctg x](/math/10-klas/hrafiky-tanhensa-i-kotanhensa/) — наступна тема: гілки замість хвилі
 - [Формули зведення](/math/10-klas/formuly-zvedennia/) — звідки взялося $\cos x = \sin\left(x + \frac{\pi}{2}\right)$
 - [Радіани](/math/10-klas/radianne-vymiriuvannia-kutiv/) — чому на осі $x$ стоять $\frac{\pi}{2}$ і $\pi$
 - [Перетворення графіків функцій](/math/9-klas/peretvorennia-hrafikiv/) — 9 клас: зсуви, розтяги, симетрія

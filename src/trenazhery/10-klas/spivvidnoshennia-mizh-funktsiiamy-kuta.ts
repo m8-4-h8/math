@@ -1,47 +1,11 @@
 // Співвідношення між функціями одного кута (Істер, алгебра 10, § 10): друга функція за першою зі знаком за чвертю, tg α · ctg α = 1,
 // корінь із квадрата, чи може кут мати такі дві функції, формули; тангенс за синусом чи косинусом, cos²α і cos α за тангенсом,
 // спрощення; дріб через тангенс, добуток за сумою, tg² + ctg² за сумою, четверті степені, найбільше значення, тотожності з віконцем.
-import { ch, des, nsd, rivnyiDrib, tdes, tvidpovidDrib, vidpovidDrib, zrazok, ZRAZKY, type Henerator, type TrenZavdannia, type Vypadok } from '../dopomoha.ts';
-import { RYMSKI, TEXF, type Fn } from '../tochni.ts';
+import { ch, des, nsd, tdes, tvidpovidDrib, type Henerator, type TrenZavdannia, type Vypadok } from '../dopomoha.ts';
+import { chomuZnak, chvertVypadkova, deKut, drib, kut, naprykl, skor, td, tdd, znakU, type Dr, type SC } from '../kutChverti.ts';
+import { TEXF, type Fn } from '../tochni.ts';
 
-const TRIIKY = [[3, 4, 5], [5, 12, 13], [8, 15, 17], [7, 24, 25], [20, 21, 29], [12, 35, 37], [9, 40, 41]];
-type Dr = [number, number];
-type SC = 'sin' | 'cos';
 const kv = (n: number) => n * n;
-/** Дріб зі знаком для формули; ціле — без риски. */
-const td = ([n, d]: Dr) => (d === 1 ? String(n) : `${n < 0 ? '-' : ''}\\frac{${Math.abs(n)}}{${d}}`);
-/** Те саме посеред виразу: від'ємне — у дужках. */
-const tdd = (x: Dr) => (x[0] < 0 ? (x[1] === 1 ? `(${td(x)})` : `\\left(${td(x)}\\right)`) : td(x));
-const skor = ([n, d]: Dr): Dr => {
-  const k = nsd(n, d) * (d < 0 ? -1 : 1) || 1;
-  return [n / k, d / k];
-};
-/** Відповідь-дріб: приймаємо будь-який рівний запис, зокрема десятковий. */
-function drib(x: Dr) {
-  const [n, d] = skor(x);
-  return { vidpovid: vidpovidDrib(n, d).slice(0, 1), perevirka: rivnyiDrib(n, d), pokaz: `$${tvidpovidDrib(n, d, false)}$` };
-}
-const naprykl = (v: ReturnType<typeof drib>) => `Запиши дробом, наприклад ${zrazok(ZRAZKY.drib, v.vidpovid, v.perevirka)}.`;
-
-const znakSin = (q: number) => (q <= 2 ? 1 : -1);
-const znakCos = (q: number) => (q === 1 || q === 4 ? 1 : -1);
-const znakU = (f: SC, q: number) => (f === 'sin' ? znakSin(q) : znakCos(q));
-/** Чому такий знак: «точка внизу, sin α < 0». */
-const chomuZnak = (f: SC, q: number) =>
-  `${RYMSKI[q]} чверть: точка ${f === 'sin' ? (q <= 2 ? 'вгорі' : 'внизу') : znakCos(q) > 0 ? 'праворуч' : 'ліворуч'}, тож $${TEXF[f]}\\alpha ${znakU(f, q) > 0 ? '>' : '<'} 0$`;
-
-const HRADUSY = ['', '0° < \\alpha < 90°', '90° < \\alpha < 180°', '180° < \\alpha < 270°', '270° < \\alpha < 360°'];
-const RADIANY = ['', '0 < \\alpha < \\frac{\\pi}{2}', '\\frac{\\pi}{2} < \\alpha < \\pi', '\\pi < \\alpha < \\frac{3\\pi}{2}', '\\frac{3\\pi}{2} < \\alpha < 2\\pi'];
-/** Чверть в умові: словами, градусами або через π. */
-const deKut = (r: Vypadok, q: number) => r.vybir([`α — кут ${RYMSKI[q]} чверті`, `$${HRADUSY[q]}$`, `$${RADIANY[q]}$`]);
-const chvertVypadkova = (r: Vypadok) => r.vybir([1, 2, 2, 3, 3, 4, 4]);
-
-/** Кут за трійкою: sin α = s/h, cos α = c/h зі знаками чверті q. */
-function kut(r: Vypadok, q = chvertVypadkova(r)) {
-  const t = r.vybir(TRIIKY);
-  const [a, b] = r.shans() ? [t[0], t[1]] : [t[1], t[0]];
-  return { q, h: t[2], sin: znakSin(q) * a, cos: znakCos(q) * b };
-}
 
 // ——— Рівень 1 ———
 

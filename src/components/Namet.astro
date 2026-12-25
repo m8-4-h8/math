@@ -1,0 +1,112 @@
+---
+// Подвійний кут (10 клас): намет із двох жердин завдовжки 1, кут між ними 2α. Площу входу рахуємо двічі: пів основи sin α на висоту
+// cos α і пів жердини на рожеву висоту sin 2α — звідси sin 2α = 2 sin α cos α. Повзунок міняє α, під малюнком — обидві площі й
+// порівняння 2 sin α з sin 2α. Малюнок рахує src/trenazhery/sumaKutiv.ts.
+//   <Namet a={30} pidpys="При якому α вхід найпросторіший?" />
+import { namet, opysNametu } from '../trenazhery/sumaKutiv.ts';
+
+interface Props {
+  /** Половина кута між жердинами: від 20 до 70, кратна 5. */
+  a?: number;
+  pidpys?: string;
+}
+const { a = 30, pidpys } = Astro.props;
+const o = opysNametu(a);
+---
+
+<figure class="ill not-content nmt" data-nmt>
+  <div class="ill-scroll" set:html={namet(a, `Намет із двох жердин завдовжки 1, кут між ними ${2 * a}°, висота намету ділить його навпіл`)} />
+  <div class="nmt-keruvannia">
+    <button type="button" data-krok="-5" aria-label="Звести жердини">→←</button>
+    <input type="range" min="20" max="70" step="5" value={a} aria-label="Кут α між жердиною і висотою" aria-valuetext={`${a} градусів`} />
+    <button type="button" data-krok="5" aria-label="Розсунути жердини">←→</button>
+  </div>
+  <div class="nmt-opys" aria-live="polite">
+    <b data-alfa>α = {a}°, 2α = {2 * a}°</b>
+    <span class="c3" data-ploshcha>{o.ploshcha}</span>
+    <span class="c4" data-khyba>{o.khyba}</span>
+  </div>
+  {pidpys && <p class="ill-caption" set:html={pidpys} />}
+</figure>
+
+<script>
+  import { namet, opysNametu } from '../trenazhery/sumaKutiv.ts';
+  import { nerozryvno } from '../scripts/nerozryvno.ts';
+
+  for (const fig of document.querySelectorAll<HTMLElement>('figure[data-nmt]')) {
+    const povzunok = fig.querySelector<HTMLInputElement>('input[type=range]')!;
+    const onovyty = () => {
+      const a = Number(povzunok.value);
+      fig.querySelector('.ill-scroll')!.innerHTML = namet(a, `Намет із двох жердин завдовжки 1, кут між ними ${2 * a}°, висота намету ділить його навпіл`);
+      const o = opysNametu(a);
+      fig.querySelector('[data-alfa]')!.textContent = nerozryvno(`α = ${a}°, 2α = ${2 * a}°`);
+      fig.querySelector('[data-ploshcha]')!.textContent = nerozryvno(o.ploshcha);
+      fig.querySelector('[data-khyba]')!.textContent = nerozryvno(o.khyba);
+      povzunok.setAttribute('aria-valuetext', `${a} градусів`);
+    };
+    povzunok.addEventListener('input', onovyty);
+    for (const k of fig.querySelectorAll<HTMLElement>('[data-krok]')) {
+      k.addEventListener('click', () => {
+        povzunok.value = String(Number(povzunok.value) + Number(k.dataset.krok));
+        onovyty();
+      });
+    }
+    // Після повернення «назад» браузер сам відновлює положення повзунка.
+    window.addEventListener('pageshow', onovyty);
+  }
+</script>
+
+<style>
+  .nmt :global(svg) {
+    display: block;
+    width: 100%;
+    max-width: 30rem;
+    height: auto;
+    margin-inline: auto;
+  }
+  .nmt-keruvannia {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
+    margin-top: 0.4rem;
+  }
+  .nmt-keruvannia input {
+    flex: 0 1 18rem;
+    min-width: 0;
+    height: 2.75rem;
+    margin: 0;
+    accent-color: var(--ill-3);
+    cursor: ew-resize;
+  }
+  .nmt-keruvannia button {
+    min-width: 3.4rem;
+    min-height: 2.75rem;
+    margin: 0;
+    border: 2px solid var(--ill-line);
+    border-radius: 0.6rem;
+    background: transparent;
+    color: var(--ill-ink);
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .nmt-opys {
+    display: grid;
+    justify-items: center;
+    gap: 0.1rem;
+    margin-top: 0.3rem;
+    font-size: var(--sl-text-base);
+    text-align: center;
+    line-height: 1.5;
+  }
+  .nmt-opys span {
+    font-weight: 600;
+  }
+  .c3 {
+    color: var(--ill-3);
+  }
+  .c4 {
+    color: var(--ill-4);
+  }
+</style>

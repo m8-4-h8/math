@@ -1,0 +1,169 @@
+---
+// Формули додавання (10 клас): сонячна панель завдовжки 1 на даху з нахилом α, піднята над дахом на β. Перемикач: висота верхнього краю
+// sin(α + β) — сума двох підйомів (уздовж даху і вздовж підпірки) або його зсув убік cos(α + β) — різниця двох зсувів. Два повзунки
+// міняють кути, під малюнком — справжнє значення і хибне «додали синуси». Малюнок рахує src/trenazhery/sumaKutiv.ts.
+//   <PanelNaDakhu a={30} b={45} pidpys="Рожевий відрізок — це синій і помаранчевий разом" />
+import { opysPaneli, panel } from '../trenazhery/sumaKutiv.ts';
+
+interface Props {
+  /** Нахил даху α і кут β між дахом і панеллю: від 20 до 45, кратні 5. */
+  a?: number;
+  b?: number;
+  f?: 'sin' | 'cos';
+  pidpys?: string;
+}
+const { a = 30, b = 45, f = 'sin', pidpys } = Astro.props;
+const opys = (f: string, a: number, b: number) =>
+  `Дах нахилено на ${a}°, панель завдовжки 1 піднято над ним на ${b}°; виділено ${f === 'sin' ? 'висоту верхнього краю і два підйоми, з яких вона складається' : 'зсув верхнього краю вбік і два відрізки, різницею яких він є'}`;
+const o = opysPaneli(a, b, f);
+---
+
+<figure class="ill not-content pnd" data-pnd>
+  <fieldset class="pnd-vybir">
+    <legend>Що рахуємо для верхнього краю?</legend>
+    {
+      (['sin', 'cos'] as const).map((x) => (
+        <label>
+          <input type="radio" name="pnd" value={x} checked={x === f} />
+          <span>{x === 'sin' ? 'висоту — sin(α + β)' : 'зсув убік — cos(α + β)'}</span>
+        </label>
+      ))
+    }
+  </fieldset>
+  <div class="ill-scroll" set:html={panel(a, b, f, opys(f, a, b))} />
+  <div class="pnd-kuty">
+    <label>
+      <span>Дах <b>α = <output data-a>{a}</output>°</b></span>
+      <input type="range" min="20" max="45" step="5" value={a} data-kut="a" aria-label="Нахил даху α" aria-valuetext={`${a} градусів`} />
+    </label>
+    <label>
+      <span class="c3">Панель <b>β = <output data-b>{b}</output>°</b></span>
+      <input type="range" min="20" max="45" step="5" value={b} data-kut="b" aria-label="Кут β між дахом і панеллю" aria-valuetext={`${b} градусів`} />
+    </label>
+  </div>
+  <div class="pnd-opys" aria-live="polite">
+    <b class="c4" data-pravda>{o.pravda}</b>
+    <span data-khyba>{o.khyba}</span>
+  </div>
+  {pidpys && <p class="ill-caption" set:html={pidpys} />}
+</figure>
+
+<script>
+  import { opysPaneli, panel } from '../trenazhery/sumaKutiv.ts';
+  import { nerozryvno } from '../scripts/nerozryvno.ts';
+
+  document.querySelectorAll<HTMLElement>('figure[data-pnd]').forEach((fig, i) => {
+    const kut = (n: string) => fig.querySelector<HTMLInputElement>(`[data-kut=${n}]`)!;
+    // Кілька таких малюнків на сторінці не мають ділити один вибір.
+    for (const r of fig.querySelectorAll<HTMLInputElement>('input[type=radio]')) r.name = `pnd-${i}`;
+    const onovyty = () => {
+      const f = fig.querySelector<HTMLInputElement>('input[type=radio]:checked')!.value as 'sin' | 'cos';
+      const [a, b] = [Number(kut('a').value), Number(kut('b').value)];
+      fig.querySelector('.ill-scroll')!.innerHTML = panel(
+        a,
+        b,
+        f,
+        `Дах нахилено на ${a}°, панель завдовжки 1 піднято над ним на ${b}°; виділено ${f === 'sin' ? 'висоту верхнього краю і два підйоми, з яких вона складається' : 'зсув верхнього краю вбік і два відрізки, різницею яких він є'}`,
+      );
+      const o = opysPaneli(a, b, f);
+      fig.querySelector('[data-a]')!.textContent = String(a);
+      fig.querySelector('[data-b]')!.textContent = String(b);
+      fig.querySelector('[data-pravda]')!.textContent = nerozryvno(o.pravda);
+      fig.querySelector('[data-khyba]')!.textContent = nerozryvno(o.khyba);
+      kut('a').setAttribute('aria-valuetext', `${a} градусів`);
+      kut('b').setAttribute('aria-valuetext', `${b} градусів`);
+    };
+    fig.addEventListener('input', onovyty);
+    // Після повернення «назад» браузер сам відновлює положення повзунків і перемикача.
+    window.addEventListener('pageshow', onovyty);
+  });
+</script>
+
+<style>
+  .pnd :global(svg) {
+    display: block;
+    width: 100%;
+    max-width: 30rem;
+    height: auto;
+    margin-inline: auto;
+  }
+  .pnd-vybir {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.5rem;
+    margin: 0 0 0.6rem;
+    padding: 0;
+    border: 0;
+  }
+  .pnd-vybir legend {
+    margin: 0 auto 0.35rem;
+    padding: 0;
+    font-weight: 600;
+  }
+  .pnd-vybir label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 2.75rem;
+    margin: 0;
+    padding: 0.3rem 0.7rem;
+    border: 2px solid var(--ill-line);
+    border-radius: 0.6rem;
+    font-size: var(--sl-text-base);
+    font-weight: 700;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .pnd-vybir label:has(input:checked) {
+    border-color: var(--ill-4);
+    color: var(--ill-4);
+  }
+  .pnd-vybir label:has(input:focus-visible) {
+    outline: 2px solid var(--ill-ink);
+    outline-offset: 2px;
+  }
+  .pnd-vybir input {
+    margin: 0;
+    accent-color: var(--ill-4);
+  }
+  .pnd-kuty {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.3rem 1.6rem;
+    margin-top: 0.4rem;
+  }
+  .pnd-kuty label {
+    display: grid;
+    flex: 0 1 15rem;
+    justify-items: center;
+    min-width: 8.5rem;
+    margin: 0;
+    font-size: var(--sl-text-base);
+  }
+  .pnd-kuty input {
+    width: 100%;
+    height: 2.75rem;
+    margin: 0;
+    accent-color: var(--ill-ink);
+    cursor: ew-resize;
+  }
+  .pnd-kuty .c3 + input {
+    accent-color: var(--ill-3);
+  }
+  .pnd-opys {
+    display: grid;
+    justify-items: center;
+    gap: 0.1rem;
+    margin-top: 0.2rem;
+    text-align: center;
+    line-height: 1.5;
+  }
+  .c3 {
+    color: var(--ill-3);
+  }
+  .c4 {
+    color: var(--ill-4);
+  }
+</style>

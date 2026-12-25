@@ -1,0 +1,114 @@
+---
+// Звідки береться графік тангенса: ліхтар у центрі одиничного кола світить на стіну x = 1 в обидва боки, а висота плями — це tg x.
+// Поруч (в одному масштабі) кут розпрямлено вздовж осі x, а висоту плями поставлено сторч. Повзунок від −90° до 270°: видно, як гілка
+// йде вгору без кінця, при 90° промінь стає паралельним стіні, а далі пляма приходить знизу. Малюнок рахує src/trenazhery/tanhensoida.ts.
+//   <KoloITanhens kut={45} pidpys="Пройди повз 90° і подивись, куди зникла пляма" />
+import { koloITanhens, opysPliamy } from '../trenazhery/tanhensoida.ts';
+
+interface Props {
+  /** Кут на початку: від −90 до 270, кратний 15. */
+  kut?: number;
+  pidpys?: string;
+}
+const { kut = 45, pidpys } = Astro.props;
+const o = opysPliamy(kut);
+---
+
+<figure class="ill not-content kit" data-kit>
+  <div class="ill-scroll" set:html={koloITanhens(kut, `Ліхтар у центрі одиничного кола повернуто на ${kut}°, промінь світить на стіну x = 1; поруч — графік y = tg x до цього місця`)} />
+  <div class="kit-keruvannia">
+    <button type="button" data-krok="-1" aria-label="Повернути ліхтар назад на 15°">←</button>
+    <input type="range" min="-6" max="18" step="1" value={Math.round(kut / 15)} aria-label="На скільки повернуто ліхтар" aria-valuetext={`${kut} градусів`} />
+    <button type="button" data-krok="1" aria-label="Повернути ліхтар вперед на 15°">→</button>
+  </div>
+  <div class="kit-opys" aria-live="polite">
+    <b class="c4 num" data-duha>{o.duha}</b>
+    <b class="c3" data-znach>{o.znach}</b>
+  </div>
+  {pidpys && <p class="ill-caption" set:html={pidpys} />}
+</figure>
+
+<script>
+  import { koloITanhens, opysPliamy } from '../trenazhery/tanhensoida.ts';
+  import { nerozryvno } from '../scripts/nerozryvno.ts';
+
+  for (const fig of document.querySelectorAll<HTMLElement>('figure[data-kit]')) {
+    const povzunok = fig.querySelector<HTMLInputElement>('input[type=range]')!;
+    const onovyty = () => {
+      const kut = 15 * Number(povzunok.value);
+      fig.querySelector('.ill-scroll')!.innerHTML = koloITanhens(
+        kut,
+        `Ліхтар у центрі одиничного кола повернуто на ${kut}°, промінь світить на стіну x = 1; поруч — графік y = tg x до цього місця`,
+      );
+      const o = opysPliamy(kut);
+      fig.querySelector('[data-duha]')!.textContent = nerozryvno(o.duha);
+      fig.querySelector('[data-znach]')!.textContent = nerozryvno(o.znach);
+      povzunok.setAttribute('aria-valuetext', `${kut} градусів`);
+    };
+    povzunok.addEventListener('input', onovyty);
+    for (const k of fig.querySelectorAll<HTMLElement>('[data-krok]')) {
+      k.addEventListener('click', () => {
+        povzunok.value = String(Number(povzunok.value) + Number(k.dataset.krok));
+        onovyty();
+      });
+    }
+    // Після повернення «назад» браузер сам відновлює положення повзунка.
+    window.addEventListener('pageshow', onovyty);
+  }
+</script>
+
+<style>
+  .kit :global(svg) {
+    display: block;
+    width: 100%;
+    max-width: 34rem;
+    height: auto;
+    margin-inline: auto;
+  }
+  .kit-keruvannia {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
+    margin-top: 0.4rem;
+  }
+  .kit-keruvannia input {
+    flex: 0 1 20rem;
+    min-width: 0;
+    height: 2.75rem;
+    margin: 0;
+    accent-color: var(--ill-4);
+    cursor: ew-resize;
+  }
+  .kit-keruvannia button {
+    min-width: 3rem;
+    min-height: 2.75rem;
+    margin: 0;
+    border: 2px solid var(--ill-line);
+    border-radius: 0.6rem;
+    background: transparent;
+    color: var(--ill-ink);
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .kit-opys {
+    display: grid;
+    justify-items: center;
+    gap: 0.1rem;
+    /* Рядок «не існує» довший і на вузькому телефоні стає у два: місце лишаємо одразу, щоб сторінка не стрибала. */
+    min-height: 3rem;
+    margin-top: 0.4rem;
+    text-align: center;
+    line-height: 1.5;
+  }
+  .c3 {
+    color: var(--ill-3);
+  }
+  .c4 {
+    color: var(--ill-4);
+  }
+  .num {
+    white-space: nowrap;
+  }
+</style>
