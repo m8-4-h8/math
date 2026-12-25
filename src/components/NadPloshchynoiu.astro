@@ -1,0 +1,83 @@
+---
+// Перпендикуляр до площини й похилі (10 клас): готові малюнки до задач, ті самі, що в тренажерах. Фігура лежить у площині, а
+// відрізок угору перпендикулярний до неї. Малюнки рахує src/trenazhery/perpendykuliarnist.ts.
+// `priamokutnyk` — прямокутник ABCD і MA; `priamokutnyi` — прямокутний трикутник ABC (прямий кут C) і MA; `rivnobedrenyi` —
+// трикутник із AB = AC, K — середина BC, і MA; `kvadrat` — квадрат ABCD з центром O, K — середина CD, і SO; `pokhyli` — точка A
+// над площиною α, перпендикуляр AH і одна чи дві похилі; `stovpy` — два стовпи й трос між верхівками; `tryPerp` — теорема про
+// три перпендикуляри (пряма a в площині, H — основа перпендикуляра, M — основа похилої; прямі кути AHM, HMa, AMa); `vpysane` і
+// `opysane` — прямокутний трикутник ABC (прямий кут C) і точка S над центром O вписаного чи описаного кола, K — точка дотику до AC.
+// У фігур: `linii` — які відрізки провести згори, `vPloshchyni` — допоміжні відрізки у фігурі, `kuty` — прямі кути.
+//   <NadPloshchynoiu priamokutnyk={{ linii: ['MC'], vPloshchyni: ['AC'], kuty: ['MAC'], pidpysy: { AB: '3 см', MA: '12 см', MC: '?' } }} />
+//   <NadPloshchynoiu rivnobedrenyi={{ linii: ['MK'], vPloshchyni: ['AK'], kuty: ['AKC', 'MKB'] }} />
+//   <NadPloshchynoiu pokhyli={{ dvi: true, pidpysy: { AB: '13 см', HB: '5 см', HC: '9 см', AC: '?' } }} />
+//   <NadPloshchynoiu tryPerp={{ kuty: ['AHM', 'HMa', 'AMa'] }} />
+//   <NadPloshchynoiu vpysane={{ linii: ['SK'], vPloshchyni: ['OK'], pidpysy: { SK: '5 см', SO: '?' } }} />
+//   <NadPloshchynoiu stovpy={{ a: 3, b: 8, d: 12, pidpysy: { AA: '3 м', BB: '8 м', AB: '12 м', T: '?' } }} />
+import {
+  dvaStovpy,
+  kvadratITochka,
+  pokhyliDoPloshchyny,
+  priamokutnyiTrykutnykIPerpendykuliar,
+  priamokutnykIPerpendykuliar,
+  rivnobedrenyiIPerpendykuliar,
+  tochkaNadOpysanym,
+  tochkaNadVpysanym,
+  tryPerpendykuliary,
+  type FihuraOpts,
+  type PokhyliOpts,
+  type StovpyOpts,
+  type TryPerpOpts,
+} from '../trenazhery/perpendykuliarnist.ts';
+
+interface Props {
+  priamokutnyk?: FihuraOpts;
+  priamokutnyi?: FihuraOpts;
+  rivnobedrenyi?: FihuraOpts;
+  kvadrat?: FihuraOpts;
+  pokhyli?: PokhyliOpts;
+  stovpy?: StovpyOpts;
+  tryPerp?: TryPerpOpts;
+  vpysane?: FihuraOpts;
+  opysane?: FihuraOpts;
+  pidpys?: string;
+  /** false — без рамки, щоб поставити кілька малюнків у <Ryad>. */
+  ramka?: boolean;
+}
+const { priamokutnyk, priamokutnyi, rivnobedrenyi, kvadrat, pokhyli, stovpy, tryPerp, vpysane, opysane, pidpys, ramka = true } = Astro.props;
+const malunok = stovpy
+  ? dvaStovpy(stovpy)
+  : priamokutnyk
+    ? priamokutnykIPerpendykuliar(priamokutnyk)
+    : priamokutnyi
+      ? priamokutnyiTrykutnykIPerpendykuliar(priamokutnyi)
+      : rivnobedrenyi
+        ? rivnobedrenyiIPerpendykuliar(rivnobedrenyi)
+        : kvadrat
+          ? kvadratITochka(kvadrat)
+          : tryPerp
+            ? tryPerpendykuliary(tryPerp)
+            : vpysane
+              ? tochkaNadVpysanym(vpysane)
+              : opysane
+                ? tochkaNadOpysanym(opysane)
+                : pokhyliDoPloshchyny(pokhyli);
+---
+
+<figure class:list={['ndpl', 'not-content', { ill: ramka }]}>
+  <div class="ill-scroll" set:html={malunok} />
+  {pidpys && <p class="ill-caption" set:html={pidpys} />}
+</figure>
+
+<style>
+  .ndpl :global(svg) {
+    margin-inline: auto;
+  }
+  .ndpl:not(.ill) {
+    margin: 0;
+  }
+  /* У картці задачі місця менше, ніж у рамці на всю ширину. */
+  .ndpl:not(.ill) :global(svg) {
+    max-width: 100%;
+    height: auto;
+  }
+</style>

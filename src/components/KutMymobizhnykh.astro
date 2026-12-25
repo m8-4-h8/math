@@ -1,0 +1,67 @@
+---
+// Кут між мимобіжними прямими (10 клас): у кубі пряма AB₁ стоїть, а BC₁ повзунком переносять паралельно, доки вона не зустріне
+// AB₁ в точці A. Напрям не змінюється, тож і кут той самий: 60°. Малюнок рахує src/trenazhery/perpendykuliarnist.ts.
+//   <KutMymobizhnykh pidpys="Який кут між прямими AB₁ і BC₁?" />
+import { kutMymobizhnykh, mymobizhniDani, POZYTSII } from '../trenazhery/perpendykuliarnist.ts';
+
+interface Props {
+  pidpys?: string;
+}
+const { pidpys } = Astro.props;
+---
+
+<figure class="ill not-content ktmm" data-ktmm>
+  <div class="ill-scroll" set:html={kutMymobizhnykh(0)} />
+  <label class="ktmm-povzunok">
+    <span>Перенось пряму</span>
+    <input type="range" min="0" max={POZYTSII} step="1" value="0" />
+  </label>
+  <p class="ktmm-vysnovok" aria-live="polite">{mymobizhniDani(0)}</p>
+  {pidpys && <p class="ill-caption" set:html={pidpys} />}
+</figure>
+
+<script>
+  import { kutMymobizhnykh, mymobizhniDani } from '../trenazhery/perpendykuliarnist.ts';
+  import { nerozryvno } from '../scripts/nerozryvno.ts';
+
+  for (const fig of document.querySelectorAll<HTMLElement>('figure[data-ktmm]')) {
+    const povzunok = fig.querySelector<HTMLInputElement>('input')!;
+    const onovyty = () => {
+      const i = Number(povzunok.value);
+      fig.querySelector('.ill-scroll')!.innerHTML = kutMymobizhnykh(i);
+      fig.querySelector('.ktmm-vysnovok')!.textContent = nerozryvno(mymobizhniDani(i));
+    };
+    povzunok.addEventListener('input', onovyty);
+    // Після повернення «назад» браузер сам відновлює положення повзунка.
+    window.addEventListener('pageshow', onovyty);
+  }
+</script>
+
+<style>
+  .ktmm :global(svg) {
+    margin-inline: auto;
+  }
+  .ktmm-povzunok {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0.2rem 0.9rem;
+    margin: 0.4rem 0 0;
+    font-weight: 600;
+  }
+  .ktmm-povzunok input {
+    width: min(100%, 15rem);
+    height: 2.5rem;
+    margin: 0;
+    accent-color: var(--ill-4);
+    cursor: ew-resize;
+  }
+  .ktmm-vysnovok {
+    max-width: 32rem;
+    min-height: 6.4em;
+    margin: 0.3rem auto 0;
+    text-align: center;
+    font-size: var(--sl-text-base);
+  }
+</style>
