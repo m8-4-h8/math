@@ -68,6 +68,8 @@
   display: inline-block;
   padding-bottom: 0.15em;
   background: linear-gradient(90deg, var(--dt-1), var(--dt-4)) left bottom / 100% 0.18em no-repeat;
+  /* «Перпендикулярність» у заголовку розділу має вміщатися і на екрані 320 px. */
+  font-size: min(var(--sl-text-h2), 8.1vw);
 }
 
 h1#_top {
