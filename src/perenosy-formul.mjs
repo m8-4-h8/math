@@ -2,8 +2,10 @@
 // знака: «8 · | 8 = 64», «(x + | 9)», а одиниця чи крапка після формули може перейти на новий рядок сама. Читати таке
 // важко, тому блоки, які мають стояти разом, беремо в рамки .formula-znak (у них немає переносів, див. dytiacha-tema.css):
 //   — коротка формула («BL = 6») не рветься зовсім;
-//   — довша переноситься після «=», «<» і подібних знаків; завеликий шматок — ще й після «+» та «−», потім після «·»;
-//   — одиниця («16 см»), кінець слова («n-кутник»), крапка, кома, дужка, лапка, літера варіанта («Б) …») чи ✓ лишаються поруч
+//   — довша переноситься після «=», «<» і подібних знаків; завеликий шматок — ще й після «+» та «−», потім після «·» і між
+//     множниками в дужках: «(x + 2) | (x − 1)», а не посеред дужок;
+//   — коротка права частина не лишається на новому рядку сама: «(x − 1) | (x − 4) ≥ 0», а не «(x − 1)(x − 4) ≥ | 0»;
+//   — одиниця («16 см»), кінець слова («n-кутник»), крапка, кома, дужка, лапка, тире, літера варіанта («Б) …») чи ✓ лишаються поруч
 //     із формулою;
 //   — рядок не починається зі знака: у «1 м² = 100 дм²» він рветься після «=».
 // Звичайний текст навколо формул — ./perenosy-tekstu.ts.
@@ -28,6 +30,35 @@ const podilytyPerelik = (html) => {
     }
     return shmatky.map((dity) => ({ ...baza, children: [structuredClone(rozpirka), ...dity] }));
   });
+};
+
+/** Скільки дужок відкриває (+) чи закриває (−) елемент. Сусідні дужки «((» KaTeX складає в один елемент. */
+const zminaDuzhok = (vuzol) => {
+  const klas = ['mopen', 'mclose'].find((k) => maKlas(vuzol, k));
+  if (!klas) return 0;
+  const yadro = vuzol.children.find((d) => maKlas(d, klas)) ?? vuzol; // «)²» — дужка й степінь поруч
+  return tekst(yadro).length * (klas === 'mopen' ? 1 : -1);
+};
+
+// У добутку «(x + 2)(x − 1)(x − 4)» KaTeX ділить формулу лише після «+» і «−», тож блок виглядає як «2)(x −» і рядок рветься
+// посеред дужок. Такий блок ріжемо між «)» і «(»: тоді кожен множник можна тримати цілим.
+/** Для кожного блока — номери дітей, з яких починається новий множник у дужках. */
+export const mezhiMnozhnykiv = (bloky) => {
+  let duzhky = 0;
+  return bloky.map((vuzol) =>
+    vuzol.children.flatMap((d, i) => {
+      const novyi = duzhky === 0 && i > 0 && maKlas(d, 'mopen') && maKlas(vuzol.children[i - 1], 'mclose');
+      duzhky += zminaDuzhok(d);
+      return novyi ? [i] : [];
+    }),
+  );
+};
+const podilytyMnozhnyky = (html) => {
+  if (!html.children.every((d) => maKlas(d, 'katex-base'))) return;
+  const mezhi = mezhiMnozhnykiv(html.children);
+  html.children = html.children.flatMap((baza, n) =>
+    [0, ...mezhi[n]].map((vid, i, usi) => ({ ...baza, children: [...(i ? [structuredClone(baza.children[0])] : []), ...baza.children.slice(vid, usi[i + 1])] })),
+  );
 };
 
 // ——— Ширина шматка формули ———
@@ -79,12 +110,13 @@ const podilyty = (bazy, mistse) => {
 const drobyty = (bazy, mistse, mezha) =>
   bazy.length < 2 || mistse === MISTSIA.length || shyrynaRazom(bazy) <= mezha ? [bazy] : podilyty(bazy, mistse).flatMap((s) => drobyty(s, mistse + 1, mezha));
 
-/** Скільки дужок відкриває (+) чи закриває (−) елемент. Сусідні дужки «((» KaTeX складає в один елемент. */
-const zminaDuzhok = (vuzol) => {
-  const klas = ['mopen', 'mclose'].find((k) => maKlas(vuzol, k));
-  if (!klas) return 0;
-  const yadro = vuzol.children.find((d) => maKlas(d, klas)) ?? vuzol; // «)²» — дужка й степінь поруч
-  return tekst(yadro).length * (klas === 'mopen' ? 1 : -1);
+// «… ≥ 0»: один знак після останнього «=» чи «≥» лишаємо з попереднім шматком, якщо разом вони ще вміщаються.
+const KHVIST = 0.9;
+const zKhvostom = (hrupy, mezha) => {
+  if (hrupy.length < 2) return hrupy;
+  const [peredostannia, ostannia] = hrupy.slice(-2);
+  if (shyrynaRazom(ostannia) > KHVIST || shyrynaRazom([...peredostannia, ...ostannia]) > mezha) return hrupy;
+  return [...hrupy.slice(0, -2), [...peredostannia, ...ostannia]];
 };
 
 /** Які блоки .katex-base тримати разом: групи їхніх номерів. Те саме — для формул тренажера (scripts/formuly.ts). */
@@ -96,7 +128,7 @@ export const hrupyBlokiv = (bloky, mezha = SHMATOK.riadok) => {
     return { nomer, vuzol, u_duzhkakh: duzhky, vyd: ['mrel', 'mbin', 'mpunct'].find((k) => maKlas(ostannii, k)), znak: tekst(ostannii) };
   });
   const hrupy = shyrynaRazom(bazy) <= KOROTKA ? [bazy] : podilyty(bazy, 0).flatMap((s) => drobyty(s, 1, mezha));
-  return hrupy.map((h) => h.map((b) => b.nomer));
+  return zKhvostom(hrupy, mezha).map((h) => h.map((b) => b.nomer));
 };
 
 const zhrupuvaty = (html, mezha) => {
@@ -107,8 +139,9 @@ const zhrupuvaty = (html, mezha) => {
 
 // ——— Сусіди формули ———
 // Що тримаємо разом з формулою: після неї — кінець слова («n-кутник», «5-й»), одиниця («16 см», «60 км/год», «25 %»), розділові
-// знаки, лапка, дужка чи ✓; перед нею — дужка, лапка, літера чи номер варіанта («Б) 5 · 3», «2) 5 · 3»).
-const PISLIA = new RegExp(`^(?:-\\p{L}+|[ \\u00a0\\n](?:${ODYNYTSIA}|%))?[,.;:!?)»…]*(?:\\s[✓✗])?`, 'u');
+// знаки, лапка, дужка, ✓ чи тире («де s — довжина»: рядок з тире не починається); перед нею — дужка, лапка, літера чи номер
+// варіанта («Б) 5 · 3», «2) 5 · 3»).
+const PISLIA = new RegExp(`^(?:-\\p{L}+|[ \\u00a0\\n](?:${ODYNYTSIA}|%))?[,.;:!?)»…]*(?:\\s(?:[✓✗]|—(?=\\s)))?`, 'u');
 const PERED = /(?:(?<!\S)[А-Га-г1-9]\)\s)?[(«]*$/u;
 /** Кінець тексту перед формулою і початок тексту після неї, які стоять з нею в одній рамці. */
 export const susidy = (doFormuly = '', pisliaFormuly = '') => [doFormuly.match(PERED)[0], pisliaFormuly.match(PISLIA)[0]];
@@ -140,6 +173,7 @@ export default function rehypePerenosyFormul() {
     if (maKlas(vuzol, 'katex')) {
       for (const html of vuzol.children.filter((d) => maKlas(d, 'katex-html'))) {
         podilytyPerelik(html);
+        podilytyMnozhnyky(html);
         zhrupuvaty(html, mezha);
       }
       return;

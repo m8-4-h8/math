@@ -112,6 +112,17 @@ export function zlamy(f: (x: number) => number, x1: number, x2: number, n = 800)
 export const tochkySvg = (pts: [number, number][], X: (x: number) => number, Y: (y: number) => number) =>
   pts.map(([x, y]) => `${r1(X(x))},${r1(Y(y))}`).join(' ');
 
+/** Стрілка від точки старого графіка до точки нового (у пікселях); коротша на 7 px з обох боків, щоб не закривати точки. */
+export function strilkaTochok(ax: number, ay: number, bx: number, by: number, kolirNovoi = 1) {
+  const d = Math.hypot(bx - ax, by - ay);
+  const [ux, uy] = [(bx - ax) / d, (by - ay) / d];
+  const [sx, sy, ex, ey] = [ax + 7 * ux, ay + 7 * uy, bx - 7 * ux, by - 7 * uy];
+  const kut = Math.atan2(ey - sy, ex - sx);
+  const vistria = `M ${r1(ex)} ${r1(ey)} L ${r1(ex - 9 * Math.cos(kut - 0.45))} ${r1(ey - 9 * Math.sin(kut - 0.45))} L ${r1(ex - 9 * Math.cos(kut + 0.45))} ${r1(ey - 9 * Math.sin(kut + 0.45))} Z`;
+  const strilka = d > 16 ? `<line x1="${r1(sx)}" y1="${r1(sy)}" x2="${r1(ex)}" y2="${r1(ey)}" stroke="var(--ill-2)" stroke-width="2.2"/><path d="${vistria}" fill="var(--ill-2)"/>` : '';
+  return `${strilka}<circle cx="${r1(ax)}" cy="${r1(ay)}" r="4" fill="var(--ill-muted)"/><circle cx="${r1(bx)}" cy="${r1(by)}" r="4.5" fill="var(--ill-${kolirNovoi})"/>`;
+}
+
 /** Лінія для hrafikSvg: графік за формулою `f` (на [vid; do_] або на всю ширину) або ламана через `vuzly`. */
 export interface LiniiaHrafika {
   f?: (x: number) => number;

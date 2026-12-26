@@ -13,6 +13,11 @@ const kolir = (k = 0) => (k ? `var(--ill-${k})` : 'var(--ill-ink)');
 
 /** Косокутна проєкція: x — праворуч, y — углиб (праворуч угору під 40°, скорочено вдвічі), z — угору. */
 export const proektsiia = ([x, y, z]: V3): P => [x + 0.5 * y * Math.cos(0.7), z + 0.5 * y * Math.sin(0.7)];
+/** Площа многокутника на малюнку: майже нуль, якщо його площину видно з ребра. */
+export const ploshchaNaMalunku = (tt: V3[]) => {
+  const t = tt.map(proektsiia);
+  return Math.abs(t.reduce((s, [x, y], i) => s + x * t[(i + 1) % t.length][1] - t[(i + 1) % t.length][0] * y, 0)) / 2;
+};
 
 /** «A1» → «A₁» для підпису на малюнку. */
 export const nazva = (v: string) => v.replace('1', '₁');

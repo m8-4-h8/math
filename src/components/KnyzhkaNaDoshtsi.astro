@@ -1,0 +1,90 @@
+---
+// Книжка на дошці, край якої піднімають (10 клас): звідки береться рівняння sin x = 0,4·cos x. Повзунок змінює кут дошки, жовтогаряча
+// стрілка — що тягне книжку вниз, синя — скільки може втримати тертя. Малюнок рахує src/trenazhery/priamiNaKoli.ts.
+//   <KnyzhkaNaDoshtsi kut={10} pidpys="Знайди кут, за якого книжка рушає." />
+import { knyzhkaDani, knyzhkaNaDoshtsi, MAKS_KUT } from '../trenazhery/priamiNaKoli.ts';
+
+interface Props {
+  /** Початковий кут дошки, градуси. */
+  kut?: number;
+  pidpys?: string;
+}
+const { kut = 10, pidpys } = Astro.props;
+const o = knyzhkaDani(kut);
+---
+
+<figure class="ill not-content knd" data-knd>
+  <div class="ill-scroll" set:html={knyzhkaNaDoshtsi(kut, `Дошка під кутом ${kut}° до столу, на ній книжка і дві стрілки вздовж дошки`)} />
+  <label class="knd-keruvannia">
+    <span>Піднімай край дошки</span>
+    <input type="range" min="0" max={MAKS_KUT} step="1" value={kut} aria-valuetext={`${kut}°`} />
+  </label>
+  <div class="knd-opys" aria-live="polite">
+    <p data-riadok="tiahne" class="c2">{o.tiahne}</p>
+    <p data-riadok="trymaie" class="c1">{o.trymaie}</p>
+    <p data-riadok="vysnovok">{o.vysnovok}</p>
+  </div>
+  {pidpys && <p class="ill-caption" set:html={pidpys} />}
+</figure>
+
+<script>
+  import { knyzhkaDani, knyzhkaNaDoshtsi } from '../trenazhery/priamiNaKoli.ts';
+  import { nerozryvno } from '../scripts/nerozryvno.ts';
+
+  for (const fig of document.querySelectorAll<HTMLElement>('figure[data-knd]')) {
+    const povzunok = fig.querySelector<HTMLInputElement>('input')!;
+    const onovyty = () => {
+      const kut = Number(povzunok.value);
+      fig.querySelector('.ill-scroll')!.innerHTML = knyzhkaNaDoshtsi(kut, `Дошка під кутом ${kut}° до столу, на ній книжка і дві стрілки вздовж дошки`);
+      const o = knyzhkaDani(kut);
+      for (const n of ['tiahne', 'trymaie', 'vysnovok'] as const) fig.querySelector(`[data-riadok=${n}]`)!.textContent = nerozryvno(o[n]);
+      povzunok.setAttribute('aria-valuetext', `${kut}°`);
+    };
+    povzunok.addEventListener('input', onovyty);
+    // Після повернення «назад» браузер сам відновлює положення повзунка.
+    window.addEventListener('pageshow', onovyty);
+  }
+</script>
+
+<style>
+  .knd :global(svg) {
+    display: block;
+    width: 100%;
+    max-width: 30rem;
+    height: auto;
+    margin-inline: auto;
+  }
+  .knd-keruvannia {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0.2rem 0.9rem;
+    margin: 0.3rem 0 0;
+    font-weight: 700;
+  }
+  .knd-keruvannia input {
+    width: min(100%, 18rem);
+    height: 2.75rem;
+    margin: 0;
+    accent-color: var(--ill-3);
+    cursor: ew-resize;
+  }
+  .knd-opys {
+    display: grid;
+    justify-items: center;
+    margin-top: 0.2rem;
+    font-weight: 700;
+    text-align: center;
+    line-height: 1.5;
+  }
+  .knd-opys p {
+    margin: 0;
+  }
+  .c1 {
+    color: var(--ill-1);
+  }
+  .c2 {
+    color: var(--ill-2);
+  }
+</style>

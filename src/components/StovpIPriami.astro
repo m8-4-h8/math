@@ -1,0 +1,128 @@
+---
+// Чому для перпендикулярності прямої до площини треба дві прямі (10 клас). Стовп a нахиляють повзунком уздовж прямої c: до
+// прямої b він весь час перпендикулярний, хоч і стоїть криво. Другий повзунок повертає пряму x: коли стовп перпендикулярний і до
+// b, і до c, кут із будь-якою x теж 90°. Малюнок і числа рахує src/trenazhery/perpendykuliarnist.ts.
+//   <StovpIPriami nakhyl={20} pidpys="Чи досить перевірити одну пряму?" />
+import { NAKHYL_STOVPA, stovp, stovpDani } from '../trenazhery/perpendykuliarnist.ts';
+
+interface Props {
+  /** Нахил стовпа спочатку, градуси: від −30 до 30. */
+  nakhyl?: number;
+  /** Напрям прямої x спочатку, градуси від прямої c: 20, 40, … 160. */
+  napriam?: number;
+  pidpys?: string;
+}
+const { nakhyl = 20, napriam = 40, pidpys } = Astro.props;
+const o = stovpDani(nakhyl, napriam);
+const riadky = [
+  ['b', 'c1', o.b],
+  ['c', 'c4', o.c],
+  ['x', 'c2', o.x],
+] as const;
+const hrad = (n: number) => `${String(n).replace('-', '−')}°`;
+---
+
+<figure class="ill not-content stvp" data-stvp>
+  <div class="ill-scroll" set:html={stovp(nakhyl, napriam)} />
+  <ul class="stvp-kuty">
+    {
+      riadky.map(([t, kl, v]) => (
+        <li class={kl}>
+          кут із <i>{t}</i>: <b data-kut={t}>{v}°</b>
+        </li>
+      ))
+    }
+  </ul>
+  <div class="stvp-povzunky">
+    <label>
+      <span>Нахиляй стовп</span>
+      <input type="range" name="nakhyl" min={-NAKHYL_STOVPA} max={NAKHYL_STOVPA} step="5" value={nakhyl} aria-valuetext={hrad(nakhyl)} />
+    </label>
+    <label>
+      <span>Повертай пряму <i>x</i></span>
+      <input type="range" name="napriam" min="20" max="160" step="20" value={napriam} aria-valuetext={hrad(napriam)} />
+    </label>
+  </div>
+  <p class="stvp-vysnovok" aria-live="polite">{o.vysnovok}</p>
+  {pidpys && <p class="ill-caption" set:html={pidpys} />}
+</figure>
+
+<script>
+  import { stovp, stovpDani } from '../trenazhery/perpendykuliarnist.ts';
+  import { nerozryvno } from '../scripts/nerozryvno.ts';
+
+  for (const fig of document.querySelectorAll<HTMLElement>('figure[data-stvp]')) {
+    const [nakhyl, napriam] = ['nakhyl', 'napriam'].map((n) => fig.querySelector<HTMLInputElement>(`input[name=${n}]`)!);
+    const onovyty = () => {
+      const [n, x] = [Number(nakhyl.value), Number(napriam.value)];
+      fig.querySelector('.ill-scroll')!.innerHTML = stovp(n, x);
+      const o = stovpDani(n, x);
+      for (const t of ['b', 'c', 'x'] as const) fig.querySelector(`[data-kut=${t}]`)!.textContent = `${o[t]}°`;
+      fig.querySelector('.stvp-vysnovok')!.textContent = nerozryvno(o.vysnovok);
+      for (const p of [nakhyl, napriam]) p.setAttribute('aria-valuetext', `${p.value.replace('-', '−')}°`);
+    };
+    for (const p of [nakhyl, napriam]) p.addEventListener('input', onovyty);
+    // Після повернення «назад» браузер сам відновлює положення повзунків.
+    window.addEventListener('pageshow', onovyty);
+  }
+</script>
+
+<style>
+  .stvp :global(svg) {
+    margin-inline: auto;
+  }
+  .stvp-kuty {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.2rem 1.2rem;
+    margin: 0.4rem 0 0;
+    padding: 0;
+    list-style: none;
+    font-weight: 700;
+  }
+  .stvp-kuty li {
+    margin: 0;
+  }
+  .stvp-kuty b {
+    display: inline-block;
+    min-width: 2.2em;
+  }
+  .stvp-povzunky {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.2rem 2rem;
+    margin: 0.4rem 0 0;
+  }
+  .stvp-povzunky label {
+    display: grid;
+    justify-items: center;
+    width: min(100%, 15rem);
+    margin: 0;
+    font-weight: 600;
+  }
+  .stvp-povzunky input {
+    width: 100%;
+    height: 2.5rem;
+    margin: 0;
+    accent-color: var(--ill-3);
+    cursor: ew-resize;
+  }
+  .stvp-vysnovok {
+    max-width: 32rem;
+    min-height: 4.8em;
+    margin: 0.3rem auto 0;
+    text-align: center;
+    font-size: var(--sl-text-base);
+  }
+  .c1 {
+    color: var(--ill-1);
+  }
+  .c2 {
+    color: var(--ill-2);
+  }
+  .c4 {
+    color: var(--ill-4);
+  }
+</style>

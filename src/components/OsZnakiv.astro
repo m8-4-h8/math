@@ -1,0 +1,65 @@
+---
+// Вісь знаків для методу інтервалів (10 клас): точки, що ділять вісь на інтервали, над кожним інтервалом зелена дужка «+» або
+// червона «−», розв'язки — синя смуга, окрема точка — синє кільце. Точка, що входить у розв'язки, зафарбована, що не входить, —
+// порожня. Вираз — список множників `ms` (`znam` — у знаменнику, `stepin` — степінь, `k={-1}` — «4 − x») або довільна функція
+// `f` з точками `xs`: там, де її немає, вісь пунктирна. `krok={1}` — лише точки, `krok={2}` — ще й знаки, без нього — і розв'язки.
+// `proby` — пробні числа під віссю.
+//   <OsZnakiv ms={[{ nul: -2 }, { nul: 1 }, { nul: 4 }]} znak="<" proby />
+//   <OsZnakiv ms={[{ nul: 3 }, { nul: -1, znam: true }]} znak=">=" />
+//   <OsZnakiv f={(x) => (x - 4) * Math.sqrt(x - 1)} xs={[1, 4]} znak=">=" />
+import { nuliVyrazu, osZnakiv, pidkhodyt, probni, rozviazkyIntervaliv, tekstChastyn, znachennia, znakyIntervaliv, type Mnozhnyk } from '../trenazhery/intervaly.ts';
+import type { ZnakNerivnosti } from '../trenazhery/kvadratni.ts';
+import { chysloP } from '../trenazhery/promizhky.ts';
+
+interface Props {
+  ms?: Mnozhnyk[];
+  f?: (x: number) => number;
+  xs?: number[];
+  znak: ZnakNerivnosti;
+  krok?: 1 | 2 | 3;
+  proby?: boolean;
+  /** Без підпису «Розв'язки: …» під малюнком. */
+  bez_vidpovidi?: boolean;
+  pidpys?: string;
+}
+const { ms = [], znak, krok = 3, proby = false, bez_vidpovidi = false, pidpys } = Astro.props;
+const f = Astro.props.f ?? ((x: number) => znachennia(ms, x));
+const xs = Astro.props.xs ?? nuliVyrazu(ms);
+const znaky = znakyIntervaliv(f, xs);
+const chastyny = rozviazkyIntervaliv(f, xs, znak);
+const vidpovid = tekstChastyn(chastyny);
+const zVidpoviddiu = krok === 3 && !bez_vidpovidi;
+const opys = [
+  `Вісь x з точками ${xs.map((x) => chysloP(x)).join(', ')}`,
+  ...(krok > 1 ? [`знаки на інтервалах зліва направо: ${znaky.map((z) => (z === null ? 'виразу немає' : z > 0 ? 'плюс' : 'мінус')).join(', ')}`] : []),
+  ...(krok === 3 ? [`розв'язки: ${vidpovid}`] : []),
+].join('; ');
+const svg = osZnakiv({
+  tochky: xs.map((x) => ({ x, vkl: pidkhodyt(f(x), znak) })),
+  znaky: krok === 1 ? znaky.map((z) => (z === null ? null : '')) : znaky,
+  rozviazky: krok === 3 ? chastyny : undefined,
+  proby: proby ? probni(xs).map((x, i) => (znaky[i] === null ? null : x)) : undefined,
+  opys,
+});
+---
+
+<figure class="ill not-content ozn">
+  <div class="ill-scroll" set:html={svg} />
+  {
+    zVidpoviddiu && (
+      <p class="ill-caption">
+        {chastyny.length ? "Розв'язки: " : ''}
+        <b>{chastyny.length ? vidpovid : "Розв'язків немає"}</b>
+      </p>
+    )
+  }
+  {pidpys && <p class="ill-caption" set:html={pidpys} />}
+</figure>
+
+<style>
+  .ozn :global(svg) {
+    margin-inline: auto;
+    max-width: 100%;
+    height: auto;
+  }
+</style>

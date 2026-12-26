@@ -1,0 +1,142 @@
+---
+// Таблиця знаків з повзунком x (10 клас, метод інтервалів): кожен множник — рядок із червоною частиною «−» і зеленою «+»,
+// останній рядок — знак усього виразу. Кнопками обирають вираз: добуток трьох множників, той самий з (x − 1)² і дріб, у якому
+// x − 1 — знаменник. Висновок рахує мінуси: непарна кількість — вираз від'ємний. Малюнок і текст — tablytsia-znakiv.ts.
+//   <ZnakyMnozhnykiv pidpys="Веди x зліва направо. Коли змінюється знак добутку?" />
+import { MEZHI, tablytsiaZnakiv, vysnovokZnakiv, VYRAZY } from '../trenazhery/tablytsia-znakiv.ts';
+
+interface Props {
+  /** Початкове значення x. */
+  spochatku?: number;
+  pidpys?: string;
+}
+const { spochatku = -3, pidpys } = Astro.props;
+---
+
+<figure class="ill not-content zmn" data-zmn>
+  <fieldset class="zmn-vybir">
+    <legend>Обери вираз</legend>
+    {
+      VYRAZY.map((v, i) => (
+        <label>
+          <input type="radio" name="zmn-vyraz" value={i} checked={i === 0} aria-label={v.slovamy} />
+          <span set:html={v.nazva} />
+        </label>
+      ))
+    }
+  </fieldset>
+  <div class="ill-scroll" data-malunok set:html={tablytsiaZnakiv(0, spochatku)} />
+  <label class="zmn-povzunok">
+    <span>Рухай x</span>
+    <input type="range" min={MEZHI.vid} max={MEZHI.do_} step="1" value={spochatku} aria-valuetext={`x = ${spochatku}`} />
+  </label>
+  <p class="zmn-vysnovok" aria-live="polite">{vysnovokZnakiv(0, spochatku)}</p>
+  {pidpys && <p class="ill-caption" set:html={pidpys} />}
+</figure>
+
+<script>
+  import { tablytsiaZnakiv, vysnovokZnakiv } from '../trenazhery/tablytsia-znakiv.ts';
+  import { nerozryvno } from '../scripts/nerozryvno.ts';
+
+  for (const fig of document.querySelectorAll<HTMLElement>('figure[data-zmn]')) {
+    const povzunok = fig.querySelector<HTMLInputElement>('input[type="range"]')!;
+    const onovyty = () => {
+      const nomer = Number(fig.querySelector<HTMLInputElement>('input[type="radio"]:checked')?.value ?? 0);
+      const x = Number(povzunok.value);
+      fig.querySelector('[data-malunok]')!.innerHTML = tablytsiaZnakiv(nomer, x);
+      fig.querySelector('.zmn-vysnovok')!.textContent = nerozryvno(vysnovokZnakiv(nomer, x));
+      povzunok.setAttribute('aria-valuetext', `x = ${x}`);
+    };
+    fig.addEventListener('input', onovyty);
+    // Після повернення «назад» браузер сам відновлює вибір і повзунок.
+    window.addEventListener('pageshow', onovyty);
+  }
+</script>
+
+<style>
+  .zmn :global(svg) {
+    margin-inline: auto;
+    max-width: 100%;
+    height: auto;
+  }
+  .zmn-vybir {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    margin: 0 0 0.6rem;
+    padding: 0;
+    border: 0;
+  }
+  .zmn-vybir legend {
+    margin: 0 auto 0.5rem;
+    padding: 0;
+    font-weight: 600;
+  }
+  .zmn-vybir label {
+    position: relative;
+    margin: 0;
+    cursor: pointer;
+  }
+  .zmn-vybir input {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+  .zmn-vybir label > span {
+    display: block;
+    padding: 0.5rem 0.8rem;
+    border: 2px solid var(--ill-line);
+    border-radius: 1.2rem;
+    font-size: var(--sl-text-sm);
+    font-weight: 700;
+    line-height: 1.25;
+    text-align: center;
+    white-space: nowrap;
+  }
+  .zmn-vybir input:checked + span {
+    border-color: var(--ill-1);
+    background: var(--ill-1);
+    color: var(--ill-paper);
+  }
+  .zmn-vybir input:focus-visible + span {
+    outline: 3px solid var(--ill-2);
+    outline-offset: 2px;
+  }
+  .zmn-vybir :global(sup) {
+    font-size: 0.72em;
+    line-height: 0;
+  }
+  .zmn-vybir :global(.zmn-drib) {
+    display: inline-grid;
+    justify-items: center;
+  }
+  .zmn-vybir :global(.zmn-drib > span:first-child) {
+    padding: 0 0.3em 0.1em;
+    border-bottom: 1.5px solid currentColor;
+  }
+  .zmn-povzunok {
+    display: grid;
+    justify-items: center;
+    width: min(100%, 20rem);
+    margin: 0.4rem auto 0;
+    font-weight: 600;
+  }
+  .zmn-povzunok input {
+    width: 100%;
+    height: 2.5rem;
+    margin: 0;
+    accent-color: var(--ill-2);
+    cursor: ew-resize;
+  }
+  .zmn-vysnovok {
+    max-width: 34rem;
+    min-height: 3.2em;
+    margin: 0.2rem auto 0;
+    text-align: center;
+    font-size: var(--sl-text-base);
+  }
+</style>

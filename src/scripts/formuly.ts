@@ -1,6 +1,6 @@
 // Тексти тренажера з формулами KaTeX, які складаються вже в браузері: на телефоні вони переносяться так само, як на сторінках
 // тем, — після «=», а не посередині дужок. Правила — у ../perenosy-formul.mjs, рамки .formula-znak — у dytiacha-tema.css.
-import { hrupyBlokiv, mezhaPislia, prykleity, susidy } from '../perenosy-formul.mjs';
+import { hrupyBlokiv, mezhaPislia, mezhiMnozhnykiv, prykleity, susidy } from '../perenosy-formul.mjs';
 import { nerozryvno } from './nerozryvno.ts';
 
 // hrupyBlokiv читає дерево HAST, тож переказуємо йому DOM так само.
@@ -10,6 +10,18 @@ const yakHast = (v: Node): object => {
   const properties = { className: [...e.classList], style: e.getAttribute('style') ?? '' };
   return { type: 'element', tagName: e.localName, properties, children: [...e.childNodes].map(yakHast) };
 };
+
+/** Блок «2)(x −» ріжемо між множниками в дужках (як podilytyMnozhnyky на сторінках); перша дитина блока задає висоту рядка. */
+function podilytyMnozhnyky(bloky: Element[]) {
+  (mezhiMnozhnykiv(bloky.map(yakHast)) as number[][]).forEach((mezhi, n) => {
+    for (const i of mezhi.reverse()) {
+      const novyi = bloky[n].cloneNode(false) as Element;
+      const reshta = [...bloky[n].childNodes].slice(i);
+      novyi.append(bloky[n].firstChild!.cloneNode(true), ...reshta);
+      bloky[n].after(novyi);
+    }
+  });
+}
 
 const ramka = (bloky: Element[]) => {
   const r = document.createElement('span');
@@ -27,8 +39,9 @@ function bezRozryviv(formula: string, pered = '', pislia = '') {
   const shablon = document.createElement('template');
   shablon.innerHTML = formula;
   for (const html of shablon.content.querySelectorAll('.katex-html')) {
+    if (![...html.children].every((b) => b.classList.contains('katex-base'))) continue;
+    podilytyMnozhnyky([...html.children]);
     const bloky = [...html.children];
-    if (!bloky.every((b) => b.classList.contains('katex-base'))) continue;
     for (const hrupa of hrupyBlokiv(bloky.map(yakHast), mezhaPislia(pered)) as number[][]) {
       if (hrupa.length > 1 || (pislia && hrupa.at(-1) === bloky.length - 1)) ramka(hrupa.map((i) => bloky[i]));
     }

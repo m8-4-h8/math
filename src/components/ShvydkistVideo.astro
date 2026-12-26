@@ -1,0 +1,132 @@
+---
+// Чому y = f(kx) — це стиск (10 клас): політ дрона на відео, яке дивляться на різній швидкості. Пунктиром — висота дрона на
+// звичайній швидкості, y = f(t), суцільною лінією — на швидкості ×k, y = f(kt): усе відбувається в k разів раніше, а висоти ті
+// самі. Кнопками обирають ×0,5, ×1, ×2 чи ×4. Малюнок і висновок — peretvorennia-x.ts.
+//   <ShvydkistVideo pidpys="Обери ×2 і знайди найвищу точку" />
+import { malunokVideo, nazvyVideo, SHVYDKOSTI, vysnovokVideo } from '../trenazhery/peretvorennia-x.ts';
+
+interface Props {
+  /** Початкова швидкість: 0.5, 1, 2 або 4. */
+  spochatku?: number;
+  pidpys?: string;
+}
+const { spochatku = 2, pidpys } = Astro.props;
+const nazvy = nazvyVideo(spochatku);
+const zapys = (k: number) => String(k).replace('.', ',');
+---
+
+<figure class="ill not-content shv" data-shv>
+  <fieldset class="shv-vybir">
+    <legend>Обери швидкість відео</legend>
+    {
+      SHVYDKOSTI.map((k) => (
+        <label>
+          <input type="radio" name="shv-shvydkist" value={k} checked={k === spochatku} aria-label={`швидкість ${zapys(k)}`} />
+          <span>×{zapys(k)}</span>
+        </label>
+      ))
+    }
+  </fieldset>
+  <div class="ill-scroll" data-malunok set:html={malunokVideo(spochatku)} />
+  <p class="ill-caption shv-lehenda">
+    <span class="muted">– – {nazvy.zvychaine}</span>
+    <b class="c1" data-nove>{nazvy.nove}</b>
+  </p>
+  <p class="shv-vysnovok" aria-live="polite">{vysnovokVideo(spochatku)}</p>
+  {pidpys && <p class="ill-caption" set:html={pidpys} />}
+</figure>
+
+<script>
+  import { malunokVideo, nazvyVideo, vysnovokVideo } from '../trenazhery/peretvorennia-x.ts';
+  import { nerozryvno } from '../scripts/nerozryvno.ts';
+
+  for (const fig of document.querySelectorAll<HTMLElement>('figure[data-shv]')) {
+    const onovyty = () => {
+      const k = Number(fig.querySelector<HTMLInputElement>('input[type="radio"]:checked')?.value ?? 2);
+      fig.querySelector('[data-malunok]')!.innerHTML = malunokVideo(k);
+      fig.querySelector('[data-nove]')!.textContent = nerozryvno(nazvyVideo(k).nove);
+      fig.querySelector('.shv-vysnovok')!.textContent = nerozryvno(vysnovokVideo(k));
+    };
+    fig.addEventListener('input', onovyty);
+    // Після повернення «назад» браузер сам відновлює вибір.
+    window.addEventListener('pageshow', onovyty);
+  }
+</script>
+
+<style>
+  .shv :global(svg) {
+    margin-inline: auto;
+    max-width: 100%;
+    height: auto;
+  }
+  .shv-vybir {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.45rem;
+    margin: 0 0 0.6rem;
+    padding: 0;
+    border: 0;
+  }
+  .shv-vybir legend {
+    margin: 0 auto 0.5rem;
+    padding: 0;
+    font-weight: 600;
+  }
+  .shv-vybir label {
+    position: relative;
+    margin: 0;
+    cursor: pointer;
+  }
+  .shv-vybir input {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+  .shv-vybir label > span {
+    display: block;
+    min-width: 3.4rem;
+    padding: 0.55rem 0.8rem;
+    border: 2px solid var(--ill-line);
+    border-radius: 999px;
+    font-size: var(--sl-text-base);
+    font-weight: 700;
+    line-height: 1.2;
+    text-align: center;
+    white-space: nowrap;
+  }
+  .shv-vybir input:checked + span {
+    border-color: var(--ill-1);
+    background: var(--ill-1);
+    color: var(--ill-paper);
+  }
+  .shv-vybir input:focus-visible + span {
+    outline: 3px solid var(--ill-2);
+    outline-offset: 2px;
+  }
+  /* Другого підпису на звичайній швидкості немає: місце лишаємо, щоб сторінка не стрибала. */
+  .shv-lehenda {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.2rem 1.2rem;
+    min-height: 3.6em;
+  }
+  .shv-vysnovok {
+    max-width: 34rem;
+    min-height: 6.4em;
+    margin: 0.4rem auto 0;
+    text-align: center;
+    font-size: var(--sl-text-base);
+  }
+  @media (min-width: 40rem) {
+    .shv-lehenda {
+      min-height: 0;
+    }
+    .shv-vysnovok {
+      min-height: 3.2em;
+    }
+  }
+</style>
