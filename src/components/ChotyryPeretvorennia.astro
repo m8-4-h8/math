@@ -1,0 +1,126 @@
+---
+// Мінус і модуль зовні та всередині (10 клас): −f(x), f(−x), |f(x)| і f(|x|) для однієї параболи y = x² − 2x − 3. Кнопками
+// обирають запис. Пунктиром — початковий графік, синім — те, що лишилося на місці, помаранчевим — відображене; стрілка показує,
+// куди перейшла точка (2; −3). Малюнок і висновок — peretvorennia-x.ts.
+//   <ChotyryPeretvorennia spochatku="modulUseredyni" />
+import { malunokVydu, VYDY, vysnovokVydu, type VydZapysu } from '../trenazhery/peretvorennia-x.ts';
+
+interface Props {
+  spochatku?: VydZapysu;
+  pidpys?: string;
+}
+const { spochatku = 'minusUseredyni', pidpys } = Astro.props;
+---
+
+<figure class="ill not-content chp" data-chp>
+  <fieldset class="chp-vybir">
+    <legend>Обери запис</legend>
+    {
+      VYDY.map(({ vyd, nazva, slovamy }) => (
+        <label>
+          <input type="radio" name="chp-vyd" value={vyd} checked={vyd === spochatku} aria-label={slovamy} />
+          <span>{nazva}</span>
+        </label>
+      ))
+    }
+  </fieldset>
+  <div class="ill-scroll" data-malunok set:html={malunokVydu(spochatku)} />
+  <p class="ill-caption chp-lehenda">
+    <span class="muted">– – y = f(x)</span>
+    <b class="c1">на місці</b>
+    <b class="c2">відображено</b>
+  </p>
+  <p class="chp-vysnovok" aria-live="polite">{vysnovokVydu(spochatku)}</p>
+  {pidpys && <p class="ill-caption" set:html={pidpys} />}
+</figure>
+
+<script>
+  import { malunokVydu, vysnovokVydu, type VydZapysu } from '../trenazhery/peretvorennia-x.ts';
+  import { nerozryvno } from '../scripts/nerozryvno.ts';
+
+  for (const fig of document.querySelectorAll<HTMLElement>('figure[data-chp]')) {
+    const onovyty = () => {
+      const vyd = (fig.querySelector<HTMLInputElement>('input[type="radio"]:checked')?.value ?? 'minusUseredyni') as VydZapysu;
+      fig.querySelector('[data-malunok]')!.innerHTML = malunokVydu(vyd);
+      fig.querySelector('.chp-vysnovok')!.textContent = nerozryvno(vysnovokVydu(vyd));
+    };
+    fig.addEventListener('input', onovyty);
+    // Після повернення «назад» браузер сам відновлює вибір.
+    window.addEventListener('pageshow', onovyty);
+  }
+</script>
+
+<style>
+  .chp :global(svg) {
+    margin-inline: auto;
+    max-width: 100%;
+    height: auto;
+  }
+  .chp-vybir {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 9rem));
+    justify-content: center;
+    gap: 0.45rem;
+    margin: 0 0 0.6rem;
+    padding: 0;
+    border: 0;
+  }
+  .chp-vybir legend {
+    margin: 0 auto 0.5rem;
+    padding: 0;
+    font-weight: 600;
+  }
+  .chp-vybir label {
+    position: relative;
+    margin: 0;
+    cursor: pointer;
+  }
+  .chp-vybir input {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+  .chp-vybir label > span {
+    display: block;
+    padding: 0.55rem 0.4rem;
+    border: 2px solid var(--ill-line);
+    border-radius: 999px;
+    font-size: var(--sl-text-base);
+    font-weight: 700;
+    line-height: 1.2;
+    text-align: center;
+    white-space: nowrap;
+  }
+  .chp-vybir input:checked + span {
+    border-color: var(--ill-1);
+    background: var(--ill-1);
+    color: var(--ill-paper);
+  }
+  .chp-vybir input:focus-visible + span {
+    outline: 3px solid var(--ill-2);
+    outline-offset: 2px;
+  }
+  .chp-lehenda {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.2rem 1.2rem;
+  }
+  .chp-vysnovok {
+    max-width: 34rem;
+    min-height: 6.4em;
+    margin: 0.4rem auto 0;
+    text-align: center;
+    font-size: var(--sl-text-base);
+  }
+  @media (min-width: 40rem) {
+    .chp-vybir {
+      grid-template-columns: repeat(4, minmax(0, 8rem));
+    }
+    .chp-vysnovok {
+      min-height: 3.2em;
+    }
+  }
+</style>

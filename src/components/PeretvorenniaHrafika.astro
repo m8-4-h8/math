@@ -1,11 +1,13 @@
 ---
-// Перетворення графіка (9 клас): пунктиром — графік y = f(x), суцільною лінією — новий графік
-// y = ±k·f(x − m) + n (або y = |f(x)| з `modul`). Стрілки показують, куди переходять точки графіка f з абсцисами
-// `tochky`. Під малюнком — легенда з двома формулами.
+// Перетворення графіка (9 і 10 клас): пунктиром — графік y = f(x), суцільною лінією — новий графік
+// y = ±k·f(kx·(x − m)) + n; `kx={2}` — стиск до осі y вдвічі, `kx={-1}` — відображення відносно неї. Замість цього може бути
+// y = |f(x)| (`modul`) чи y = f(|x|) (`modulX`). Стрілки показують, куди переходять точки графіка f з абсцисами `tochky`.
+// Під малюнком — легенда з двома формулами.
 //   <PeretvorenniaHrafika f={(x) => x * x} fNazva="y = x²" gNazva="y = (x − 2)²" m={2} tochky={[-1, 0, 1]} />
 //   <PeretvorenniaHrafika f={(x) => Math.sqrt(x)} fNazva="y = √x" gNazva="y = −√x" minus tochky={[1, 4]} />
 //   <PeretvorenniaHrafika f={(x) => 0.5 * x - 2} fNazva="y = 0,5x − 2" gNazva="y = |0,5x − 2|" modul tochky={[0, 2]} />
-import { masshtab, shmatky, sitka, tochkySvg, tsyfry, type Vikno } from '../trenazhery/sitka.ts';
+//   <PeretvorenniaHrafika f={(x) => Math.sqrt(x)} fNazva="y = √x" gNazva="y = √(2x)" kx={2} tochky={[4]} />
+import { masshtab, shmatky, sitka, strilkaTochok, tochkySvg, tsyfry, type Vikno } from '../trenazhery/sitka.ts';
 
 interface Props {
   f: (x: number) => number;
@@ -14,8 +16,10 @@ interface Props {
   m?: number; // зсув праворуч (від'ємне — ліворуч)
   n?: number; // зсув угору (від'ємне — униз)
   k?: number; // розтяг від осі x (0 < k < 1 — стиск)
+  kx?: number; // множник біля x: стиск до осі y (0 < kx < 1 — розтяг, kx < 0 — ще й відображення)
   minus?: boolean; // відображення відносно осі x
   modul?: boolean; // y = |f(x)|
+  modulX?: boolean; // y = f(|x|)
   tochky?: number[];
   xMin?: number;
   xMax?: number;
@@ -23,10 +27,11 @@ interface Props {
   yMax?: number;
   pidpys?: string;
 }
-const { f, fNazva, gNazva, m = 0, n = 0, k = 1, minus = false, modul = false, tochky = [], pidpys } = Astro.props;
+const { f, fNazva, gNazva, m = 0, n = 0, k = 1, kx = 1, minus = false, modul = false, modulX = false, tochky = [], pidpys } = Astro.props;
 const v: Vikno = { xMin: Astro.props.xMin ?? -5, xMax: Astro.props.xMax ?? 5, yMin: Astro.props.yMin ?? -3, yMax: Astro.props.yMax ?? 6 };
-const g = (x: number) => (modul ? Math.abs(f(x)) : (minus ? -1 : 1) * k * f(x - m) + n);
-const kudy = (x: number): [number, number] => (modul ? [x, Math.abs(f(x))] : [x + m, (minus ? -1 : 1) * k * f(x) + n]);
+const g = (x: number) => (modul ? Math.abs(f(x)) : modulX ? f(Math.abs(x)) : (minus ? -1 : 1) * k * f(kx * (x - m)) + n);
+const kudy = (x: number): [number, number] =>
+  modul ? [x, Math.abs(f(x))] : modulX ? [-x, f(x)] : [x / kx + m, (minus ? -1 : 1) * k * f(x) + n];
 const { W, H, X, Y } = masshtab(v);
 const r1 = (t: number) => t.toFixed(1);
 const [x1, x2] = [v.xMin - 0.5, v.xMax + 0.5];
@@ -40,15 +45,7 @@ for (const x of tochky) {
   const y = f(x);
   const [gx, gy] = kudy(x);
   if (!Number.isFinite(y) || (gx === x && gy === y)) continue;
-  const [ax, ay, bx, by] = [X(x), Y(y), X(gx), Y(gy)];
-  const d = Math.hypot(bx - ax, by - ay);
-  // Стрілка коротша на 7 px з обох боків, щоб не закривати точки.
-  const [ux, uy] = [(bx - ax) / d, (by - ay) / d];
-  const [sx, sy, ex, ey] = [ax + 7 * ux, ay + 7 * uy, bx - 7 * ux, by - 7 * uy];
-  const kut = Math.atan2(ey - sy, ex - sx);
-  const vistria = `M ${r1(ex)} ${r1(ey)} L ${r1(ex - 9 * Math.cos(kut - 0.45))} ${r1(ey - 9 * Math.sin(kut - 0.45))} L ${r1(ex - 9 * Math.cos(kut + 0.45))} ${r1(ey - 9 * Math.sin(kut + 0.45))} Z`;
-  if (d > 16) svg += `<line x1="${r1(sx)}" y1="${r1(sy)}" x2="${r1(ex)}" y2="${r1(ey)}" stroke="var(--ill-2)" stroke-width="2.2"/><path d="${vistria}" fill="var(--ill-2)"/>`;
-  svg += `<circle cx="${r1(ax)}" cy="${r1(ay)}" r="4" fill="var(--ill-muted)"/><circle cx="${r1(bx)}" cy="${r1(by)}" r="4.5" fill="var(--ill-1)"/>`;
+  svg += strilkaTochok(X(x), Y(y), X(gx), Y(gy));
 }
 svg += tsyfry(v);
 const opys = `Пунктиром графік ${fNazva}, суцільною лінією графік ${gNazva}; стрілки показують, куди переходять точки`;
