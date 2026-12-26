@@ -1,0 +1,133 @@
+---
+// Нерівність √(x + 3) > a або √(x + 3) < a (10 клас): повзунок рухає пряму y = a, кнопки міняють знак нерівності. Частина
+// графіка, яка підходить, — зелена, решта — червоний пунктир, розв'язки — синя смуга на осі x із зафарбованими чи порожніми
+// кінцями. Під малюнком — висновок: звідки межі відповіді і що буде, коли a від'ємне. Рахує korin-i-chyslo.ts.
+//   <KorinIChyslo pidpys="Постав a = 2 і порівняй обидва знаки" />
+import { malunokKorenia, RIVNI, vysnovokKorenia, type ZnakModeli } from '../trenazhery/korin-i-chyslo.ts';
+
+interface Props {
+  /** Початкове a. */
+  spochatku?: number;
+  znak?: ZnakModeli;
+  pidpys?: string;
+}
+const { spochatku = 2, znak = '>', pidpys } = Astro.props;
+const ZNAKY: { z: ZnakModeli; slovamy: string }[] = [
+  { z: '>', slovamy: 'корінь більший за a' },
+  { z: '<', slovamy: 'корінь менший за a' },
+];
+---
+
+<figure class="ill not-content kch" data-kch>
+  <fieldset class="kch-vybir">
+    <legend>Обери нерівність</legend>
+    {
+      ZNAKY.map(({ z, slovamy }) => (
+        <label>
+          <input type="radio" name="kch-znak" value={z} checked={z === znak} aria-label={slovamy} />
+          <span>√(x + 3) {z} a</span>
+        </label>
+      ))
+    }
+  </fieldset>
+  <div class="ill-scroll" data-malunok set:html={malunokKorenia(spochatku, znak)} />
+  <label class="kch-povzunok">
+    <span>Рухай пряму y = a</span>
+    <input type="range" min={RIVNI.vid} max={RIVNI.do_} step="1" value={spochatku} aria-valuetext={`a = ${spochatku}`} />
+  </label>
+  <p class="kch-vysnovok" aria-live="polite">{vysnovokKorenia(spochatku, znak)}</p>
+  {pidpys && <p class="ill-caption" set:html={pidpys} />}
+</figure>
+
+<script>
+  import { malunokKorenia, vysnovokKorenia, type ZnakModeli } from '../trenazhery/korin-i-chyslo.ts';
+  import { nerozryvno } from '../scripts/nerozryvno.ts';
+
+  for (const fig of document.querySelectorAll<HTMLElement>('figure[data-kch]')) {
+    const povzunok = fig.querySelector<HTMLInputElement>('input[type="range"]')!;
+    const onovyty = () => {
+      const znak = (fig.querySelector<HTMLInputElement>('input[type="radio"]:checked')?.value ?? '>') as ZnakModeli;
+      const a = Number(povzunok.value);
+      fig.querySelector('[data-malunok]')!.innerHTML = malunokKorenia(a, znak);
+      fig.querySelector('.kch-vysnovok')!.textContent = nerozryvno(vysnovokKorenia(a, znak));
+      povzunok.setAttribute('aria-valuetext', `a = ${a}`);
+    };
+    fig.addEventListener('input', onovyty);
+    // Після повернення «назад» браузер сам відновлює вибір і повзунок.
+    window.addEventListener('pageshow', onovyty);
+  }
+</script>
+
+<style>
+  .kch :global(svg) {
+    margin-inline: auto;
+    max-width: 100%;
+    height: auto;
+  }
+  .kch-vybir {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.45rem;
+    margin: 0 0 0.6rem;
+    padding: 0;
+    border: 0;
+  }
+  .kch-vybir legend {
+    margin: 0 auto 0.5rem;
+    padding: 0;
+    font-weight: 600;
+  }
+  .kch-vybir label {
+    position: relative;
+    margin: 0;
+    cursor: pointer;
+  }
+  .kch-vybir input {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+  .kch-vybir label > span {
+    display: block;
+    padding: 0.55rem 0.9rem;
+    border: 2px solid var(--ill-line);
+    border-radius: 999px;
+    font-size: var(--sl-text-base);
+    font-weight: 700;
+    line-height: 1.2;
+    white-space: nowrap;
+  }
+  .kch-vybir input:checked + span {
+    border-color: var(--ill-1);
+    background: var(--ill-1);
+    color: var(--ill-paper);
+  }
+  .kch-vybir input:focus-visible + span {
+    outline: 3px solid var(--ill-2);
+    outline-offset: 2px;
+  }
+  .kch-povzunok {
+    display: grid;
+    justify-items: center;
+    width: min(100%, 20rem);
+    margin: 0.4rem auto 0;
+    font-weight: 600;
+  }
+  .kch-povzunok input {
+    width: 100%;
+    height: 2.5rem;
+    margin: 0;
+    accent-color: var(--ill-2);
+    cursor: ew-resize;
+  }
+  .kch-vysnovok {
+    max-width: 34rem;
+    min-height: 4.8em;
+    margin: 0.2rem auto 0;
+    text-align: center;
+    font-size: var(--sl-text-base);
+  }
+</style>
