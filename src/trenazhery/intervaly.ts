@@ -190,7 +190,7 @@ export function osZnakiv({ tochky, znaky, rozviazky, proby, opys }: OsZnakivOpts
           : `M ${r1(a)} ${nyz} C ${r1(a + 7)} ${vh - 7} ${r1(b - 7)} ${vh - 7} ${r1(b)} ${nyz}`;
     s += `<path d="${shliakh}" fill="none" stroke="var(${kolir})" stroke-width="2.4" stroke-linecap="round"${z === '?' || z === '' ? ' stroke-dasharray="5 4"' : ''}/>`;
     if (z !== '')
-      s += `<text x="${r1(c)}" y="${vh - 7}" text-anchor="middle" font-size="${z === '?' ? 18 : 22}" font-weight="700" fill="var(${z === '?' ? '--ill-2' : kolir})">${z === 1 ? '+' : z === -1 ? '−' : '?'}</text>`;
+      s += `<text x="${r1(c)}" y="${vh - 7}" text-anchor="middle" font-size="${z === '?' ? 18 : 22}" font-weight="600" fill="var(${z === '?' ? '--ill-2' : kolir})">${z === 1 ? '+' : z === -1 ? '−' : '?'}</text>`;
   });
 
   // Точки й числа під ними.
@@ -201,7 +201,7 @@ export function osZnakiv({ tochky, znaky, rozviazky, proby, opys }: OsZnakivOpts
       t.vkl === undefined
         ? `<line x1="${x}" y1="${Y0 - 6}" x2="${x}" y2="${Y0 + 6}" stroke="var(--ill-ink)" stroke-width="2"/>`
         : `<circle cx="${x}" cy="${Y0}" r="5" fill="var(${t.vkl ? '--ill-ink' : '--ill-paper'})" stroke="var(--ill-ink)" stroke-width="2.2"/>`;
-    s += `<text x="${x}" y="${Y0 + 22}" text-anchor="middle" font-size="14" font-weight="700" fill="var(--ill-ink)">${chysloP(t.x)}</text>`;
+    s += `<text x="${x}" y="${Y0 + 22}" text-anchor="middle" font-size="14" font-weight="600" fill="var(--ill-ink)">${chysloP(t.x)}</text>`;
   });
 
   // Пробні числа: точка на осі й підпис нижче.

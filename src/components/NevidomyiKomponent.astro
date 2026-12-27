@@ -101,14 +101,14 @@ const perevirka = `${a} ${dija} ${b} = ${c}`;
 <figure class="ill not-content">
   <div class="ill-scroll">
     <svg viewBox={`0 0 ${W} ${H}`} width={W} height={H} role="img" aria-label={opys}>
-      <text x="110" y="28" text-anchor="middle" font-size="22" font-weight="700" fill="var(--ill-ink)">{dija}</text>
-      <text x="230" y="28" text-anchor="middle" font-size="22" font-weight="700" fill="var(--ill-ink)">=</text>
+      <text x="110" y="28" text-anchor="middle" font-size="22" font-weight="600" fill="var(--ill-ink)">{dija}</text>
+      <text x="230" y="28" text-anchor="middle" font-size="22" font-weight="600" fill="var(--ill-ink)">=</text>
       {
         chleny.map(({ ch, x }) =>
           ch === nevidome ? (
             <rect x={x - 17} y="6" width="34" height="30" rx="3" fill="none" stroke="var(--ill-4)" stroke-width="2" stroke-dasharray="5 3" />
           ) : (
-            <text x={x} y="29" text-anchor="middle" font-size="22" font-weight="700" fill="var(--ill-ink)">
+            <text x={x} y="29" text-anchor="middle" font-size="22" font-weight="600" fill="var(--ill-ink)">
               {znach[ch]}
             </text>
           ),
@@ -134,7 +134,7 @@ const perevirka = `${a} ${dija} ${b} = ${c}`;
         y={yTsile}
         text-anchor="middle"
         font-size="14"
-        font-weight="700"
+        font-weight="600"
         fill={tsileNevidome ? 'var(--ill-4)' : 'var(--ill-ink)'}
       >
         {nazva[tsile]}: {tekst(tsile)}
@@ -169,7 +169,7 @@ const perevirka = `${a} ${dija} ${b} = ${c}`;
                 text-anchor="middle"
                 dominant-baseline="central"
                 font-size="16"
-                font-weight="700"
+                font-weight="600"
                 fill={nev ? 'var(--ill-4)' : 'var(--ill-ink)'}
               >
                 {tekst(k.ch)}

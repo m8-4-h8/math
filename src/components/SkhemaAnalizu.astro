@@ -84,7 +84,7 @@ const opys = `${pytannia} Спершу: ${promizhne.tekst} ${vnutr}. Потім:
           <g>
             <path d={v.d} fill="none" stroke="var(--ill-line)" stroke-width="1.5" />
             <circle cx={v.x} cy={v.y} r="11" fill="var(--ill-paper)" stroke="var(--ill-line)" stroke-width="1.5" />
-            <text x={v.x} y={v.y} text-anchor="middle" dominant-baseline="central" font-size="16" font-weight="700" fill="var(--ill-ink)">
+            <text x={v.x} y={v.y} text-anchor="middle" dominant-baseline="central" font-size="16" font-weight="600" fill="var(--ill-ink)">
               {v.znak}
             </text>
           </g>
@@ -118,7 +118,7 @@ const opys = `${pytannia} Спершу: ${promizhne.tekst} ${vnutr}. Потім:
                 y={k.y + bh - 9}
                 text-anchor="end"
                 font-size="17"
-                font-weight="700"
+                font-weight="600"
                 fill={k.nevidome ? 'var(--ill-4)' : 'var(--ill-ink)'}
               >
                 {k.znach}

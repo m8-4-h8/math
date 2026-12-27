@@ -49,7 +49,7 @@ const duzhka = dlaDuzhky.length > 1 && {
               {shmatky(por).map((s) => (
                 <>
                   <rect x={s.x + 1} y={y} width={s.w - 2} height={bh} rx="6" fill={kolir(s.i)} opacity="0.85" />
-                  <text x={s.x + s.w / 2} y={y + bh / 2 + 6} text-anchor="middle" font-size="17" font-weight="700" fill="var(--ill-paper)">
+                  <text x={s.x + s.w / 2} y={y + bh / 2 + 6} text-anchor="middle" font-size="17" font-weight="600" fill="var(--ill-paper)">
                     {chastyny[s.i]}
                   </text>
                 </>
@@ -70,7 +70,7 @@ const duzhka = dlaDuzhky.length > 1 && {
               stroke="var(--ill-accent)"
               stroke-width="2.5"
             />
-            <text x={(duzhka.x1 + duzhka.x2) / 2} y={top + krok + 16 + bh + 24} text-anchor="middle" font-size="14" font-weight="700" fill="var(--ill-accent)">
+            <text x={(duzhka.x1 + duzhka.x2) / 2} y={top + krok + 16 + bh + 24} text-anchor="middle" font-size="14" font-weight="600" fill="var(--ill-accent)">
               {duzhka.znach}
             </text>
           </>

@@ -45,14 +45,14 @@ const strybky = Array.from({ length: nuliv }, (_, i) => (vpravo ? pozStara + i :
         tsyfry.split('').map((t, i) => {
           const dopysanyi = i < zliva || i >= zliva + s.length || (i < pershaTsyfra && i < pozNova - 1);
           return (
-            <text x={x0 + i * c + c / 2} y={y} text-anchor="middle" font-size="28" font-weight="700" fill={dopysanyi ? 'var(--ill-muted)' : 'var(--ill-ink)'} opacity={dopysanyi ? 0.7 : 1}>
+            <text x={x0 + i * c + c / 2} y={y} text-anchor="middle" font-size="28" font-weight="600" fill={dopysanyi ? 'var(--ill-muted)' : 'var(--ill-ink)'} opacity={dopysanyi ? 0.7 : 1}>
               {t}
             </text>
           );
         })
       }
       {pozStara < tsyfry.length && <text x={xKoma(pozStara)} y={y + 6} text-anchor="middle" font-size="30" fill="var(--ill-muted)" opacity="0.5">,</text>}
-      {pozNova < tsyfry.length && <text x={xKoma(pozNova)} y={y + 6} text-anchor="middle" font-size="30" font-weight="800" fill="var(--ill-2)">,</text>}
+      {pozNova < tsyfry.length && <text x={xKoma(pozNova)} y={y + 6} text-anchor="middle" font-size="30" font-weight="600" fill="var(--ill-2)">,</text>}
       {
         strybky.map((p) => {
           const x1 = xKoma(p);

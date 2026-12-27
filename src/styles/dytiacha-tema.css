@@ -1,139 +1,590 @@
 /*
-  Дитяча тема сайту: округлий шрифт, яскраві кольори, великі кнопки й заокруглені рамки.
+  Тема сайту: зошит у клітинку на кухонному столі. Папір і чорнило — нейтральні, колір лишається там, де він щось
+  означає: цукерки на головній, малюнки в темах (ilustratsii.css), фіолетове чорнило для головної дії.
   Базові значення — для темної теми Starlight, [data-theme='light'] перевизначає їх для світлої.
+
+  Правила, щоб сторінки не розпливалися:
+  • відступи кратні 4px (0.25rem);
+  • текст трьох ролей: --sl-color-white (головний), --sl-color-gray-2 (другорядний), --sl-color-gray-3 (дрібні підписи);
+  • акцент один і зрідка: головна кнопка, вибране, посилання;
+  • жирність 400, 500 і 600; розмір і колір кажуть про важливість більше, ніж жирність;
+  • радіуси: кнопка й поле --dt-r, картка --dt-r-kartka; усередині картки — її радіус мінус відступ;
+  • тіней, градієнтів і емодзі в оформленні немає; іконки — лише з src/ikonky.ts.
 */
 :root {
   --sl-font: 'Nunito Variable', 'Nunito', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 
-  --sl-color-accent-low: hsl(262, 45%, 22%);
-  --sl-color-accent: hsl(262, 90%, 68%);
-  --sl-color-accent-high: hsl(262, 100%, 88%);
+  --sl-color-white: #eceaf2;
+  --sl-color-gray-1: #eceaf2;
+  --sl-color-gray-2: #b3b0bf;
+  --sl-color-gray-3: #9591a3;
+  --sl-color-gray-4: #5f5c6b;
+  --sl-color-gray-5: #34323d;
+  --sl-color-gray-6: #25242c;
+  --sl-color-black: #131218;
+  --sl-color-text: var(--sl-color-white);
+  --sl-color-bg: #131218;
+  --sl-color-bg-nav: #131218;
+  --sl-color-bg-sidebar: #100f14;
+  --sl-color-hairline-light: #2a2932;
+  --sl-color-hairline: #2a2932;
+  --sl-color-hairline-shade: #2a2932;
 
-  /* Яскраві кольори для карток, кнопок і зірочок. */
-  --dt-1: #a78bfa;
-  --dt-2: #fb923c;
-  --dt-3: #34d399;
-  --dt-4: #f472b6;
-  --dt-5: #60a5fa;
-  --dt-6: #facc15;
-  /* Насичені кольори під білий текст (шапки карток) — однакові в обох темах. */
-  --dt-h-1: #7c3aed;
-  --dt-h-2: #ea580c;
-  --dt-h-3: #059669;
-  --dt-h-4: #db2777;
-  --dt-h-5: #2563eb;
-  --dt-h-6: #b45309;
-  --dt-star: #fbbf24;
-  --dt-ok: #34d399;
-  --dt-ok-bg: rgba(52, 211, 153, 0.14);
-  --dt-err: #fb7185;
-  --dt-err-bg: rgba(251, 113, 133, 0.14);
-  --dt-card: var(--sl-color-gray-6);
-  --dt-card-border: var(--sl-color-gray-5);
-  --dt-radius: 1.25rem;
-  --dt-shadow: 0 6px 0 rgba(0, 0, 0, 0.25);
+  --sl-color-accent-low: #272039;
+  --sl-color-accent: #8f6bf0;
+  --sl-color-accent-high: #c4b2f8;
+
+  /* Поверхні. */
+  --dt-card: #1a1920;
+  --dt-raised: #25242c;
+  /* Вибраний відрізок перемикача: лежить на --dt-raised, тож у темній темі світліший за нього. */
+  --dt-obrane: #3a3845;
+  --dt-line: #2a2932;
+  /* Рамка того, що натискають або заповнюють: помітніша за рамку картки. */
+  --dt-line-2: #4a4756;
+
+  /* Головна дія і вибране. */
+  --dt-accent: #7440dd;
+  --dt-accent-hover: #6a35d3;
+  --dt-on-accent: #ffffff;
+  --dt-tint: #272039;
+
+  /* Правильно, помилка, «варто повторити», зірочка. */
+  --dt-ok: #5cc98a;
+  --dt-ok-bg: #17261f;
+  --dt-err: #f28079;
+  --dt-err-bg: #2c1b1c;
+  --dt-warn: #e8b44c;
+  --dt-star: #f2b63c;
+
+  /* Аркуш у клітинку: на ньому правило теми, цукерки на головній і знак кожної теми. */
+  --dt-arkush: #1b1a22;
+  --dt-klityna: rgba(150, 178, 255, 0.11);
+  --dt-pole: rgba(242, 128, 121, 0.5);
+  /* Паличка сірника. */
+  --dt-derevo: #dcae6e;
+
+  --dt-r-s: 0.375rem;
+  --dt-r: 0.625rem;
+  --dt-r-kartka: 1rem;
+  --dt-tin: none;
+  --dt-tin-arkusha: 0 0 transparent;
+  --dt-krutist: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 :root[data-theme='light'] {
-  --sl-color-accent-low: hsl(262, 95%, 94%);
-  --sl-color-accent: hsl(262, 80%, 56%);
-  --sl-color-accent-high: hsl(262, 70%, 32%);
+  --sl-color-white: #221d38;
+  --sl-color-gray-1: #221d38;
+  --sl-color-gray-2: #56506a;
+  --sl-color-gray-3: #6f6984;
+  --sl-color-gray-4: #a39eb3;
+  --sl-color-gray-5: #dcd8d1;
+  --sl-color-gray-6: #f4f1ea;
+  --sl-color-gray-7: #faf8f1;
+  --sl-color-black: #fffdf7;
   --sl-color-bg: #fffdf7;
-  --sl-color-bg-nav: #ffffff;
-  --sl-color-bg-sidebar: #fff9ec;
+  --sl-color-bg-nav: #fffdf7;
+  --sl-color-bg-sidebar: #faf8f1;
+  --sl-color-hairline-light: #eae6de;
+  --sl-color-hairline: #eae6de;
+  --sl-color-hairline-shade: #eae6de;
 
-  --dt-1: #7c3aed;
-  --dt-2: #ea580c;
-  --dt-3: #059669;
-  --dt-4: #db2777;
-  --dt-5: #2563eb;
-  --dt-6: #ca8a04;
-  --dt-star: #f59e0b;
-  --dt-ok: #059669;
-  --dt-ok-bg: #ecfdf5;
-  --dt-err: #e11d48;
-  --dt-err-bg: #fff1f2;
+  --sl-color-accent-low: #f3eefc;
+  --sl-color-accent: #6d28d9;
+  --sl-color-accent-high: #4c1d95;
+
   --dt-card: #ffffff;
-  --dt-card-border: #ece6f8;
-  --dt-shadow: 0 6px 0 rgba(124, 58, 237, 0.12);
+  --dt-raised: #f4f1ea;
+  --dt-obrane: #ffffff;
+  --dt-line: #eae6de;
+  --dt-line-2: #c9c4bb;
+
+  --dt-accent: #6d28d9;
+  --dt-accent-hover: #5b21b6;
+  --dt-tint: #f3eefc;
+
+  --dt-ok: #147339;
+  --dt-ok-bg: #eef8f0;
+  --dt-err: #c0302a;
+  --dt-err-bg: #fdf1ef;
+  --dt-warn: #96600a;
+  --dt-star: #e59a0c;
+
+  --dt-arkush: #ffffff;
+  --dt-klityna: #e3eaf6;
+  --dt-pole: #eda49e;
+  --dt-derevo: #d19a52;
+
+  --dt-tin: 0 1px 2px rgba(34, 29, 56, 0.05);
+  --dt-tin-arkusha: 0 1px 2px rgba(34, 29, 56, 0.06), 0 12px 28px -12px rgba(34, 29, 56, 0.12);
 }
+
+/* ===== Текст ===== */
 
 /* Трохи більший текст — дітям так легше читати. */
 .sl-markdown-content {
   font-size: 1.0625rem;
-  line-height: 1.7;
+  line-height: 1.75rem;
+}
+
+:root {
+  --sl-text-h2: 1.625rem;
+  --sl-text-h3: 1.25rem;
+  --sl-text-h4: 1.125rem;
+  --sl-line-height-headings: 1.25;
+}
+@media (min-width: 50rem) {
+  :root {
+    --sl-text-h1: 2.25rem;
+    --sl-text-h2: 1.75rem;
+    --sl-text-h3: 1.375rem;
+    --sl-text-h4: 1.125rem;
+  }
 }
 
 .sl-markdown-content h2 {
-  display: inline-block;
-  padding-bottom: 0.15em;
-  background: linear-gradient(90deg, var(--dt-1), var(--dt-4)) left bottom / 100% 0.18em no-repeat;
   /* «Перпендикулярність» у заголовку розділу має вміщатися і на екрані 320 px. */
   font-size: min(var(--sl-text-h2), 8.1vw);
 }
+/* Starlight загортає заголовок разом із посиланням на нього, тож відступ — в обгортки. */
+.sl-markdown-content :not(.sl-heading-wrapper) + .level-h2 {
+  margin-top: 3.5rem;
+}
+.sl-markdown-content :not(.sl-heading-wrapper) + .level-h3 {
+  margin-top: 2.5rem;
+}
+.sl-markdown-content .sl-anchor-link {
+  color: var(--sl-color-gray-3);
+}
+/* На телефоні посилання видно було б завжди, біля кожного заголовка. */
+@media (hover: none) {
+  .sl-markdown-content .sl-anchor-link {
+    display: none;
+  }
+  .sl-markdown-content .sl-heading-wrapper > :first-child:not([hidden]) {
+    padding-inline-end: 0;
+  }
+}
+:where(.sl-markdown-content) :where(ul, ol):not(:where(.not-content, .not-content *)) {
+  padding-inline-start: 1.5rem;
+}
+:where(.sl-markdown-content) :where(li):not(:where(.not-content *))::marker {
+  color: var(--sl-color-gray-3);
+  font-variant-numeric: tabular-nums;
+}
 
 h1#_top {
-  font-weight: 800;
+  font-weight: 600;
+  line-height: 1.15;
   /* Найдовше слово («Перпендикулярність») вміщується в рядок: інакше на телефоні воно рвалося посередині. */
   font-size: min(var(--sl-text-h1), calc((100vw - 2rem) / (0.6 * var(--naidovshe, 1))));
 }
 
-/* Кнопки й поля — великі та круглі. */
-.sl-link-button,
-.sl-markdown-content details:not(:where(.not-content *)),
-.sl-markdown-content .starlight-aside,
-.sl-markdown-content table:not(:where(.not-content *)) {
-  border-radius: var(--dt-radius);
+/* Жирнішого за 600 на сайті немає. Без цього рядка браузер сам робить <b> і <th> вагою 700. */
+:where(b, strong, th) {
+  font-weight: 600;
+}
+.sl-markdown-content :is(strong, b):not(:where(.not-content *)) {
+  font-weight: 600;
 }
 
-.sl-link-button {
-  font-weight: 700;
+/* Перемикання теми й кольори при наведенні — коротко й однією кривою. */
+a,
+button,
+summary {
+  transition:
+    color 0.15s var(--dt-krutist),
+    background-color 0.15s var(--dt-krutist),
+    border-color 0.15s var(--dt-krutist);
 }
+
+:focus-visible {
+  outline: 2px solid var(--sl-color-accent);
+  outline-offset: 2px;
+}
+
+/* ===== Кнопки: головна, звичайна й тиха ===== */
+
+.kn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding: 0.5rem 1.25rem;
+  border: 1px solid transparent;
+  border-radius: var(--dt-r);
+  font: inherit;
+  font-weight: 600;
+  font-size: 1rem;
+  line-height: 1.5rem;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    color 0.15s var(--dt-krutist),
+    background-color 0.15s var(--dt-krutist),
+    border-color 0.15s var(--dt-krutist),
+    transform 0.12s var(--dt-krutist);
+}
+.kn:active:not(:disabled) {
+  transform: scale(0.98);
+}
+.kn:disabled {
+  cursor: default;
+}
+.kn.kn-holovna {
+  background-color: var(--dt-accent);
+  border-color: transparent;
+  color: var(--dt-on-accent);
+}
+.kn.kn-holovna:hover:not(:disabled) {
+  background-color: var(--dt-accent-hover);
+  color: var(--dt-on-accent);
+}
+.kn.kn-holovna:disabled {
+  background-color: var(--dt-raised);
+  color: var(--sl-color-gray-3);
+}
+.kn.kn-zvychaina {
+  background-color: var(--dt-card);
+  border-color: var(--dt-line-2);
+  color: var(--sl-color-white);
+}
+.kn.kn-zvychaina:hover:not(:disabled) {
+  background-color: var(--dt-raised);
+  color: var(--sl-color-white);
+}
+.kn.kn-zvychaina:disabled {
+  border-color: var(--dt-line);
+  color: var(--sl-color-gray-3);
+}
+/* Кнопка, яку вмикають і вимикають: клас у «Прогалинах», вид загадок. */
+.kn.kn-zvychaina[aria-pressed='true'],
+.kn.kn-zvychaina[aria-pressed='true']:hover:not(:disabled) {
+  border-color: var(--sl-color-accent);
+  background-color: var(--dt-tint);
+}
+.kn.kn-tykha {
+  padding-inline: 0.5rem;
+  background: none;
+  color: var(--sl-color-gray-2);
+  font-weight: 500;
+  text-align: start;
+}
+.kn.kn-tykha:hover:not(:disabled) {
+  color: var(--sl-color-white);
+}
+.kn.kn-tykha:disabled {
+  color: var(--sl-color-gray-3);
+}
+
+/* Перемикач з кількох варіантів («Легко — Середньо — Складно»): одна смужка, обране лежить на ній білою плиткою. */
+.peremykach {
+  display: inline-flex;
+  max-width: 100%;
+  padding: 0.25rem;
+  border-radius: var(--dt-r);
+  background: var(--dt-raised);
+}
+.peremykach > button {
+  min-height: 2.5rem;
+  padding: 0.25rem 1.25rem;
+  border: 1px solid transparent;
+  border-radius: var(--dt-r-s);
+  background: none;
+  color: var(--sl-color-gray-2);
+  font: inherit;
+  font-weight: 500;
+  line-height: 1.25rem;
+  cursor: pointer;
+}
+.peremykach > button:hover {
+  color: var(--sl-color-white);
+}
+.peremykach > button[aria-pressed='true'] {
+  border-color: var(--dt-line-2);
+  background: var(--dt-obrane);
+  color: var(--sl-color-white);
+  font-weight: 600;
+}
+@media (max-width: 36rem) {
+  .peremykach {
+    display: grid;
+    grid-auto-columns: 1fr;
+    grid-auto-flow: column;
+  }
+  .peremykach > button {
+    padding-inline: 0.25rem;
+  }
+}
+
+/* ===== Блоки в тексті теми ===== */
 
 .sl-markdown-content .starlight-aside {
-  border-inline-start-width: 0.35rem;
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--dt-line);
+  border-radius: var(--dt-r-kartka);
+  background-color: var(--dt-raised);
+}
+.starlight-aside {
+  --sl-color-asides-text-accent: var(--sl-color-white);
+}
+/* Не flex: інакше формула в назві стає окремим стовпчиком з чужими відступами. */
+.starlight-aside__title {
+  display: block;
+  position: relative;
+  padding-inline-start: 1.625rem;
+  font-size: 1.0625rem;
+  font-weight: 600;
+  line-height: 1.5rem;
+}
+.starlight-aside__icon {
+  position: absolute;
+  inset-block-start: 0.1875rem;
+  inset-inline-start: 0;
+  color: var(--sl-color-gray-3);
+}
+.starlight-aside__content a {
+  color: var(--sl-color-text-accent);
+}
+/* «Не плутай» — це помилка, підкреслена червоною ручкою. */
+.sl-markdown-content .starlight-aside--caution,
+.sl-markdown-content .starlight-aside--danger {
+  border-color: transparent;
+  background-color: var(--dt-err-bg);
+}
+.starlight-aside--caution .starlight-aside__icon,
+.starlight-aside--danger .starlight-aside__icon {
+  color: var(--dt-err);
 }
 
 /* «Відповіді» та інші сховані блоки — як картка, яку можна відкрити. */
 .sl-markdown-content details:not(:where(.not-content *)) {
-  padding: 0.75rem 1rem;
-  border: 2px dashed var(--dt-card-border);
+  padding: 0.75rem 1.25rem;
+  border: 1px solid var(--dt-line);
+  border-radius: var(--dt-r-kartka);
   background: var(--dt-card);
 }
-
 .sl-markdown-content details:not(:where(.not-content *)) > summary {
   cursor: pointer;
-  font-weight: 700;
+  font-weight: 600;
+  color: var(--sl-color-white);
+}
+.sl-markdown-content details:not(:where(.not-content *)) > summary::marker {
+  color: var(--sl-color-gray-3);
+}
+
+.sl-markdown-content :is(th, td):not(:where(.not-content *)) {
+  border-bottom-color: var(--dt-line);
+}
+.sl-markdown-content th:not(:where(.not-content *)) {
+  color: var(--sl-color-gray-2);
+  font-weight: 600;
+}
+
+.sl-markdown-content hr:not(:where(.not-content *)) {
+  border-bottom-color: var(--dt-line);
+}
+
+/* ===== Рядок, який розгортається: розділи на сторінці класу, класи на сторінці «Тренажер» ===== */
+
+.rozkryt {
+  margin: 0;
+  border-top: 1px solid var(--dt-line);
+}
+.rozkryt:last-child {
+  border-bottom: 1px solid var(--dt-line);
+}
+.rozkryt > summary {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 4rem;
+  padding: 0.75rem 0;
+  line-height: 1.5rem;
+  cursor: pointer;
+  list-style: none;
+}
+.rozkryt > summary::-webkit-details-marker {
+  display: none;
+}
+.rozkryt-nazva {
+  flex: 1;
+  min-width: 0;
+  color: var(--sl-color-white);
+  font-size: 1.125rem;
+  font-weight: 600;
+  transition: color 0.15s var(--dt-krutist);
+}
+.rozkryt > summary:hover .rozkryt-nazva {
+  color: var(--sl-color-text-accent);
+}
+.rozkryt-kilkist {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  color: var(--sl-color-gray-3);
+  font-size: 0.9375rem;
+  font-variant-numeric: tabular-nums;
+}
+.rozkryt > summary > .ik {
+  color: var(--sl-color-gray-3);
+  transition: transform 0.2s var(--dt-krutist);
+}
+.rozkryt[open] > summary > .ik {
+  transform: rotate(180deg);
+}
+@media (max-width: 36rem) {
+  .rozkryt-kilkist {
+    flex-direction: column;
+    align-items: end;
+    gap: 0;
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+  }
+}
+
+/* ===== Шапка, меню, зміст ===== */
+
+/* Мітка «повторення» біля шпаргалки. */
+.sl-badge.sl-badge {
+  border-color: transparent;
+  border-radius: var(--dt-r-s);
+  background: var(--dt-raised);
+  color: var(--sl-color-gray-2);
+  font-family: inherit;
+  font-weight: 500;
+  overflow-wrap: normal;
+}
+starlight-theme-select label {
+  --sl-label-icon-size: 1.125rem;
+  --sl-caret-size: 1rem;
+}
+
+.site-title img {
+  height: 2.25rem;
+  width: auto;
+}
+.site-title.site-title {
+  gap: 0.75rem;
+  font-size: 1.125rem;
+  font-weight: 600;
+  color: var(--sl-color-white);
+}
+/* Вузький телефон: назва, пошук і «Теми» мають стати в один рядок. */
+@media (max-width: 22.5rem) {
+  .site-title.site-title {
+    gap: 0.375rem;
+    font-size: 1.0625rem;
+  }
+}
+
+#starlight__sidebar .sidebar-content {
+  padding-top: 1.25rem;
+}
+#starlight__sidebar .top-level > li + li {
+  margin-top: 0.125rem;
+}
+#starlight__sidebar :is(a, summary) {
+  display: flex;
+  align-items: center;
+  min-height: 2.25rem;
+  padding: 0.375rem 0.625rem;
+  border-radius: var(--dt-r-s);
+  font-size: 0.9375rem;
+  font-weight: 400;
+  line-height: 1.25rem;
+  color: var(--sl-color-gray-2);
+}
+#starlight__sidebar summary .large {
+  font-size: inherit;
+  font-weight: 500;
+  color: inherit;
+}
+#starlight__sidebar :is(a, summary):hover {
+  background-color: var(--dt-raised);
+  color: var(--sl-color-white);
+}
+#starlight__sidebar a[aria-current='page'] {
+  background-color: var(--dt-raised);
+  box-shadow: inset 0 0 0 1px var(--dt-line);
+  font-weight: 600;
+  color: var(--sl-color-white);
+}
+#starlight__sidebar ul ul li {
+  margin-inline-start: 1rem;
+  padding-inline-start: 0.375rem;
+  border-inline-start-color: var(--dt-line);
+}
+#starlight__sidebar .caret {
+  color: var(--sl-color-gray-3);
+  font-size: 1.125rem;
+}
+/* Підпис свого класу («5 клас: усі теми») відділений від загальних пунктів. */
+#starlight__sidebar .top-level > li:has(> a[data-mii-klas]) {
+  margin-top: 1.25rem;
+}
+#starlight__sidebar .top-level > li:has(> a[data-mii-klas]) > a {
+  font-weight: 600;
+  color: var(--sl-color-white);
+}
+/* «Інші класи», а за ними малюнки до задач і поради — окремою групою. */
+#starlight__sidebar .top-level > li:has(> details a[data-inshyi]) {
+  margin-top: 1.25rem;
+}
+
+/* «На цій сторінці». */
+.right-sidebar-panel h2 {
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.right-sidebar-panel a {
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  color: var(--sl-color-gray-3);
+}
+.right-sidebar-panel a[aria-current='true'],
+.right-sidebar-panel a[aria-current='true']:hover {
+  font-weight: 600;
   color: var(--sl-color-text-accent);
 }
 
-/* Логотип-сова в заголовку сайту. */
-.site-title img {
-  height: 2.4rem;
-  width: auto;
+/* «Попередня» і «Далі» внизу теми. */
+.pagination-links a {
+  gap: 0.75rem;
+  padding: 1rem 1.25rem;
+  border-color: var(--dt-line);
+  border-radius: var(--dt-r-kartka);
+  background-color: var(--dt-card);
+  box-shadow: var(--dt-tin);
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+}
+.pagination-links a:hover {
+  border-color: var(--dt-line-2);
+}
+.pagination-links .link-title {
+  display: inline-block;
+  margin-top: 0.25rem;
+  font-size: 1.0625rem;
+  font-weight: 600;
+  line-height: 1.5rem;
+}
+.pagination-links a > svg {
+  color: var(--sl-color-gray-3);
 }
 
-.site-title {
-  font-weight: 800;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .sl-link-button {
-    transition: transform 0.15s ease;
-  }
-  .sl-link-button:hover {
-    transform: translateY(-2px) scale(1.03);
-  }
-}
-
-/* Головна: привітання невисоке, щоб класи було видно без гортання. */
 @media (min-width: 50rem) {
-  .hero {
-    grid-template-columns: 1fr 13rem;
-    padding-block: 1.5rem 0.5rem;
+  site-search button[data-open-modal] {
+    border-color: var(--dt-line-2);
+    border-radius: var(--dt-r);
+    background-color: var(--dt-card);
+    color: var(--sl-color-gray-3);
   }
-  .hero h1 {
-    font-size: 2.75rem;
+  site-search button[data-open-modal]:hover {
+    border-color: var(--sl-color-gray-3);
+    color: var(--sl-color-white);
   }
 }
 
@@ -141,7 +592,7 @@ h1#_top {
 
 /* Місце під велику кнопку «Теми» в шапці (див. components/starlight/MobileMenuToggle). */
 :root {
-  --sl-menu-button-size: 7.25rem;
+  --sl-menu-button-size: 6.25rem;
 }
 
 /* Смужки «На цій сторінці» на телефоні немає, тож і місце під неї не потрібне. */
@@ -156,13 +607,13 @@ h1#_top {
 .katex-display {
   overflow-x: auto;
   overflow-y: hidden;
-  padding-block: 0.15rem;
+  padding-block: 0.125rem;
 }
 .katex-display > .katex > .katex-html {
   white-space: normal;
 }
 .katex-display > .katex > .katex-html .katex-base {
-  margin-block: 0.2rem;
+  margin-block: 0.25rem;
 }
 
 /* Starlight обмежує всі svg у тексті (max-width: 100%, height: auto). Стрілки KaTeX (\vec, \overrightarrow) —
@@ -173,57 +624,34 @@ h1#_top {
 }
 
 @media (max-width: 50rem) {
-  /* Великі кнопки у меню — легше влучити пальцем. */
-  #starlight__sidebar a,
-  #starlight__sidebar summary {
+  /* Великі рядки в меню — легше влучити пальцем. */
+  #starlight__sidebar :is(a, summary) {
     min-height: 2.75rem;
-  }
-  #starlight__sidebar a {
-    padding-block: 0.65rem;
+    font-size: 1rem;
   }
 
   /* Таблиці щільніші, щоб частіше влазили в ширину екрана. */
   .sl-markdown-content table:not(:where(.not-content *)) {
-    font-size: 0.95rem;
+    font-size: 0.9375rem;
   }
   .sl-markdown-content table:not(:where(.not-content *)) :is(th, td) {
-    padding-block: 0.4rem;
+    padding-block: 0.375rem;
   }
   .sl-markdown-content table:not(:where(.not-content *)) :is(th, td):not(:first-child) {
-    padding-inline-start: 0.6rem;
+    padding-inline-start: 0.625rem;
   }
   .sl-markdown-content table:not(:where(.not-content *)) :is(th, td):not(:last-child) {
-    padding-inline-end: 0.6rem;
+    padding-inline-end: 0.625rem;
+  }
+
+  .sl-markdown-content .starlight-aside,
+  .sl-markdown-content details:not(:where(.not-content *)) {
+    padding-inline: 1rem;
   }
 
   /* Ілюстрації — на всю ширину, без зайвих полів. */
   .ill {
-    padding: 0.75rem 0.6rem;
-  }
-
-  /* Головна: сова маленька й поруч із привітанням, щоб усі класи було видно без гортання. */
-  .hero {
-    grid-template-columns: 5.5rem 1fr;
-    gap: 0.9rem;
-    padding-block: 0.5rem 0;
-  }
-  .hero > img {
-    width: 100%;
-  }
-  .hero .stack,
-  .hero .copy {
-    align-items: flex-start;
-    text-align: start;
-  }
-  .hero .copy {
-    gap: 0.4rem;
-  }
-  .hero h1 {
-    font-size: 1.5rem;
-  }
-  .hero .tagline {
-    font-size: 1rem;
-    line-height: 1.4;
+    padding: 0.75rem 0.5rem;
   }
 }
 
@@ -248,4 +676,56 @@ h1#_top {
 /* У таблицях короткі формули не розриваємо — краще посунути таблицю пальцем. */
 .sl-markdown-content :is(td, th) .katex {
   white-space: nowrap;
+}
+
+/* ===== Зошитовий аркуш =====
+   Папір у клітинку з червоним полем праворуч. На ньому лежить головне: гірка цукерок на головній і правило в темі.
+   Більше ніде: якби так виглядала кожна картка, нічого б не виділялося. --kl — розмір клітинки, --pole — ширина поля. */
+.arkush {
+  --kl: 1.25rem;
+  --pole: 2rem;
+  background-color: var(--dt-arkush);
+  background-image:
+    linear-gradient(270deg, transparent var(--pole), var(--dt-pole) var(--pole) calc(var(--pole) + 1px), transparent calc(var(--pole) + 1px)),
+    linear-gradient(var(--dt-klityna) 1px, transparent 1px), linear-gradient(90deg, var(--dt-klityna) 1px, transparent 1px);
+  background-size:
+    100% 100%,
+    var(--kl) var(--kl),
+    var(--kl) var(--kl);
+  background-position:
+    0 0,
+    -1px -1px,
+    -1px -1px;
+  border-radius: 0.25rem;
+  box-shadow:
+    0 0 0 1px var(--dt-line),
+    var(--dt-tin-arkusha);
+}
+@media (max-width: 50rem) {
+  .arkush {
+    --pole: 1.25rem;
+  }
+}
+
+/* ===== Головна ===== */
+
+[data-has-hero] .sl-markdown-content > .level-h2 {
+  margin-top: 5rem;
+}
+/* «На сьогодні»: головоломка й загадка поруч. */
+.siohodni {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: 1.5rem;
+  margin-top: 1.5rem;
+}
+@media (max-width: 50rem) {
+  [data-has-hero] .sl-markdown-content > .level-h2 {
+    margin-top: 3.5rem;
+  }
+  .siohodni {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+    margin-top: 1rem;
+  }
 }

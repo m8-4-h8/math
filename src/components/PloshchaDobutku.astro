@@ -45,7 +45,7 @@ const H = top + a.length * chh + 10;
 <figure class="ill not-content pdob">
   <div class="ill-scroll">
     <svg viewBox={`0 0 ${W} ${H}`} width={W} height={H} role="img" aria-label={`${zavdannia} = ${vsiDobutky}${podibni ? ` = ${rezultat}` : ''}`}>
-      <g font-weight="700" text-anchor="middle" dominant-baseline="central">
+      <g font-weight="600" text-anchor="middle" dominant-baseline="central">
         {b.map((q, j) => <text x={lw + j * cw + cw / 2} y={top / 2} font-size="16" fill="var(--ill-ink)">{okremo(q)}</text>)}
         {a.map((p, i) => <text x={lw / 2} y={top + i * chh + chh / 2} font-size="16" fill="var(--ill-ink)">{okremo(p)}</text>)}
         {

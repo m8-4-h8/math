@@ -29,7 +29,7 @@ const { nytka, kut } = opysNytky(x);
     <span>Намотай радіусів:</span>
     {
       KNOPKY.map(([t, v]) => (
-        <button type="button" data-v={v}>
+        <button type="button" class="kn kn-zvychaina" data-v={v}>
           {t}
         </button>
       ))
@@ -81,7 +81,7 @@ const { nytka, kut } = opysNytky(x);
     flex-wrap: wrap;
     align-items: center;
     justify-content: center;
-    gap: 0.2rem 0.9rem;
+    gap: 0.25rem 1rem;
     margin: 0.5rem 0 0;
     font-weight: 600;
   }
@@ -96,7 +96,7 @@ const { nytka, kut } = opysNytky(x);
     flex-wrap: wrap;
     align-items: center;
     justify-content: center;
-    gap: 0.45rem;
+    gap: 0.5rem;
     margin-top: 0.25rem;
   }
   .nnk-knopky span {
@@ -106,20 +106,7 @@ const { nytka, kut } = opysNytky(x);
   }
   .nnk-knopky button {
     min-width: 2.75rem;
-    min-height: 2.75rem;
-    margin: 0;
-    padding: 0.3rem 0.6rem;
-    border: 2px solid var(--ill-line);
-    border-radius: 0.6rem;
-    background: transparent;
-    color: var(--ill-ink);
-    font: inherit;
-    font-size: var(--sl-text-base);
-    font-weight: 700;
-    cursor: pointer;
-  }
-  .nnk-knopky button:hover {
-    border-color: var(--ill-4);
+    padding-inline: 0.625rem;
   }
   @media print {
     .nnk-povzunok,

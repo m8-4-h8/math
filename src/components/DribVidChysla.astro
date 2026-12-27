@@ -41,7 +41,7 @@ const label = obernena
         stroke={obernena ? 'var(--ill-4)' : 'var(--ill-line)'}
         stroke-width="1.5"
       />
-      <text x={W / 2} y="12" text-anchor="middle" font-size="13" font-weight="700" fill={obernena ? 'var(--ill-4)' : 'var(--ill-ink)'}>
+      <text x={W / 2} y="12" text-anchor="middle" font-size="13" font-weight="600" fill={obernena ? 'var(--ill-4)' : 'var(--ill-ink)'}>
         {obernena ? '? — ціле' : `${fmt(tsile)} — ціле`}
       </text>
       {
@@ -53,7 +53,7 @@ const label = obernena
               stroke={color}
               stroke-width="1.5"
             />
-            <text x={pad + (n * cellW) / 2} y={top + barH + 32} text-anchor="middle" font-size="13" font-weight="700" fill="var(--ill-ink)">
+            <text x={pad + (n * cellW) / 2} y={top + barH + 32} text-anchor="middle" font-size="13" font-weight="600" fill="var(--ill-ink)">
               {n} {chastyn(n)} = {fmt(vidpovid)}
             </text>
           </g>
@@ -78,7 +78,7 @@ const label = obernena
               text-anchor="middle"
               dominant-baseline="central"
               font-size="14"
-              font-weight="700"
+              font-weight="600"
               fill="var(--ill-ink)"
             >
               {fmt(chastyna)}

@@ -76,7 +76,7 @@ export function nazvaVektora(x: number, y: number, t: string, kolir: string, roz
   for (const sh of shmatky) {
     const xc = x0 + sh.shyryna / 2;
     const kursyv = sh.vektor && /^[a-z]$/.test(sh.tekst) ? ' font-style="italic"' : '';
-    s += `<text x="${r1(xc)}" y="${r1(y + rozmir * 0.35)}" text-anchor="middle" font-size="${rozmir}" font-weight="700"${kursyv} fill="${kolir}" ${HALO} xml:space="preserve">${sh.tekst}</text>`;
+    s += `<text x="${r1(xc)}" y="${r1(y + rozmir * 0.35)}" text-anchor="middle" font-size="${rozmir}" font-weight="600"${kursyv} fill="${kolir}" ${HALO} xml:space="preserve">${sh.tekst}</text>`;
     if (sh.vektor) {
       const [l, p] = [x0 + 1, x0 + sh.shyryna - 3];
       s +=
@@ -109,7 +109,7 @@ function duhaKuta(o: [number, number], p: [number, number], q: [number, number],
     const b = [u[0] + w[0], u[1] + w[1]];
     const d = Math.hypot(b[0], b[1]) || 1;
     const v = priamyi ? 26 : 32;
-    s += `<text x="${r1(o[0] + (b[0] / d) * v)}" y="${r1(o[1] + (b[1] / d) * v + 5)}" text-anchor="middle" font-size="14" font-weight="700" font-style="italic" fill="${kolir}" ${HALO}>${pidpys}</text>`;
+    s += `<text x="${r1(o[0] + (b[0] / d) * v)}" y="${r1(o[1] + (b[1] / d) * v + 5)}" text-anchor="middle" font-size="14" font-weight="600" font-style="italic" fill="${kolir}" ${HALO}>${pidpys}</text>`;
   }
   return s;
 }
@@ -138,7 +138,7 @@ export function vektoryVmist(vektory: Vektor[], osi = false, duhy: Duha[] = []) 
       s += `<line x1="${r1(X(x1))}" y1="${r1(Y(y1))}" x2="${r1(X(x2))}" y2="${r1(Y(y1))}" stroke="var(--ill-1)" stroke-width="2.4" stroke-dasharray="6 4"/>`;
       s += `<line x1="${r1(X(x2))}" y1="${r1(Y(y1))}" x2="${r1(X(x2))}" y2="${r1(Y(y2))}" stroke="var(--ill-2)" stroke-width="2.4" stroke-dasharray="6 4"/>`;
       const t = (xx: number, yy: number, tx: string, k: string, yakir = 'middle') =>
-        `<text x="${r1(xx)}" y="${r1(yy)}" text-anchor="${yakir}" font-size="13" font-weight="700" fill="${k}" ${HALO}>${tx}</text>`;
+        `<text x="${r1(xx)}" y="${r1(yy)}" text-anchor="${yakir}" font-size="13" font-weight="600" fill="${k}" ${HALO}>${tx}</text>`;
       s += t((X(x1) + X(x2)) / 2, Y(y1) + (y2 > y1 ? 17 : -8), minus(x2 - x1), 'var(--ill-1)');
       s += t(X(x2) + (x2 > x1 ? 7 : -7), (Y(y1) + Y(y2)) / 2 + 4, minus(y2 - y1), 'var(--ill-2)', x2 > x1 ? 'start' : 'end');
     }
@@ -152,7 +152,7 @@ export function vektoryVmist(vektory: Vektor[], osi = false, duhy: Duha[] = []) 
     if (vk.nazva) s += nazvaVektora(X(x1) + (X(x2) - X(x1)) * t + uy * vidstup, Y(y1) + (Y(y2) - Y(y1)) * t - ux * vidstup, vk.nazva, kolir);
     if (vk.tochky) {
       const pidpys = (x: number, y: number, t: string) =>
-        `<text x="${r1(x)}" y="${r1(y + 5)}" text-anchor="middle" font-size="14" font-weight="700" fill="var(--ill-ink)" ${HALO}>${t}</text>`;
+        `<text x="${r1(x)}" y="${r1(y + 5)}" text-anchor="middle" font-size="14" font-weight="600" fill="var(--ill-ink)" ${HALO}>${t}</text>`;
       s += pidpys(X(x1) - ux * 13, Y(y1) - uy * 13, vk.tochky[0]);
       s += pidpys(X(x2) + ux * 15, Y(y2) + uy * 15, vk.tochky[1]);
     }

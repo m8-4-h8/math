@@ -4,6 +4,7 @@
 // Без кнопки звуку немає, він сам змовкає через 15 секунд. Малюнок рахує src/trenazhery/sumaVDobutok.ts.
 //   <Byttia riznytsia={2} pidpys="Послаблюй другу струну, доки биття не зникне" />
 import { byttia, opysByttia } from '../trenazhery/sumaVDobutok.ts';
+import Ikona from './Ikona.astro';
 
 interface Props {
   /** На скільки коливань за секунду друга струна частіша: від 0 до 4. */
@@ -17,7 +18,7 @@ const o = opysByttia(riznytsia);
 <figure class="ill not-content btt" data-btt>
   <div class="ill-scroll" set:html={byttia(riznytsia, 'Одна секунда звуку: коливання двох струн окремо і їхня сума, висота якої то росте, то спадає')} />
   <div class="btt-keruvannia">
-    <button type="button" data-hraty>▶ Послухати</button>
+    <button type="button" class="kn kn-zvychaina" data-hraty><Ikona nazva="hraty" /><span>Послухати</span></button>
     <label>
       <span>Друга струна частіша на <b><output data-r>{riznytsia}</output></b></span>
       <input type="range" min="0" max="4" step="1" value={riznytsia} aria-label="На скільки коливань за секунду частіша друга струна" />
@@ -32,11 +33,16 @@ const o = opysByttia(riznytsia);
 
 <script>
   import { byttia, NOTA, opysByttia } from '../trenazhery/sumaVDobutok.ts';
+  import { ikonkaEl } from '../ikonky.ts';
   import { nerozryvno } from '../scripts/nerozryvno.ts';
 
   for (const fig of document.querySelectorAll<HTMLElement>('figure[data-btt]')) {
     const povzunok = fig.querySelector<HTMLInputElement>('input[type=range]')!;
     const knopka = fig.querySelector<HTMLButtonElement>('[data-hraty]')!;
+    const hraie = (tak: boolean) => {
+      knopka.querySelector('span')!.textContent = tak ? 'Зупинити' : 'Послухати';
+      knopka.firstElementChild!.replaceWith(ikonkaEl(tak ? 'pauza' : 'hraty'));
+    };
     let zvuk: { ctx: AudioContext; druha: OscillatorNode; stop: () => void } | undefined;
 
     const onovyty = () => {
@@ -65,12 +71,12 @@ const o = opysByttia(riznytsia);
       });
       const stop = () => {
         zvuk = undefined;
-        knopka.textContent = '▶ Послухати';
+        hraie(false);
         ctx.close();
       };
       persha.onended = () => zvuk && stop();
       zvuk = { ctx, druha, stop };
-      knopka.textContent = '■ Зупинити';
+      hraie(true);
     };
     povzunok.addEventListener('input', onovyty);
     if ('AudioContext' in window) knopka.addEventListener('click', () => (zvuk ? zvuk.stop() : zihraty()));
@@ -82,7 +88,7 @@ const o = opysByttia(riznytsia);
 </script>
 
 <style>
-  .btt :global(svg) {
+  .btt :global(svg:not(.ik)) {
     display: block;
     width: 100%;
     max-width: 34rem;
@@ -94,21 +100,11 @@ const o = opysByttia(riznytsia);
     flex-wrap: wrap;
     align-items: center;
     justify-content: center;
-    gap: 0.5rem 1.2rem;
-    margin-top: 0.4rem;
+    gap: 0.5rem 1.25rem;
+    margin-top: 0.5rem;
   }
   .btt-keruvannia button {
-    min-width: 8.6rem;
-    min-height: 2.75rem;
-    margin: 0;
-    padding: 0.2rem 0.9rem;
-    border: 2px solid var(--ill-line);
-    border-radius: 0.6rem;
-    background: transparent;
-    color: var(--ill-ink);
-    font: inherit;
-    font-weight: 700;
-    cursor: pointer;
+    min-width: 8.75rem;
   }
   .btt-keruvannia label {
     display: grid;
@@ -126,14 +122,14 @@ const o = opysByttia(riznytsia);
   .btt-opys {
     display: grid;
     justify-items: center;
-    gap: 0.1rem;
-    margin-top: 0.3rem;
+    gap: 0.125rem;
+    margin-top: 0.25rem;
     font-size: var(--sl-text-base);
     text-align: center;
     line-height: 1.5;
   }
   .btt-opys span {
-    font-weight: 700;
+    font-weight: 600;
   }
   .c4 {
     color: var(--ill-4);

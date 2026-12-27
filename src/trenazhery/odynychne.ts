@@ -17,7 +17,7 @@ const HALO = 'stroke="var(--ill-paper)" stroke-width="4" paint-order="stroke" st
 
 type Yakir = 'start' | 'middle' | 'end';
 const napys = (x: number, y: number, t: string, o: { kolir?: string; yakir?: Yakir; rozmir?: number; zhyrnyi?: boolean; kursyv?: boolean } = {}) =>
-  `<text x="${r1(x)}" y="${r1(y)}" text-anchor="${o.yakir ?? 'middle'}" font-size="${o.rozmir ?? 13}"${o.zhyrnyi === false ? '' : ' font-weight="700"'}${
+  `<text x="${r1(x)}" y="${r1(y)}" text-anchor="${o.yakir ?? 'middle'}" font-size="${o.rozmir ?? 13}"${o.zhyrnyi === false ? '' : ' font-weight="600"'}${
     o.kursyv ? ' font-style="italic"' : ''
   } fill="${o.kolir ?? 'var(--ill-ink)'}" ${HALO}>${t}</text>`;
 const liniia = (x1: number, y1: number, x2: number, y2: number, kolir: string, tovshch: number, dash = '') =>
@@ -510,6 +510,20 @@ export function zvedenniaNaKoli(k: KutZvedennia, a: number, opys: string): strin
   return svg(H, opys, s);
 }
 
+/** Голова коня анфас, приблизно 40 × 60, із серединою в точці (x, y). */
+function holovaKonia(x: number, y: number): string {
+  const mast = 'var(--dt-derevo)';
+  const temna = 'color-mix(in srgb, var(--dt-derevo), #000 68%)';
+  const svitla = 'color-mix(in srgb, var(--dt-derevo), #fff 60%)';
+  const oboje = (f: (b: number) => string) => f(-1) + f(1);
+  const vukha = oboje((b) => `<path d="M ${b * 6} -20 L ${b * 14} -34 Q ${b * 19} -24 ${b * 15} -14 z" fill="${mast}"/>`);
+  const holova = `<path d="M -17 -14 Q -16 -25 0 -25 Q 16 -25 17 -14 Q 17 2 11 14 L 11 22 Q 10 31 0 31 Q -10 31 -11 22 L -11 14 Q -17 2 -17 -14 z" fill="${mast}"/>`;
+  const chubchyk = `<path d="M -7 -27 Q 0 -33 7 -27 Q 6 -14 1 -6 Q -5 -14 -7 -27 z" fill="${temna}"/>`;
+  const morda = `<path d="M -11 17 Q 0 11 11 17 L 11 22 Q 10 31 0 31 Q -10 31 -11 22 z" fill="${svitla}"/>`;
+  const ochiINizdri = oboje((b) => kruzhok(b * 10.5, -6, 2.6, temna) + kruzhok(b * 4.5, 23, 1.7, temna));
+  return `<g transform="translate(${x} ${y})">${vukha}${holova}${chubchyk}${morda}${ochiINizdri}</g>`;
+}
+
 /** Підказка до формул зведення: кінь киває вздовж вертикальної осі («так» — назва змінюється) і хитає головою вздовж горизонтальної («ні»). */
 export function kyvok(): string {
   const cy = 118;
@@ -518,7 +532,7 @@ export function kyvok(): string {
   let s = `<circle cx="${CX}" cy="${cy}" r="84" fill="none" stroke="var(--ill-grid)" stroke-width="2"/>`;
   s += liniia(CX, 36, CX, 84, tak, 4) + liniia(CX, 152, CX, 200, tak, 4) + strilka(CX, 26, 'l -7 13 h 14', tak) + strilka(CX, 210, 'l -7 -13 h 14', tak);
   s += liniia(90, cy, 138, cy, ni, 4) + liniia(206, cy, 254, cy, ni, 4) + strilka(80, cy, 'l 13 -7 v 14', ni) + strilka(264, cy, 'l -13 -7 v 14', ni);
-  s += `<text x="${CX}" y="${cy + 16}" text-anchor="middle" font-size="46">🐴</text>`;
+  s += holovaKonia(CX, cy);
   s += napys(CX, 18, '90°', { rozmir: 15 }) + napys(CX, 230, '270°', { rozmir: 15 }) + napys(72, cy + 5, '180°', { rozmir: 15, yakir: 'end' }) + napys(272, cy + 5, '360°', { rozmir: 15, yakir: 'start' });
   s += napys(CX + 14, 50, '«Так»:', { kolir: tak, rozmir: 15, yakir: 'start' }) + napys(CX + 14, 68, 'назва змінюється', { kolir: tak, rozmir: 13, yakir: 'start' });
   s += napys(6, cy + 34, '«Ні»:', { kolir: ni, rozmir: 15, yakir: 'start' }) + napys(6, cy + 52, 'назва та сама', { kolir: ni, rozmir: 13, yakir: 'start' });

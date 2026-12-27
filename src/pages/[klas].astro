@@ -2,6 +2,7 @@
 // Сторінка класу (/5-klas/): розділи підручника, у кожному — теми плитками. Клас = папка `<N>-klas`
 // у src/content/docs, тож сторінка нового класу з'являється сама.
 import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import Ikona from '../components/Ikona.astro';
 import PlytkyTem from '../components/PlytkyTem.astro';
 import { papkyKlasiv } from '../klasy.mjs';
 import { klasZaRozdilamy } from '../temy';
@@ -25,7 +26,6 @@ const predmety = [...new Set(rozdily.map((r) => r.predmet))].map((nazva) => ({
 // У малих класах тем небагато — усі розділи відкриті. У старших відкритий один, щоб сторінка була короткою.
 const usohoTem = rozdily.reduce((s, r) => s + r.temy.length, 0);
 const usiVidkryti = usohoTem <= 20;
-const kolir = ((nomer - 1) % 6) + 1;
 ---
 
 <StarlightPage
@@ -37,23 +37,16 @@ const kolir = ((nomer - 1) % 6) + 1;
     pagefind: false,
   }}
 >
-  <div
-    class="klas-storinka not-content"
-    data-klas={nomer}
-    style={`--kolir: var(--dt-${kolir}); --shapka: var(--dt-h-${kolir})`}
-  >
+  <div class="klas-storinka not-content" data-klas={nomer}>
     <div class="klas-dii">
-      <a class="klas-diia holovna" data-prodovzhyty hidden>
-        <span aria-hidden="true">▶</span>
-        <span>Продовжити: <b data-prodovzhyty-nazva></b></span>
+      <a class="kn kn-holovna" data-prodovzhyty hidden>
+        <span>Продовжити: <span data-prodovzhyty-nazva></span></span>
       </a>
-      <a class="klas-diia" href={`${baza}/trenazher/#klas-${nomer}`}>
-        <span aria-hidden="true">🎮</span> Тренажер
-      </a>
+      <a class="kn kn-zvychaina" href={`${baza}/trenazher/#klas-${nomer}`}>Тренажер</a>
       {
         shparhalka && (
-          <a class="klas-diia" href={shparhalka.shliakh}>
-            <span aria-hidden="true">📋</span> Шпаргалка
+          <a class="kn kn-zvychaina" href={shparhalka.shliakh}>
+            Шпаргалка
           </a>
         )
       }
@@ -64,21 +57,17 @@ const kolir = ((nomer - 1) % 6) + 1;
         <section>
           {p.nazva && <h2>{p.nazva}</h2>}
           {p.rozdily.map((r, j) => (
-            <details class="rozdil" open={usiVidkryti || (i === 0 && j === 0)}>
+            <details class="rozdil rozkryt" open={usiVidkryti || (i === 0 && j === 0)}>
               <summary>
                 <span class="rozdil-nomer" aria-hidden="true">
-                  {r.nomer ?? '＋'}
+                  {r.nomer}
                 </span>
-                <span class="rozdil-nazva">
-                  {r.nazva || 'Теми'}
-                  <span class="rozdil-kilkist">
-                    {skilkyTem(r.temy.length)}
-                    <span class="rozdil-zirky" hidden />
-                  </span>
+                <span class="rozkryt-nazva">{r.nazva || 'Теми'}</span>
+                <span class="rozkryt-kilkist">
+                  <span class="rozdil-zirky" hidden />
+                  {skilkyTem(r.temy.length)}
                 </span>
-                <span class="rozdil-strilka" aria-hidden="true">
-                  ▼
-                </span>
+                <Ikona nazva="rozhornuty" />
               </summary>
               <PlytkyTem temy={r.temy} />
             </details>
@@ -90,6 +79,7 @@ const kolir = ((nomer - 1) % 6) + 1;
 </StarlightPage>
 
 <script>
+  import { ikonkaEl } from '../ikonky';
   import { pokazatyZirky } from '../scripts/plytky';
   import { ostanniaTema, zapamiatatyKlas } from '../scripts/mistse';
 
@@ -104,7 +94,7 @@ const kolir = ((nomer - 1) % 6) + 1;
       const mitka = r.querySelector<HTMLElement>('.rozdil-zirky');
       if (!mitka || !zibrano) continue;
       mitka.hidden = false;
-      mitka.textContent = ` · ⭐ ${zibrano} з ${vsoho}`;
+      mitka.replaceChildren(ikonkaEl('zirka', 'ik-zirka'), `${zibrano} з ${vsoho}`);
     }
 
     // Тема, з якої прийшли (кнопка «усі теми» веде на #slug), або остання відкрита в цьому класі.
@@ -150,125 +140,67 @@ const kolir = ((nomer - 1) % 6) + 1;
     display: flex;
     flex-wrap: wrap;
     gap: 0.75rem;
-    margin-bottom: 1.5rem;
+    margin-bottom: 2.5rem;
   }
-  .klas-diia {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-    min-height: 2.9rem;
-    padding: 0.5rem 1.1rem;
-    border: 2px solid var(--shapka);
-    border-radius: 1.5rem;
-    color: var(--sl-color-white);
-    font-weight: 800;
-    line-height: 1.25;
-    text-decoration: none;
-  }
-  .klas-diia[hidden] {
+  .klas-dii [hidden] {
     display: none;
-  }
-  .klas-diia.holovna {
-    background: var(--shapka);
-    color: #fff;
-  }
-  .klas-diia:hover {
-    background: color-mix(in srgb, var(--kolir) 16%, transparent);
-  }
-  .klas-diia.holovna:hover {
-    background: color-mix(in srgb, var(--shapka) 85%, #000);
   }
 
   section + section {
-    margin-top: 2rem;
+    margin-top: 4rem;
   }
   h2 {
-    margin: 0 0 0.75rem;
+    margin: 0 0 1rem;
     color: var(--sl-color-white);
-    font-size: 1.6rem;
-    font-weight: 800;
-    line-height: 1.2;
-  }
-
-  .rozdil {
-    margin: 0 0 0.75rem;
-    border: 2px solid color-mix(in srgb, var(--kolir) 35%, var(--dt-card-border));
-    border-radius: var(--dt-radius);
-    background: var(--dt-card);
-  }
-  .rozdil summary {
-    display: flex;
-    align-items: center;
-    gap: 0.9rem;
-    min-height: 4rem;
-    padding: 0.6rem 1rem;
-    border-radius: inherit;
-    cursor: pointer;
-    list-style: none;
-  }
-  .rozdil summary::-webkit-details-marker {
-    display: none;
-  }
-  .rozdil-nomer {
-    flex: none;
-    display: grid;
-    place-items: center;
-    width: 2.6rem;
-    height: 2.6rem;
-    border-radius: 50%;
-    background: var(--shapka);
-    color: #fff;
-    font-size: 1.25rem;
-    font-weight: 800;
-  }
-  .rozdil-nazva {
-    flex: 1;
-    min-width: 0;
-    color: var(--sl-color-white);
-    font-size: 1.15rem;
-    font-weight: 800;
+    font-size: 1.75rem;
+    font-weight: 600;
     line-height: 1.25;
   }
-  .rozdil-kilkist {
-    display: block;
-    margin-top: 0.15rem;
+
+  .rozdil-nomer {
+    flex: none;
+    min-width: 1.25rem;
     color: var(--sl-color-gray-3);
-    font-size: 0.9rem;
-    font-weight: 700;
+    font-size: 1.125rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .rozdil-nomer:empty {
+    display: none;
+  }
+  /* «Додаткові теми» без номера стоять рівно під назвами пронумерованих розділів. */
+  section:has(.rozdil-nomer:not(:empty)) .rozdil-nomer:empty {
+    display: block;
+  }
+  .rozdil-zirky {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    color: var(--sl-color-gray-2);
   }
   .rozdil-zirky[hidden] {
     display: none;
   }
-  .rozdil-strilka {
-    flex: none;
-    color: var(--kolir);
-    font-size: 0.9rem;
-    transition: transform 0.2s ease;
-  }
-  .rozdil[open] .rozdil-strilka {
-    transform: rotate(180deg);
+  .rozdil-zirky :global(.ik) {
+    width: 1rem;
+    height: 1rem;
+    color: var(--dt-star);
   }
   .rozdil :global(.plytky) {
-    padding: 0.25rem 1rem 1rem;
+    margin-inline: -0.5rem;
+    padding-bottom: 1.5rem;
   }
 
   @media (max-width: 36rem) {
     /* «Продовжити» — на всю ширину, тренажер і шпаргалка — поруч. */
     .klas-dii {
-      gap: 0.6rem;
+      gap: 0.5rem;
+      margin-bottom: 1.5rem;
     }
-    .klas-diia {
+    .klas-dii .kn {
       flex: 1 1 40%;
-      justify-content: center;
     }
-    .klas-diia.holovna {
+    .klas-dii .kn-holovna {
       flex-basis: 100%;
-    }
-    .rozdil summary {
-      padding-inline: 0.75rem;
-    }
-    .rozdil :global(.plytky) {
-      padding: 0.1rem 0.6rem 0.6rem;
     }
   }
 </style>

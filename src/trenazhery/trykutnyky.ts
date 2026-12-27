@@ -103,7 +103,7 @@ export function tochka(p: P) {
 }
 
 export function napys(p: P, t: string, o: { k?: number; rozmir?: number; kursyv?: boolean } = {}) {
-  return `<text x="${f(p[0])}" y="${f(p[1])}" font-size="${o.rozmir ?? 14}" font-weight="700"${o.kursyv ? ' font-style="italic"' : ''} fill="${o.k === undefined ? 'var(--ill-accent)' : kolir(o.k)}" text-anchor="middle" dominant-baseline="central">${t}</text>`;
+  return `<text x="${f(p[0])}" y="${f(p[1])}" font-size="${o.rozmir ?? 14}" font-weight="600"${o.kursyv ? ' font-style="italic"' : ''} fill="${o.k === undefined ? 'var(--ill-accent)' : kolir(o.k)}" text-anchor="middle" dominant-baseline="central">${t}</text>`;
 }
 
 /** Буква біля точки p — назовні від точки `vid` (зазвичай центру трикутника). */

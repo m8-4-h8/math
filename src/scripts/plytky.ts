@@ -1,4 +1,5 @@
 // Зірочки на плитках тем (components/PlytkyTem.astro): скільки завдань «Перевір себе» вже розв'язано.
+import { ikonkaEl } from '../ikonky';
 import { usiZirky } from './zirky';
 
 /** Дописує зірочки плиткам усередині `de` і повертає, скільки їх зібрано і скільки всього. */
@@ -14,7 +15,7 @@ export function pokazatyZirky(de: ParentNode) {
     const mitka = a.querySelector<HTMLElement>('.plytka-zirky');
     if (!mitka || !moi) return;
     mitka.hidden = false;
-    mitka.textContent = moi === zavdan ? `🏆 ${moi}/${zavdan}` : `⭐ ${moi}/${zavdan}`;
+    mitka.replaceChildren(ikonkaEl('zirka', 'ik-zirka'), `${moi}/${zavdan}`);
     mitka.title = `Розв'язано завдань: ${moi} з ${zavdan}`;
     mitka.classList.toggle('vsi', moi === zavdan);
   });

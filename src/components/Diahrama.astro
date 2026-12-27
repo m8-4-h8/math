@@ -49,7 +49,7 @@ const fmt = (z: number) => String(z).replace('.', ',');
       {
         dani.map(([n, z], i) => (
           <g>
-            <text x={xC(i)} y={yPx(z) - 9} text-anchor="middle" font-size="13" font-weight="700" fill="var(--ill-ink)">{fmt(z)}</text>
+            <text x={xC(i)} y={yPx(z) - 9} text-anchor="middle" font-size="13" font-weight="600" fill="var(--ill-ink)">{fmt(z)}</text>
             <text x={xC(i)} y={yTop + h + 20} text-anchor="middle" font-size="13" fill="var(--ill-ink)">{n}</text>
           </g>
         ))

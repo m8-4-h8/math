@@ -39,22 +39,22 @@ pokaznyky.forEach((k, i) => {
   const c = kolir(k);
   const vydil = shliakh?.includes(k);
   tilo += `<rect x="${f(x(i) - KR / 2 + 4)}" y="${6 + dy}" width="${KR - 8}" height="96" rx="10" fill="${c}" fill-opacity="${vydil ? 0.3 : 0.12}" stroke="${c}" stroke-width="${vydil ? 3 : 1.5}"/>`;
-  tilo += `<text x="${f(x(i))}" y="${32 + dy}" text-anchor="middle" font-size="20" font-weight="700" fill="${c}">${a}${st(k)}</text>`;
+  tilo += `<text x="${f(x(i))}" y="${32 + dy}" text-anchor="middle" font-size="20" font-weight="600" fill="${c}">${a}${st(k)}</text>`;
   if (k >= 0) {
-    tilo += `<text x="${f(x(i))}" y="${76 + dy}" text-anchor="middle" font-size="18" font-weight="700" fill="var(--ill-ink)">${ch(a ** k)}</text>`;
+    tilo += `<text x="${f(x(i))}" y="${76 + dy}" text-anchor="middle" font-size="18" font-weight="600" fill="var(--ill-ink)">${ch(a ** k)}</text>`;
   } else {
     const znam = ch(a ** -k);
     const shyr = Math.max(16, znam.length * 10 + 6);
-    tilo += `<text x="${f(x(i))}" y="${64 + dy}" text-anchor="middle" font-size="16" font-weight="700" fill="var(--ill-ink)">1</text>`;
+    tilo += `<text x="${f(x(i))}" y="${64 + dy}" text-anchor="middle" font-size="16" font-weight="600" fill="var(--ill-ink)">1</text>`;
     tilo += `<line x1="${f(x(i) - shyr / 2)}" y1="${71 + dy}" x2="${f(x(i) + shyr / 2)}" y2="${71 + dy}" stroke="var(--ill-ink)" stroke-width="1.8"/>`;
-    tilo += `<text x="${f(x(i))}" y="${90 + dy}" text-anchor="middle" font-size="16" font-weight="700" fill="var(--ill-ink)">${znam}</text>`;
+    tilo += `<text x="${f(x(i))}" y="${90 + dy}" text-anchor="middle" font-size="16" font-weight="600" fill="var(--ill-ink)">${znam}</text>`;
   }
   if (i < pokaznyky.length - 1) {
     const [x1, x2] = [x(i) + 14, x(i + 1) - 14];
     const m = (x1 + x2) / 2;
     tilo += `<path d="M ${f(x1)} ${108 + dy} Q ${f(m)} ${132 + dy} ${f(x2)} ${108 + dy}" fill="none" stroke="var(--ill-2)" stroke-width="2" stroke-linecap="round"/>`;
     tilo += `<path d="M ${f(x2 - 9)} ${112 + dy} L ${f(x2)} ${108 + dy} L ${f(x2 - 3)} ${117 + dy}" fill="none" stroke="var(--ill-2)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`;
-    tilo += `<text x="${f(m)}" y="${146 + dy}" text-anchor="middle" font-size="14" font-weight="700" fill="var(--ill-2)">: ${a}</text>`;
+    tilo += `<text x="${f(m)}" y="${146 + dy}" text-anchor="middle" font-size="14" font-weight="600" fill="var(--ill-2)">: ${a}</text>`;
   }
 });
 
@@ -67,7 +67,7 @@ if (shliakh) {
   // Дуга з вершиною на висоті 32, підпис — над нею.
   tilo += `<path d="M ${f(x1)} ${dy + 2} Q ${f(m)} ${62 - dy} ${f(x2)} ${dy + 2}" fill="none" stroke="var(--ill-3)" stroke-width="2.5" stroke-linecap="round"/>`;
   tilo += `<path d="M ${f(x2 - nap * 10)} ${dy - 3} L ${f(x2)} ${dy + 2} L ${f(x2 - nap * 3)} ${dy - 9}" fill="none" stroke="var(--ill-3)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>`;
-  tilo += `<text x="${f(m)}" y="20" text-anchor="middle" font-size="16" font-weight="700" fill="var(--ill-3)">${pidpysShliakhu}</text>`;
+  tilo += `<text x="${f(m)}" y="20" text-anchor="middle" font-size="16" font-weight="600" fill="var(--ill-3)">${pidpysShliakhu}</text>`;
   opysShliakhu = ` Стрілка від ${a}${st(vid)} до ${a}${st(do_)}${pidpysShliakhu ? `: ${pidpysShliakhu}` : ''}.`;
 }
 const znachennia = pokaznyky.map((k) => `${a}${st(k)} = ${k >= 0 ? ch(a ** k) : `1/${ch(a ** -k)}`}`).join(', ');

@@ -59,7 +59,7 @@ const blyzko = (r: (typeof riadky)[number]) => X(r.p[1]) - X(r.p[0]) < 46;
       {
         riadky.map((r) => (
           <g>
-            <text x={8} y={r.y + 5} font-size="14" font-weight="700" font-style="italic" fill="var(--ill-ink)">
+            <text x={8} y={r.y + 5} font-size="14" font-weight="600" font-style="italic" fill="var(--ill-ink)">
               {r.nazva}
             </text>
             <line x1={xL} y1={r.y} x2={W - 4} y2={r.y} stroke="var(--ill-ink)" stroke-width="1.6" />
@@ -68,14 +68,14 @@ const blyzko = (r: (typeof riadky)[number]) => X(r.p[1]) - X(r.p[0]) < 46;
               <line x1={X(v)} y1={r.y - (v === 0 ? 7 : 3)} x2={X(v)} y2={r.y + (v === 0 ? 7 : 3)} stroke="var(--ill-ink)" stroke-width={v === 0 ? 2.2 : 1} />
             ))}
             {podilky.includes(0) && (
-              <text x={X(0)} y={r.y - 11} text-anchor="middle" font-size="10" font-weight="700" fill="var(--ill-muted)">
+              <text x={X(0)} y={r.y - 11} text-anchor="middle" font-size="10" font-weight="600" fill="var(--ill-muted)">
                 0
               </text>
             )}
             <rect x={X(r.p[0])} y={r.y - 6} width={X(r.p[1]) - X(r.p[0])} height="12" rx="3" fill="var(--ill-3)" fill-opacity="0.3" />
             <circle cx={X(r.p[0])} cy={r.y} r="5" fill="var(--ill-paper)" stroke={r.kolirLo} stroke-width="2.6" />
             <circle cx={X(r.p[1])} cy={r.y} r="5" fill="var(--ill-paper)" stroke={r.kolirHi} stroke-width="2.6" />
-            <g font-size="12" font-weight="700">
+            <g font-size="12" font-weight="600">
               <text x={X(r.p[0])} y={r.y + 22} text-anchor={blyzko(r) ? 'end' : 'middle'} fill={r.kolirLo}>
                 {fmt(r.p[0])}
               </text>

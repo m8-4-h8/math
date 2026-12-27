@@ -47,7 +47,7 @@ const side = Array.from({ length: b - 1 }, (_, k) => [xr + (k + 1) * dx, y0 - (k
         <polyline points={[p(x0, y0), p(x0 + b * dx, y0 - b * dy), p(xr + b * dx, y0 - b * dy), p(xr + b * dx, y0 + c * cell - b * dy), p(xr, y0 + c * cell)].join(' ')} />
         <line x1={xr} y1={y0} x2={xr + b * dx} y2={y0 - b * dy} />
       </g>
-      <g font-size="14" font-style="italic" font-weight="700" text-anchor="middle">
+      <g font-size="14" font-style="italic" font-weight="600" text-anchor="middle">
         <text x={x0 + (a * cell) / 2} y={y0 + c * cell + 22} fill="var(--ill-1)">a = {a}</text>
         <text x={xr + (b * dx) / 2 + 14} y={y0 + c * cell - (b * dy) / 2 + 16} text-anchor="start" fill="var(--ill-3)">b = {b}</text>
         <text x={x0 - 10} y={y0 + (c * cell) / 2} text-anchor="end" dominant-baseline="central" fill="var(--ill-2)">c = {c}</text>

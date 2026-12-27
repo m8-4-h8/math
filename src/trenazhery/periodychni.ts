@@ -9,7 +9,7 @@ const PRAVO = 14;
 const r1 = (v: number) => v.toFixed(1);
 const TLO = 'stroke="var(--ill-paper)" stroke-width="4" paint-order="stroke" stroke-linejoin="round"';
 export const napys = (x: number, y: number, t: string, kolir = 'var(--ill-ink)', rozmir = 13, yakir = 'middle', zhyrnyi = true) =>
-  `<text x="${r1(x)}" y="${r1(y)}" font-size="${rozmir}"${zhyrnyi ? ' font-weight="700"' : ''} text-anchor="${yakir}" fill="${kolir}" ${TLO}>${t}</text>`;
+  `<text x="${r1(x)}" y="${r1(y)}" font-size="${rozmir}"${zhyrnyi ? ' font-weight="600"' : ''} text-anchor="${yakir}" fill="${kolir}" ${TLO}>${t}</text>`;
 /** Крива y = f(x) на [a; b]: x у кроках, X і Y — у пікселі. */
 export function kryva(f: (x: number) => number, a: number, b: number, X: (x: number) => number, Y: (y: number) => number, styl: string) {
   const n = 480;

@@ -50,7 +50,7 @@ const opys = dani.map(([p, v]) => `${p} ${fmt(v)}%`).join(', ');
         sektory.map(
           (s) =>
             s.vidsotok >= 7 && (
-              <text x={s.tx} y={s.ty} text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="700" fill="var(--ill-ink)">
+              <text x={s.tx} y={s.ty} text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="600" fill="var(--ill-ink)">
                 {fmt(s.vidsotok)}%
               </text>
             ),
@@ -84,7 +84,7 @@ const opys = dani.map(([p, v]) => `${p} ${fmt(v)}%`).join(', ');
     max-width: 100%;
   }
   .kd-legenda li {
-    margin: 0.2rem 0;
+    margin: 0.25rem 0;
   }
   .kd-kv {
     display: inline-block;

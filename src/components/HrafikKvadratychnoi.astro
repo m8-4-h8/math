@@ -58,8 +58,8 @@ if (!bez_vidpovidi) {
   const pidpysV = `(${ch(xv)}; ${ch(yv)})`;
   const shyryna = 7.5 * pidpysV.length;
   const pravoruch = (xv >= 0 && X(xv) + 9 + shyryna <= W) || X(xv) - 9 - shyryna < 0;
-  svg += `<text x="${r1(X(xv) + (pravoruch ? 9 : -9))}" y="${r1(Y(yv) + (a > 0 ? 16 : -8))}" text-anchor="${pravoruch ? 'start' : 'end'}" font-size="13" font-weight="700" fill="var(--ill-2)" ${TLO}>${pidpysV}</text>`;
-  svg += `<text x="${r1(X(xv) + 5)}" y="${r1(Y(v.yMax + 0.2))}" font-size="12" font-weight="700" fill="var(--ill-2)" ${TLO}>x = ${ch(xv)}</text>`;
+  svg += `<text x="${r1(X(xv) + (pravoruch ? 9 : -9))}" y="${r1(Y(yv) + (a > 0 ? 16 : -8))}" text-anchor="${pravoruch ? 'start' : 'end'}" font-size="13" font-weight="600" fill="var(--ill-2)" ${TLO}>${pidpysV}</text>`;
+  svg += `<text x="${r1(X(xv) + 5)}" y="${r1(Y(v.yMax + 0.2))}" font-size="12" font-weight="600" fill="var(--ill-2)" ${TLO}>x = ${ch(xv)}</text>`;
 }
 const i = (s: string[]) => (s.length > 1 ? `${s.slice(0, -1).join(', ')} і ${s.at(-1)}` : s[0]);
 const vidpovid = `Гілки ${a > 0 ? 'вгору' : 'вниз'}, вершина (${ch(xv)}; ${ch(yv)}), вісь симетрії x = ${ch(xv)}, ${nuli.length ? `${nuli.length > 1 ? 'нулі' : 'нуль'} ${i(nuli.map(ch))}` : 'нулів немає'}.`;
@@ -81,7 +81,7 @@ const opys = `Парабола${formula ? ` ${formula}` : ''}: помаранч�
   }
   .hkv-f {
     color: var(--ill-1);
-    font-weight: 700;
+    font-weight: 600;
     white-space: nowrap;
   }
 </style>

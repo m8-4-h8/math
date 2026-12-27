@@ -83,7 +83,7 @@ export function skhemaParaboly({ a, koreni, znak, opys }: SkhemaParabolyOpts) {
   zakryty();
   // Знаки «+» і «−» у кожній частині.
   const plius = (u: number, nad: boolean) =>
-    `<text x="${r1(X(u))}" y="${r1(nad ? Y0 - 8 : Y0 + 19)}" text-anchor="middle" font-size="17" font-weight="700" fill="${nad ? 'var(--ill-3)' : 'var(--ill-4)'}">${nad ? '+' : '−'}</text>`;
+    `<text x="${r1(X(u))}" y="${r1(nad ? Y0 - 8 : Y0 + 19)}" text-anchor="middle" font-size="17" font-weight="600" fill="${nad ? 'var(--ill-3)' : 'var(--ill-4)'}">${nad ? '+' : '−'}</text>`;
   if (n === 2) {
     for (const u of [-1.7, 1.7]) svg += plius(u, s > 0);
     svg += plius(0, s < 0);
@@ -95,7 +95,7 @@ export function skhemaParaboly({ a, koreni, znak, opys }: SkhemaParabolyOpts) {
     if (!znak) svg += `<circle cx="${r1(X(u))}" cy="${r1(Y0)}" r="4" fill="var(--ill-ink)"/>`;
     const [x, anchor] = n === 1 ? [X(u), 'middle'] : s > 0 ? [X(u) + (u < 0 ? -7 : 7), u < 0 ? 'end' : 'start'] : [X(u) + (u < 0 ? 7 : -7), u < 0 ? 'start' : 'end'];
     const y = n === 1 && s < 0 ? Y0 - 10 : Y0 + 18;
-    svg += `<text x="${r1(x)}" y="${r1(y)}" text-anchor="${anchor}" font-size="13" font-weight="700" fill="var(--ill-ink)" ${TLO}>${chysloP(k)}</text>`;
+    svg += `<text x="${r1(x)}" y="${r1(y)}" text-anchor="${anchor}" font-size="13" font-weight="600" fill="var(--ill-ink)" ${TLO}>${chysloP(k)}</text>`;
   });
   const opysT =
     opys ??

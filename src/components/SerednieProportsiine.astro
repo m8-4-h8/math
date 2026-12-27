@@ -47,7 +47,7 @@ const opys = `Прямокутник ${mensha} на ${bilsha} і квадрат 
               ))}
             </g>
             <rect x={f(q.x)} y={f(q.y)} width={f(q.w * k)} height={f(q.h * k)} fill="none" stroke="var(--ill-1)" stroke-width="2" />
-            <g font-weight="700" text-anchor="middle">
+            <g font-weight="600" text-anchor="middle">
               <text x={f(q.x + (q.w * k) / 2)} y={f(q.y - 8)} font-size="13" fill="var(--ill-1)">{`S = ${S}`}</text>
               <text x={f(q.x + (q.w * k) / 2)} y={f(q.y + q.h * k + 18)} font-size="14" fill={q.kolir}>{q.w}</text>
               <text x={f(q.x - 12)} y={f(q.y + (q.h * k) / 2)} font-size="14" fill={q.kolir} dominant-baseline="central">{q.h}</text>
@@ -55,7 +55,7 @@ const opys = `Прямокутник ${mensha} на ${bilsha} і квадрат 
           </g>
         ))
       }
-      <text x={f(lyvo + bilsha * k + (mizh - 24) / 2)} y={f(verkh + vys - (mensha * k) / 2)} text-anchor="middle" dominant-baseline="central" font-size="20" font-weight="700" fill="var(--ill-muted)">=</text>
+      <text x={f(lyvo + bilsha * k + (mizh - 24) / 2)} y={f(verkh + vys - (mensha * k) / 2)} text-anchor="middle" dominant-baseline="central" font-size="20" font-weight="600" fill="var(--ill-muted)">=</text>
     </svg>
   </div>
   {pidpys && <p class="ill-caption" set:html={pidpys} />}

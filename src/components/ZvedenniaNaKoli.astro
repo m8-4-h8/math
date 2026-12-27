@@ -29,7 +29,7 @@ const riady = [
 <figure class="ill not-content znk" data-znk>
   {
     riady.map(({ nazva, kuty }) => (
-      <fieldset class="znk-vybir">
+      <fieldset class="ill-vybir">
         <legend>{nazva}</legend>
         {kuty
           .sort((p, q) => p.x.vid + p.x.znak - (q.x.vid + q.x.znak))
@@ -91,51 +91,12 @@ const riady = [
   .znk :global(svg) {
     margin-inline: auto;
   }
-  .znk-vybir {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 0.45rem;
-    margin: 0 0 0.6rem;
-    padding: 0;
-    border: 0;
-  }
-  .znk-vybir legend {
-    margin: 0 auto 0.35rem;
-    padding: 0;
-    font-weight: 600;
-  }
-  .znk-vybir label {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.4rem;
-    min-height: 2.75rem;
-    margin: 0;
-    padding: 0.3rem 0.7rem;
-    border: 2px solid var(--ill-line);
-    border-radius: 0.6rem;
-    font-size: var(--sl-text-base);
-    font-weight: 700;
-    cursor: pointer;
-  }
-  .znk-vybir label:has(input:checked) {
-    border-color: var(--ill-4);
-    color: var(--ill-4);
-  }
-  .znk-vybir label:has(input:focus-visible) {
-    outline: 2px solid var(--ill-ink);
-    outline-offset: 2px;
-  }
-  .znk-vybir input {
-    margin: 0;
-    accent-color: var(--ill-4);
-  }
   .znk-kut {
     display: flex;
     align-items: center;
     justify-content: center;
     gap: 0.75rem;
-    margin-top: 0.4rem;
+    margin-top: 0.5rem;
     font-weight: 600;
   }
   .znk-kut input {
@@ -149,14 +110,14 @@ const riady = [
   .znk-lehenda {
     display: flex;
     justify-content: center;
-    gap: 1.4rem;
-    margin: 0.2rem 0 0;
-    font-weight: 700;
+    gap: 1.5rem;
+    margin: 0.25rem 0 0;
+    font-weight: 600;
   }
   .znk-lehenda span {
     display: inline-flex;
     align-items: center;
-    gap: 0.45rem;
+    gap: 0.5rem;
   }
   .znk-lehenda i {
     display: inline-block;
@@ -173,13 +134,13 @@ const riady = [
   .znk-opys {
     display: grid;
     justify-items: center;
-    gap: 0.1rem;
-    margin-top: 0.7rem;
+    gap: 0.125rem;
+    margin-top: 0.75rem;
     text-align: center;
     line-height: 1.5;
   }
   .znk-opys span {
-    margin-top: 0.35rem;
+    margin-top: 0.25rem;
     color: var(--ill-muted);
   }
   .num {

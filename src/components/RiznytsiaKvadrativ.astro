@@ -38,8 +38,8 @@ const opys = `${a}² − ${b}² = (${a} − ${b}) · (${a} + ${b}) = ${a - b} ·
       <rect x={lx} y={ly + B} width={A} height={D} fill="var(--ill-1)" fill-opacity="0.3" stroke="var(--ill-1)" stroke-width="2" />
       <rect x={lx} y={ly} width={D} height={B} fill="var(--ill-2)" fill-opacity="0.3" stroke="var(--ill-2)" stroke-width="2" />
       <rect x={lx + D} y={ly} width={B} height={B} fill="none" stroke="var(--ill-4)" stroke-width="2" stroke-dasharray="5 3" />
-      <text x={lx + D + B / 2} y={ly + B / 2} text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="700" fill="var(--ill-4)">−{b}²</text>
-      <text x={lx + A / 2} y={ly - 6} text-anchor="middle" font-size="13" font-weight="700" fill="var(--ill-ink)">{a}</text>
+      <text x={lx + D + B / 2} y={ly + B / 2} text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="600" fill="var(--ill-4)">−{b}²</text>
+      <text x={lx + A / 2} y={ly - 6} text-anchor="middle" font-size="13" font-weight="600" fill="var(--ill-ink)">{a}</text>
       <text x={lx + D + B / 2} y={ly + A + 18} text-anchor="middle" font-size="12" fill="var(--ill-muted)">{a}² − {b}²</text>
       <!-- стрілка -->
       <path d={`M ${lx + A + 8} ${ly + A / 2} h ${gap - 16}`} stroke="var(--ill-muted)" stroke-width="2" marker-end="url(#rk-str)" />
@@ -51,7 +51,7 @@ const opys = `${a}² − ${b}² = (${a} − ${b}) · (${a} + ${b}) = ${a - b} ·
       <!-- права: прямокутник (a + b) × (a − b) -->
       <rect x={rx} y={ry} width={A} height={D} fill="var(--ill-1)" fill-opacity="0.3" stroke="var(--ill-1)" stroke-width="2" />
       <rect x={rx + A} y={ry} width={B} height={D} fill="var(--ill-2)" fill-opacity="0.3" stroke="var(--ill-2)" stroke-width="2" />
-      <text x={rx + (A + B) / 2} y={ry - 8} text-anchor="middle" font-size="13" font-weight="700" fill="var(--ill-ink)">{a} + {b} = {a + b}</text>
+      <text x={rx + (A + B) / 2} y={ry - 8} text-anchor="middle" font-size="13" font-weight="600" fill="var(--ill-ink)">{a} + {b} = {a + b}</text>
       <text x={rx + (A + B) / 2} y={ry + D + 18} text-anchor="middle" font-size="12" fill="var(--ill-muted)">висота {a} − {b} = {a - b}</text>
     </svg>
   </div>

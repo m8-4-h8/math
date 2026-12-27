@@ -29,9 +29,9 @@ const zapys = (k: number) => String(k).replace('-', '−');
     <span data-opys>{opysPovorotu(kut)}</span>
   </p>
   <div class="odk-keruvannia">
-    <button type="button" data-krok="-15" aria-label="Повернути на 15° за годинниковою стрілкою">−15°</button>
+    <button type="button" class="kn kn-zvychaina" data-krok="-15" aria-label="Повернути на 15° за годинниковою стрілкою">−15°</button>
     <input type="range" min={vid} max={kinets} step="15" value={kut} aria-label="Кут повороту α" aria-valuetext={`${zapys(kut)} градусів`} />
-    <button type="button" data-krok="15" aria-label="Повернути на 15° проти годинникової стрілки">+15°</button>
+    <button type="button" class="kn kn-zvychaina" data-krok="15" aria-label="Повернути на 15° проти годинникової стрілки">+15°</button>
   </div>
   <dl class="odk-znachennia">
     {
@@ -109,7 +109,7 @@ const zapys = (k: number) => String(k).replace('-', '−');
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 0.6rem;
+    gap: 0.5rem;
   }
   .odk-keruvannia input {
     flex: 0 1 18rem;
@@ -120,20 +120,8 @@ const zapys = (k: number) => String(k).replace('-', '−');
     cursor: ew-resize;
   }
   .odk-keruvannia button {
-    min-width: 3.4rem;
-    min-height: 2.75rem;
-    margin: 0;
-    padding: 0.3rem 0.5rem;
-    border: 2px solid var(--ill-line);
-    border-radius: 0.6rem;
-    background: transparent;
-    color: var(--ill-ink);
-    font: inherit;
-    font-weight: 700;
-    cursor: pointer;
-  }
-  .odk-keruvannia button:hover {
-    border-color: var(--ill-4);
+    min-width: 3.5rem;
+    padding-inline: 0.5rem;
   }
   .odk-znachennia {
     display: grid;
@@ -144,14 +132,14 @@ const zapys = (k: number) => String(k).replace('-', '−');
   }
   .odk-znachennia > div {
     margin: 0;
-    padding: 0.4rem 0.5rem;
+    padding: 0.5rem 0.5rem;
     border: 1px solid var(--ill-grid);
-    border-radius: 0.6rem;
+    border-radius: var(--dt-r);
     text-align: center;
   }
   .odk-znachennia dt {
     margin: 0;
-    font-weight: 700;
+    font-weight: 600;
   }
   .odk-znachennia dt .muted {
     font-weight: 400;

@@ -64,22 +64,22 @@ const opys = `${mnozhnyky.map(vd).join(' · ')} = ${fmt(rezultat)}`;
   .zruchni .riadok {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.4rem;
+    gap: 0.5rem;
     justify-content: center;
     align-items: center;
   }
   .zruchni .chip {
     display: inline-block;
     min-width: 3rem;
-    padding: 0.35rem 0.7rem;
-    border-radius: 999px;
-    border: 2px solid;
-    font-weight: 800;
+    padding: 0.25rem 0.75rem;
+    border-radius: var(--dt-r);
+    border: 1px solid;
+    font-weight: 600;
     text-align: center;
     font-variant-numeric: tabular-nums;
   }
   .zruchni .krapka {
-    font-weight: 800;
+    font-weight: 600;
   }
   /* На телефоні п'ять множників мають влізти в один рядок. */
   @media (max-width: 30rem) {
@@ -88,7 +88,7 @@ const opys = `${mnozhnyky.map(vd).join(' · ')} = ${fmt(rezultat)}`;
     }
     .zruchni .chip {
       min-width: 2.4rem;
-      padding: 0.25rem 0.45rem;
+      padding: 0.25rem 0.5rem;
     }
   }
   .zruchni .c1 {

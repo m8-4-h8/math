@@ -13,6 +13,7 @@
 // «Показати відповідь» відмикається лише після першої спроби (як у <Zavdannia>): спершу дитина пробує сама.
 import { getCollection } from 'astro:content';
 import type { Henerator } from '../trenazhery/dopomoha';
+import Ikona from './Ikona.astro';
 
 interface Props {
   tema?: string;
@@ -48,13 +49,13 @@ const spysok = ids.map((id) => {
   const s = storinky.find((x) => x.id === id);
   if (!h) throw new Error(`Trenazher: немає генератора src/trenazhery/${id}.ts`);
   if (!s) throw new Error(`Trenazher: немає теми src/content/docs/${id}.mdx`);
-  return { id, nazva: s.data.title, ikonka: s.data.ikonka || '📘', shliakh: `${baza}/${id}/`, rivni: h.rivni };
+  return { id, nazva: s.data.title, shliakh: `${baza}/${id}/`, rivni: h.rivni };
 });
 const kilka = spysok.length > 1;
 const RIVNI = [
-  { kod: 1, ikonka: '🐣', nazva: 'Легко' },
-  { kod: 2, ikonka: '🦊', nazva: 'Середньо' },
-  { kod: 3, ikonka: '🦁', nazva: 'Складно' },
+  { kod: 1, nazva: 'Легко' },
+  { kod: 2, nazva: 'Середньо' },
+  { kod: 3, nazva: 'Складно' },
 ];
 ---
 
@@ -78,42 +79,38 @@ const RIVNI = [
               {/* На телефоні список тем згорнутий за цією кнопкою, щоб «Рівень» і «Почати» були одразу видно. */}
               <button type="button" class="tren-temy-perem" aria-expanded="false">
                 <span class="tren-temy-pidsumok" />
-                <span class="tren-temy-strilka" aria-hidden="true">
-                  ▾
-                </span>
+                <Ikona nazva="rozhornuty" />
               </button>
               <div class="tren-temy-vmist">
                 <p class="tren-pidpys">Які теми тренуємо?</p>
-                <div class="tren-vybir tren-temy" role="group" aria-label="Теми">
+                <div class="tren-temy" role="group" aria-label="Теми">
                   {spysok.map((t) => (
                     <button type="button" class="tren-tema" data-id={t.id} aria-pressed="true">
-                      <span aria-hidden="true">{t.ikonka}</span> {t.nazva}
+                      <span class="tren-kvadrat"><Ikona nazva="halochka" /></span>
+                      {t.nazva}
                     </button>
                   ))}
                 </div>
                 <p class="tren-vsi">
-                  <button type="button" class="tren-usi">Усі теми</button>
-                  <button type="button" class="tren-zhodnoi">Зняти всі</button>
+                  <button type="button" class="kn kn-tykha tren-usi">Обрати всі</button>
+                  <button type="button" class="kn kn-tykha tren-zhodnoi">Зняти всі</button>
                 </p>
               </div>
             </div>
           )
         }
         <p class="tren-pidpys">Рівень</p>
-        <div class="tren-vybir tren-rivni" role="group" aria-label="Рівень">
+        <div class="peremykach tren-rivni" role="group" aria-label="Рівень">
           {
-            RIVNI.map(({ kod, ikonka, nazva }) => (
+            RIVNI.map(({ kod, nazva }) => (
               <button type="button" class="tren-riven" data-kod={kod} aria-pressed={kod === riven ? 'true' : 'false'}>
-                <span class="tren-riven-ikonka" aria-hidden="true">
-                  {ikonka}
-                </span>{' '}
                 {nazva}
               </button>
             ))
           }
         </div>
         {!kilka && <p class="tren-opys-rivnia" aria-live="polite">{spysok[0].rivni[riven - 1]}</p>}
-        <button type="button" class="tren-hraty">▶ Почати</button>
+        <button type="button" class="kn kn-holovna tren-hraty">Почати</button>
         <p class="tren-rekord" hidden></p>
       </div>
     )
@@ -122,7 +119,7 @@ const RIVNI = [
   <div class="tren-ekran tren-hra" hidden>
     <div class="tren-verh">
       <ol class="tren-krapky" aria-label="Прогрес"></ol>
-      <span class="tren-seriia" title="Правильних підряд"></span>
+      <span class="tren-seriia"></span>
     </div>
     <div class="tren-malunok"></div>
     <p class="tren-pytannia"></p>
@@ -133,17 +130,17 @@ const RIVNI = [
         <span class="tren-shukane" aria-hidden="true" hidden></span>
         <input class="tren-pole" type="text" aria-label="Відповідь" />
         <span class="tren-odynytsi"></span>
-        <button type="submit" class="tren-ok">OK</button>
+        <button type="submit" class="kn kn-holovna tren-ok">OK</button>
       </span>
     </form>
     <div class="tren-varianty" role="group" aria-label="Варіанти відповіді" hidden></div>
     <p class="tren-vidhuk" aria-live="polite"></p>
     <div class="tren-rozviazok" hidden></div>
     <div class="tren-dii">
-      <button type="button" class="tren-pokazaty" disabled>🔒 Відповідь — після твоєї спроби</button>
-      <button type="button" class="tren-dali" hidden>Далі →</button>
+      <button type="button" class="kn kn-tykha tren-pokazaty" disabled><Ikona nazva="zamok" />Відповідь — після твоєї спроби</button>
+      <button type="button" class="kn kn-holovna tren-dali" hidden>Далі</button>
     </div>
-    {zovni && <button type="button" class="tren-zavershyty">Завершити раніше</button>}
+    {zovni && <button type="button" class="kn kn-tykha tren-zavershyty">Завершити раніше</button>}
   </div>
 
   <div class="tren-ekran tren-kinets" hidden>
@@ -156,16 +153,17 @@ const RIVNI = [
     </details>
     {
       !zovni && (
-        <>
-          <button type="button" class="tren-znovu">🔄 Ще раз</button>
-          <button type="button" class="tren-nalashtuvannia">⚙️ Змінити рівень</button>
-        </>
+        <div class="tren-dii">
+          <button type="button" class="kn kn-holovna tren-znovu">Ще раз</button>
+          <button type="button" class="kn kn-zvychaina tren-nalashtuvannia">Змінити рівень</button>
+        </div>
       )
     }
   </div>
 </math-trenazher>
 
 <script>
+  import { ikonka } from '../ikonky';
   import { salut } from '../scripts/zirky';
   import { pravylno } from '../scripts/perevirka';
   import { vyrazBezRozryviv } from '../scripts/nerozryvno';
@@ -357,7 +355,7 @@ const RIVNI = [
         // замість неї «Не знаю», щоб не доводилося вгадувати.
         pokazatyVidpovid.hidden = false;
         pokazatyVidpovid.disabled = !hra.test;
-        pokazatyVidpovid.textContent = hra.test ? '🤷 Не знаю' : '🔒 Відповідь — після твоєї спроби';
+        pokazatyVidpovid.innerHTML = hra.test ? 'Не знаю' : `${ikonka('zamok')}Відповідь — після твоєї спроби`;
         dali.hidden = true;
         krapka().classList.add('zaraz');
         if (z.varianty) {
@@ -370,7 +368,7 @@ const RIVNI = [
           for (const v of z.varianty) {
             const b = document.createElement('button');
             b.type = 'button';
-            b.className = 'tren-variant';
+            b.className = 'kn kn-zvychaina tren-variant';
             b.innerHTML = html(String(v));
             b.addEventListener('click', () => vidpovisty(String(v), b));
             variantyEl.append(b);
@@ -431,8 +429,8 @@ const RIVNI = [
           const pershaSproba = k.sprob === 0;
           zakinchytyKrok(pershaSproba ? 'tak' : 'maizhe');
           if (pershaSproba) seriia++;
-          seriiaEl.textContent = seriia >= 3 ? `🔥 ${seriia} підряд` : '';
-          vidhuk.textContent = pershaSproba ? '✅ Так!' : '✅ Тепер правильно!';
+          seriiaEl.textContent = seriia >= 3 ? `${seriia} підряд` : '';
+          vidhuk.innerHTML = ikonka('halochka') + (pershaSproba ? 'Так' : 'Тепер правильно');
           vidhuk.classList.add('dobre');
           if (pershaSproba) {
             taimer = window.setTimeout(() => {
@@ -460,7 +458,7 @@ const RIVNI = [
         }
         if (hra.test) {
           zakinchytyKrok('ne');
-          vidhuk.textContent = 'Поки не вийшло. Розберемо в кінці 🙂';
+          vidhuk.textContent = 'Поки не вийшло. Розберемо в кінці';
           vidhuk.classList.add('pohano');
           dali.hidden = false;
           dali.focus({ preventScroll: true });
@@ -468,8 +466,8 @@ const RIVNI = [
           return;
         }
         const zPidkazkoiu = k.sprob >= 2 && !!k.z.pidkazka;
-        if (zPidkazkoiu) vidhuk.innerHTML = '💡 <strong>Підказка:</strong> ' + html(k.z.pidkazka!, true);
-        else vidhuk.textContent = 'Ой, ні. Подумай ще раз!';
+        if (zPidkazkoiu) vidhuk.innerHTML = `${ikonka('lampa')}<span><strong>Підказка:</strong> ${html(k.z.pidkazka!, true)}</span>`;
+        else vidhuk.textContent = 'Поки що ні. Подумай ще раз';
         vidhuk.classList.add('pohano');
         vidhuk.classList.toggle('pidkazka', zPidkazkoiu);
         // Відповідь можна підглянути лише після власної спроби.
@@ -494,7 +492,7 @@ const RIVNI = [
           return;
         }
         // На кнопці буває формула: показуємо її формулою, а не «$\frac{2}{3}$».
-        vidhuk.innerHTML = html(`Порівняй зі своєю відповіддю «${kroky[krok].sproba}» і розбери розв'язок — наступне вийде! 🙂`, true);
+        vidhuk.innerHTML = `<span>${html(`Порівняй зі своєю відповіддю «${kroky[krok].sproba}» і розбери розв'язок: наступне вийде`, true)}</span>`;
         vidhuk.classList.remove('pohano', 'pidkazka');
         vidkrytyRozviazok(true);
       });
@@ -571,21 +569,21 @@ const RIVNI = [
         const usioho = hra.plan.length;
         const dohrano = kroky.length >= usioho; // ні, якщо натиснули «Завершити раніше»
         const zirok = virno === usioho ? 3 : virno >= usioho * 0.7 ? 2 : virno >= usioho * 0.4 ? 1 : 0;
-        $('.tren-zirky').textContent = '⭐'.repeat(zirok) + '☆'.repeat(3 - zirok);
+        $('.tren-zirky').innerHTML = [0, 1, 2].map((i) => ikonka('zirka', i < zirok ? 'ik-zirka' : '')).join('');
         $('.tren-zirky').hidden = zirok < 3 && (!!hra.test || !dohrano);
         const tekst =
           virno === usioho
-            ? 'Усі завдання правильно з першої спроби! Ти чемпіон! 🏆'
+            ? 'Жодної помилки — оце результат'
             : !dohrano
-              ? "Решту розв'яжеш іншим разом."
+              ? "Решту розв'яжеш іншим разом"
               : zirok === 2
-                ? 'Дуже добре! Ще трішки — і буде ідеально.'
+                ? 'До трьох зірочок лишилося зовсім трохи'
                 : zirok === 1
-                  ? 'Непогано! Зіграй ще раз, і вийде краще.'
-                  : 'Не здавайся! Розбери помилки або спробуй рівень легше 💪';
+                  ? 'Розбери помилки й зіграй ще раз: вийде краще'
+                  : 'Розбери помилки або спробуй легший рівень';
         $('.tren-rezultat').textContent = hra.test
           ? `Перевірено ${skilky(osnovni.length, 'тему', 'теми', 'тем')}` +
-            (virno === osnovni.length ? ' — жодної прогалини! 🏆' : `${virno ? `, з них знаєш ${virno}` : ''}. Тепер ясно, що повторити 💪`)
+            (virno === osnovni.length ? ' — жодної прогалини' : `${virno ? `, з них знаєш ${virno}` : ''}. Тепер видно, що повторити`)
           : `Правильно з першої спроби: ${virno} з ${kroky.length}. ${tekst}${pislia?.(virno) ?? ''}`;
 
         // Розбір: завдання, де була помилка, з правильною відповіддю і розв'язком.
@@ -601,7 +599,7 @@ const RIVNI = [
             const vidpovid = pidpysVidpovidi(z) + html(z.pokaz ?? rozbyty(vidpovidi[0])) + odynytsi(z.odynytsi);
             // У тесті правильної відповіді ще не було видно, тож показуємо і свою, щоб порівняти.
             const svoia = hra.test && sproba ? `<div>Твоя відповідь: ${html(sproba)}</div>` : '';
-            const posylannia = kilkaTem ? ` <a href="${tema.shliakh}">Повторити тему «${ekran(tema.nazva)}» →</a>` : '';
+            const posylannia = kilkaTem ? ` <a href="${tema.shliakh}">Повторити тему «${ekran(tema.nazva)}»</a>` : '';
             return `<li><div>${umova}</div>${svoia}<div><strong>Відповідь:</strong> ${vidpovid}</div>${
               z.rozviazok ? `<div class="tren-poyasnennia">${html(z.rozviazok, true)}</div>` : ''
             }${posylannia}</li>`;
@@ -642,15 +640,15 @@ const RIVNI = [
       const onovyty = () => {
         const r = chytaty(kluchRekordu());
         rekordEl.hidden = !r;
-        rekordEl.textContent = `🏆 Твій рекорд тут: ${r} з ${KILKIST}`;
+        rekordEl.textContent = `Твій рекорд: ${r} з ${KILKIST}`;
         if (opysRivnia) opysRivnia.textContent = temy[0].rivni[riven() - 1];
         if (pidsumokTem) {
           const n = obrani().length;
           pidsumokTem.textContent =
-            n === temy.length ? `📚 Теми: усі ${n}` : n ? `📚 Теми: ${n} з ${temy.length}` : '📚 Теми: жодної не обрано';
+            n === temy.length ? `Теми: усі ${n}` : n ? `Теми: ${n} з ${temy.length}` : 'Теми: жодної не обрано';
         }
         hraty.disabled = !obrani().length;
-        hraty.textContent = obrani().length ? '▶ Почати' : 'Обери хоча б одну тему';
+        hraty.textContent = obrani().length ? 'Почати' : 'Обери хоча б одну тему';
       };
 
       knopkyTem.forEach((b) =>
@@ -687,7 +685,7 @@ const RIVNI = [
       pislia = (virno) => {
         const stary = chytaty(kluchRekordu());
         if (virno > stary) zapysaty(kluchRekordu(), virno);
-        return virno > stary && stary ? ' Новий рекорд!' : '';
+        return virno > stary && stary ? '. Це новий рекорд' : '';
       };
 
       hraty.addEventListener('click', pochaty);
@@ -707,173 +705,188 @@ const RIVNI = [
     display: block;
     margin: 1.5rem 0;
     padding: 1.5rem;
-    border-radius: calc(var(--dt-radius) * 1.3);
-    background:
-      radial-gradient(circle at 10% 10%, color-mix(in srgb, var(--dt-1) 25%, transparent), transparent 45%),
-      radial-gradient(circle at 90% 90%, color-mix(in srgb, var(--dt-2) 22%, transparent), transparent 45%),
-      var(--dt-card);
-    border: 2px solid var(--dt-card-border);
-    box-shadow: var(--dt-shadow);
-    text-align: center;
+    border: 1px solid var(--dt-line);
+    border-radius: var(--dt-r-kartka);
+    background: var(--dt-card);
+    box-shadow: var(--dt-tin);
   }
   .tren-ekran[hidden],
   .tren [hidden] {
     display: none !important;
   }
-  .tren-pidpys {
-    margin: 0 0 0.5rem;
-    font-weight: 700;
-    color: var(--sl-color-gray-3);
-  }
-  .tren-vybir {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 0.5rem;
-    margin-bottom: 1rem;
+  .tren p {
+    margin: 0;
   }
   .tren button {
-    cursor: pointer;
-    font: inherit;
-    font-weight: 800;
-    border: none;
-    border-radius: 999px;
-    transition: transform 0.1s ease;
+    touch-action: manipulation;
   }
-  .tren button:active {
-    transform: translateY(2px);
+  .tren-pidpys {
+    color: var(--sl-color-gray-2);
+    font-weight: 500;
+    line-height: 1.5rem;
   }
-  .tren button:disabled {
-    cursor: default;
+
+  /* ——— Початок: теми, рівень, рекорд ——— */
+  .tren-temy-blok {
+    margin-bottom: 1.5rem;
   }
-  .tren-riven,
-  .tren-tema {
-    padding: 0.55rem 1rem;
-    background: var(--sl-color-accent-low);
-    color: var(--sl-color-text-accent);
-    box-shadow: 0 4px 0 var(--dt-card-border);
-  }
-  .tren-tema {
-    padding: 0.45rem 0.85rem;
-    font-weight: 700 !important;
-    font-size: 0.95rem;
-  }
-  .tren-riven[aria-pressed='true'],
-  .tren-tema[aria-pressed='true'] {
-    background: var(--dt-h-1);
-    color: #fff;
-    box-shadow: 0 4px 0 color-mix(in srgb, var(--dt-h-1) 60%, #000);
-  }
-  .tren-vsi {
-    margin: -0.25rem 0 1rem;
-  }
-  /* Кнопка «📚 Теми: усі 36» потрібна лише на телефоні (див. унизу); на широкому екрані теми видно одразу. */
+  /* Кнопка «Теми: усі 36» потрібна лише на телефоні (див. унизу); на широкому екрані теми видно одразу. */
   .tren-temy-perem {
     display: none;
   }
-  .tren-pokazaty:disabled {
-    opacity: 0.55;
-    text-decoration: none;
+  /* Тем буває кілька десятків. Список прокручується у своїй рамці, тож «Рівень» і «Почати» завжди близько. */
+  .tren-temy {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+    gap: 0 0.5rem;
+    max-height: min(22rem, 55vh);
+    margin-top: 0.75rem;
+    padding: 0.5rem;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border: 1px solid var(--dt-line);
+    border-radius: var(--dt-r);
   }
-  .tren-usi,
-  .tren-zhodnoi,
-  .tren-nalashtuvannia,
-  .tren-zavershyty,
-  .tren-pokazaty {
-    padding: 0.4rem 0.8rem;
-    background: transparent;
-    color: var(--sl-color-text-accent);
-    font-weight: 700 !important;
-    text-decoration: underline dotted;
+  .tren-tema {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.625rem;
+    min-height: 2.5rem;
+    padding: 0.5rem;
+    border: 0;
+    border-radius: var(--dt-r-s);
+    background: none;
+    color: var(--sl-color-gray-2);
+    font: inherit;
+    line-height: 1.375rem;
+    text-align: start;
+    cursor: pointer;
   }
-  .tren-zavershyty {
-    display: block;
-    margin: 0.75rem auto 0;
+  .tren-tema:hover {
+    background: var(--dt-raised);
+  }
+  .tren-tema[aria-pressed='true'] {
+    color: var(--sl-color-white);
+  }
+  .tren-kvadrat {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 1.125rem;
+    height: 1.125rem;
+    margin-top: 0.125rem;
+    border: 1px solid var(--dt-line-2);
+    border-radius: 0.25rem;
+    background: var(--dt-card);
+  }
+  .tren-kvadrat :global(.ik) {
+    width: 0.875rem;
+    height: 0.875rem;
+    stroke-width: 3;
+    visibility: hidden;
+  }
+  .tren-tema[aria-pressed='true'] .tren-kvadrat {
+    border-color: transparent;
+    background: var(--dt-accent);
+    color: var(--dt-on-accent);
+  }
+  .tren-tema[aria-pressed='true'] .tren-kvadrat :global(.ik) {
+    visibility: visible;
+  }
+  .tren .tren-vsi {
+    display: flex;
+    gap: 0.5rem;
+    margin: 0.25rem -0.5rem 0;
+  }
+  .tren-rivni {
+    margin-top: 0.75rem;
+  }
+  .tren .tren-opys-rivnia {
+    margin-top: 0.75rem;
+    color: var(--sl-color-gray-2);
+    line-height: 1.5rem;
+  }
+  .tren-hraty {
+    display: flex;
+    min-width: 10rem;
+    margin-top: 1.5rem;
+  }
+  .tren .tren-rekord {
+    margin-top: 0.75rem;
     color: var(--sl-color-gray-3);
-    font-size: 0.9rem !important;
+    font-size: 0.9375rem;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.5rem;
   }
-  .tren-opys-rivnia {
-    margin: -0.4rem 0 1rem;
-    color: var(--sl-color-gray-3);
-    font-size: 0.95rem;
-  }
-  .tren-hraty,
-  .tren-ok,
-  .tren-znovu,
-  .tren-dali {
-    padding: 0.8rem 1.6rem;
-    font-size: 1.15rem !important;
-    background: var(--dt-h-2);
-    color: #fff;
-    box-shadow: 0 5px 0 color-mix(in srgb, var(--dt-h-2) 60%, #000);
-  }
-  .tren-hraty:disabled {
-    opacity: 0.6;
-  }
-  .tren-rekord {
-    margin: 0.85rem 0 0;
-    font-weight: 700;
-  }
+
+  /* ——— Гра ——— */
   .tren-verh {
     display: flex;
-    justify-content: center;
     align-items: center;
-    flex-wrap: wrap;
-    gap: 0.75rem;
-    min-height: 1.75rem;
+    justify-content: space-between;
+    gap: 1rem;
+    min-height: 1.5rem;
   }
+  /* Прогрес — смужка клітинок, по одній на завдання. */
   .tren-krapky {
     display: flex;
     flex-wrap: wrap;
-    justify-content: center;
-    gap: 0.35rem;
+    gap: 0.25rem;
     margin: 0;
     padding: 0;
     list-style: none;
   }
   .tren-krapky :global(li) {
-    width: 0.9rem;
-    height: 0.9rem;
+    width: 1rem;
+    height: 1rem;
     margin: 0;
-    border-radius: 50%;
-    background: var(--dt-card-border);
+    border-radius: 0.1875rem;
+    background: var(--dt-raised);
+    box-shadow: inset 0 0 0 1px var(--dt-line-2);
   }
   .tren-krapky :global(li.zaraz) {
-    background: var(--sl-color-accent);
-    transform: scale(1.3);
+    background: var(--dt-card);
+    box-shadow: inset 0 0 0 2px var(--sl-color-white);
   }
   .tren-krapky :global(li.tak) {
     background: var(--dt-ok);
+    box-shadow: none;
   }
   .tren-krapky :global(li.maizhe) {
-    background: var(--dt-6);
+    background: var(--dt-star);
+    box-shadow: none;
   }
   .tren-krapky :global(li.ne) {
     background: var(--dt-err);
+    box-shadow: none;
   }
   .tren-seriia {
-    font-weight: 800;
-    color: var(--dt-2);
+    flex: none;
+    color: var(--sl-color-gray-2);
+    font-size: 0.9375rem;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.5rem;
   }
   .tren-malunok {
-    margin-top: 1rem;
+    margin-top: 1.5rem;
   }
   .tren-malunok :global(svg),
-  .tren-pomylky :global(svg) {
+  .tren-pomylky :global(svg:not(.ik)) {
     display: block;
     max-width: 100%;
     height: auto;
-    margin-inline: auto;
   }
-  .tren-pomylky :global(svg) {
+  .tren-pomylky :global(svg:not(.ik)) {
     max-width: 9rem;
   }
-  .tren-pytannia {
-    max-width: 34rem;
-    margin: 1.1rem auto 0;
-    font-size: 1.15rem;
-    font-weight: 700;
-    text-wrap: balance;
+  .tren .tren-pytannia {
+    max-width: 38rem;
+    margin-top: 1.5rem;
+    color: var(--sl-color-white);
+    font-size: 1.125rem;
+    font-weight: 500;
+    line-height: 1.75rem;
+    text-wrap: pretty;
   }
   /* У вузьких кнопках-варіантах формула може переноситися після будь-якого знака. */
   :global(.tren-variant .formula-znak) {
@@ -882,16 +895,16 @@ const RIVNI = [
   .tren-forma {
     display: flex;
     flex-wrap: wrap;
-    justify-content: center;
     align-items: center;
     gap: 0.75rem;
-    margin-top: 1rem;
+    margin-top: 1.25rem;
   }
   .tren-vyraz {
-    font-size: clamp(1.75rem, 7vw, 2.75rem);
-    font-weight: 800;
-    font-variant-numeric: tabular-nums;
     color: var(--sl-color-white);
+    font-size: clamp(1.75rem, 7vw, 2.25rem);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.3;
     overflow-wrap: anywhere;
   }
   .tren-vyraz :global(.katex) {
@@ -900,22 +913,22 @@ const RIVNI = [
   .tren-vvid {
     display: inline-flex;
     align-items: center;
-    gap: 0.4rem;
+    gap: 0.5rem;
     max-width: 100%;
     min-width: 0;
   }
   .tren-ok {
     flex: none;
-    margin-inline-start: 0.35rem;
+    min-height: 3.5rem;
   }
   /* Рівняння — окремим рядком, а під ним «x = [ ]». */
   .tren-forma.rivniannia .tren-vyraz {
     flex-basis: 100%;
   }
   .tren-shukane {
-    font-size: clamp(1.5rem, 6vw, 2.25rem);
-    font-weight: 800;
     color: var(--sl-color-white);
+    font-size: clamp(1.5rem, 6vw, 2rem);
+    font-weight: 600;
     white-space: nowrap;
   }
   .tren-shukane :global(.katex) {
@@ -924,15 +937,13 @@ const RIVNI = [
   /* «tg² α + ctg² α = [ ]» на телефоні ширше за картку: тоді назва стоїть над полем. */
   .tren-vvid.dva-riadky {
     flex-wrap: wrap;
-    justify-content: center;
   }
   .tren-vvid.dva-riadky .tren-shukane {
     flex-basis: 100%;
-    text-align: center;
   }
   .tren-odynytsi {
-    font-size: 1.3rem;
-    font-weight: 800;
+    font-size: 1.25rem;
+    font-weight: 500;
   }
   .tren-pole {
     /* Ширина росте з кількістю введених символів (--symvoliv), але не менше 7.5rem і не ширше рядка. */
@@ -940,37 +951,41 @@ const RIVNI = [
     width: max(7.5rem, calc(var(--symvoliv, 1) * 0.7em + 1.75rem));
     min-width: 4.5rem;
     max-width: 100%;
-    padding: 0.4rem 0.6rem;
-    border: 3px solid var(--dt-card-border);
-    border-radius: 1rem;
-    background: var(--sl-color-bg);
+    height: 3.5rem;
+    padding: 0 0.75rem;
+    border: 1px solid var(--dt-line-2);
+    border-radius: var(--dt-r);
+    background: var(--dt-card);
     color: var(--sl-color-white);
     font: inherit;
-    font-size: clamp(1.5rem, 6vw, 2.25rem);
-    font-weight: 800;
+    font-size: clamp(1.5rem, 6vw, 1.75rem);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
     text-align: center;
   }
   .tren-pole:focus {
-    outline: none;
-    border-color: var(--sl-color-accent);
+    outline: 2px solid var(--sl-color-accent);
+    outline-offset: -1px;
   }
   .tren-pole.nevirno {
     border-color: var(--dt-err);
-    animation: tren-trus 0.35s ease;
+    outline-color: var(--dt-err);
+    animation: tren-trus 0.3s var(--dt-krutist);
   }
   .tren-pole.virno {
     border-color: var(--dt-ok);
+    outline-color: var(--dt-ok);
     background: var(--dt-ok-bg);
   }
   @keyframes tren-trus {
     25% {
-      transform: translateX(-6px);
+      transform: translateX(-5px);
     }
     50% {
-      transform: translateX(5px);
+      transform: translateX(4px);
     }
     75% {
-      transform: translateX(-3px);
+      transform: translateX(-2px);
     }
   }
   @media (prefers-reduced-motion: reduce) {
@@ -981,245 +996,213 @@ const RIVNI = [
   .tren-varianty {
     display: flex;
     flex-wrap: wrap;
-    justify-content: center;
-    gap: 0.6rem;
-    margin-top: 1rem;
+    gap: 0.5rem;
+    margin-top: 1.25rem;
   }
   /* Кнопки варіантів створює скрипт, тож стилі для них — глобальні всередині тренажера. */
   .tren :global(.tren-variant) {
-    min-width: 3.5rem;
-    padding: 0.7rem 1.2rem;
-    border: none;
-    border-radius: 999px;
-    cursor: pointer;
-    font: inherit;
-    font-size: 1.3rem;
-    font-weight: 800;
-    background: var(--sl-color-accent-low);
-    color: var(--sl-color-text-accent);
-    box-shadow: 0 4px 0 var(--dt-card-border);
-  }
-  .tren :global(.tren-variant:active) {
-    transform: translateY(2px);
-  }
-  .tren :global(.tren-variant:disabled) {
-    cursor: default;
+    min-width: 4rem;
+    min-height: 3.25rem;
+    font-size: 1.125rem;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
   }
   .tren :global(.tren-variant.nevirno) {
+    border-color: transparent;
     background: var(--dt-err-bg);
     color: var(--dt-err);
     text-decoration: line-through;
-    opacity: 0.7;
   }
   .tren :global(.tren-variant.virno) {
-    background: var(--dt-h-3);
-    color: #fff;
+    border-color: transparent;
+    background: var(--dt-ok-bg);
+    color: var(--dt-ok);
   }
-  .tren-vidhuk {
-    min-height: 1.5em;
-    margin: 1rem 0 0;
-    font-size: 1.15rem;
-    font-weight: 800;
+  .tren .tren-vidhuk {
+    display: flex;
+    gap: 0.5rem;
+    max-width: 38rem;
+    min-height: 1.75rem;
+    margin-top: 1rem;
+    font-size: 1.0625rem;
+    font-weight: 500;
+    line-height: 1.75rem;
+  }
+  .tren-vidhuk :global(.ik) {
+    margin-top: 0.25rem;
   }
   .tren-vidhuk.dobre {
     color: var(--dt-ok);
+    font-weight: 600;
   }
   .tren-vidhuk.pohano {
     color: var(--dt-err);
   }
+  /* Підказка — допомога, а не помилка, тож вона не червона. Помилку видно з рамки поля. */
+  .tren .tren-vidhuk.pidkazka {
+    padding: 0.75rem 1rem;
+    border-radius: var(--dt-r);
+    background: var(--dt-raised);
+    color: var(--sl-color-white);
+    font-weight: 400;
+  }
+  .tren-vidhuk.pidkazka :global(.ik) {
+    color: var(--dt-warn);
+  }
   .tren-rozviazok {
-    max-width: 34rem;
-    margin: 0.75rem auto 0;
-    padding: 0.7rem 1rem;
-    border-radius: 0.9rem;
-    background: var(--sl-color-accent-low);
-    text-align: start;
+    max-width: 38rem;
+    margin-top: 0.75rem;
+    padding: 0.75rem 1rem;
+    border-radius: var(--dt-r);
+    background: var(--dt-raised);
+    line-height: 1.75rem;
+  }
+  .tren :global(strong) {
+    font-weight: 600;
   }
   .tren-dii {
     display: flex;
     flex-wrap: wrap;
-    justify-content: center;
     align-items: center;
     gap: 0.75rem;
-    margin-top: 0.75rem;
+    margin-top: 1rem;
   }
-  .tren-zirky {
-    margin: 0;
-    font-size: 3rem;
-    letter-spacing: 0.3rem;
+  .tren-dii > .kn-tykha:first-child {
+    margin-inline-start: -0.5rem;
+  }
+  .tren-dali {
+    min-width: 8rem;
+  }
+  .tren-zavershyty {
+    margin: 0.5rem 0 -0.5rem -0.5rem;
+    font-size: 0.9375rem;
+  }
+
+  /* ——— Кінець ——— */
+  .tren .tren-zirky {
+    display: flex;
+    gap: 0.25rem;
+    margin-bottom: 1rem;
+  }
+  .tren-zirky :global(.ik) {
+    width: 2.25rem;
+    height: 2.25rem;
+    stroke-width: 1.5;
+    color: var(--dt-line-2);
+  }
+  .tren-zirky :global(.ik-zirka) {
     color: var(--dt-star);
   }
-  .tren-rezultat {
-    margin: 0.5rem auto 1.25rem;
-    max-width: 30rem;
-    font-size: 1.1rem;
-    font-weight: 700;
+  .tren .tren-rezultat {
+    max-width: 34rem;
+    color: var(--sl-color-white);
+    font-size: 1.25rem;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.875rem;
+    text-wrap: pretty;
   }
   .tren-pomylky {
-    max-width: 34rem;
-    margin: 0 auto 1.25rem;
-    text-align: start;
+    max-width: 42rem;
+    margin-top: 1rem;
   }
   .tren-pomylky summary {
+    min-height: 2.75rem;
+    padding-block: 0.625rem;
+    font-weight: 600;
+    line-height: 1.5rem;
     cursor: pointer;
-    font-weight: 800;
-    color: var(--sl-color-text-accent);
-    text-align: center;
+  }
+  .tren-pomylky summary::marker {
+    color: var(--sl-color-gray-3);
   }
   .tren-pomylky ol {
-    margin: 0.5rem 0 0;
+    margin: 0;
     padding-inline-start: 1.5rem;
   }
   .tren-pomylky :global(li) {
-    margin: 0.6rem 0;
+    margin: 0;
+    padding-block: 0.875rem;
+    border-top: 1px solid var(--dt-line);
+    line-height: 1.625rem;
+  }
+  .tren-pomylky :global(li::marker) {
+    color: var(--sl-color-gray-3);
+    font-variant-numeric: tabular-nums;
   }
   .tren-pomylky :global(.tren-poyasnennia) {
     color: var(--sl-color-gray-2);
   }
   .tren-pomylky :global(a) {
-    font-weight: 700;
+    color: var(--sl-color-text-accent);
+    font-weight: 500;
   }
 
   /* ——— Телефон ——— */
   @media (max-width: 36rem) {
     .tren {
-      padding: 1.1rem 0.85rem;
-    }
-    .tren-pidpys {
-      font-size: 0.95rem;
+      padding: 1rem;
     }
 
-    /* Теми згорнуті за кнопкою «📚 Теми: усі 36», а відкриті — компактним списком, що прокручується. */
-    .tren-temy-blok {
-      margin-bottom: 1rem;
-    }
+    /* Теми згорнуті за кнопкою «Теми: усі 36», а відкриті — списком, що прокручується. */
     .tren-temy-perem {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 0.5rem;
       width: 100%;
-      padding: 0.7rem 1rem;
-      border-radius: 1rem !important;
-      background: var(--sl-color-accent-low);
-      color: var(--sl-color-text-accent);
-      box-shadow: 0 3px 0 var(--dt-card-border);
+      min-height: 3rem;
+      padding: 0.5rem 0.875rem;
+      border: 1px solid var(--dt-line-2);
+      border-radius: var(--dt-r);
+      background: var(--dt-card);
+      color: var(--sl-color-white);
+      font: inherit;
+      font-weight: 500;
       text-align: start;
     }
-    .tren-temy-strilka {
-      transition: transform 0.2s ease;
+    .tren-temy-perem :global(.ik) {
+      color: var(--sl-color-gray-3);
+      transition: transform 0.2s var(--dt-krutist);
     }
-    .tren-temy-perem[aria-expanded='true'] .tren-temy-strilka {
+    .tren-temy-perem[aria-expanded='true'] :global(.ik) {
       transform: rotate(180deg);
     }
     .tren-temy-blok:not(.vidkryto) .tren-temy-vmist {
       display: none;
     }
-    .tren-temy-vmist {
-      margin-top: 0.6rem;
-    }
     .tren-temy-vmist > .tren-pidpys {
       display: none;
     }
     .tren-temy {
-      flex-direction: column;
-      flex-wrap: nowrap;
-      /* Не center: інакше верх списку, що прокручується, вилазить за межі й до нього не дістати. */
-      justify-content: flex-start;
-      align-items: stretch;
-      gap: 0.35rem;
-      max-height: min(22rem, 55vh);
-      overflow-y: auto;
-      overscroll-behavior: contain;
-      margin-bottom: 0.5rem;
-      padding: 0.15rem 0.15rem 0.35rem;
+      margin-top: 0.5rem;
     }
     .tren-tema {
-      display: flex;
-      align-items: center;
-      gap: 0.45rem;
-      flex: none;
-      padding: 0.5rem 0.75rem;
-      border-radius: 0.8rem !important;
-      box-shadow: 0 2px 0 var(--dt-card-border);
-      font-size: 0.95rem;
-      text-align: start;
-    }
-    .tren-tema::before {
-      content: '';
-      flex: none;
-      width: 1.1rem;
-      height: 1.1rem;
-      border: 2px solid currentColor;
-      border-radius: 0.3rem;
-      opacity: 0.6;
-    }
-    .tren-tema[aria-pressed='true']::before {
-      content: '✓';
-      content: '✓' / '';
-      display: grid;
-      place-items: center;
-      font-size: 0.8rem;
-      line-height: 1;
-      opacity: 1;
-    }
-    .tren-tema[aria-pressed='true'] {
-      box-shadow: 0 2px 0 color-mix(in srgb, var(--dt-h-1) 60%, #000);
-    }
-    .tren-vsi {
-      margin: 0;
-    }
-
-    /* Рівні — три однакові плитки в один рядок: тваринка над словом. */
-    .tren-rivni {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-    }
-    .tren-riven {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 0.1rem;
-      min-width: 0;
-      padding: 0.5rem 0.25rem;
-      border-radius: 1rem !important;
-      font-size: 0.9rem;
-    }
-    .tren-riven-ikonka {
-      font-size: 1.5rem;
-      line-height: 1.2;
+      min-height: 2.75rem;
+      padding-block: 0.75rem;
     }
 
     /* Великі кнопки — на всю ширину, щоб легко влучити пальцем. */
     .tren-hraty,
     .tren-dali,
-    .tren-znovu {
+    .tren-znovu,
+    .tren-nalashtuvannia {
       width: 100%;
-      max-width: 20rem;
-    }
-    .tren-kinets .tren-znovu {
-      display: block;
-      margin: 0 auto 0.5rem;
     }
 
-    .tren-pytannia {
-      font-size: 1.05rem;
+    .tren .tren-pytannia {
+      margin-top: 1.25rem;
+      font-size: 1.0625rem;
+      line-height: 1.625rem;
     }
     .tren-forma {
       gap: 0.5rem 0.75rem;
-    }
-    .tren-ok {
-      padding: 0.7rem 1.15rem;
-    }
-    .tren-odynytsi {
-      font-size: 1.15rem;
     }
 
     /* Варіанти відповіді — сіткою з однакових кнопок (розкладку обирає скрипт за довжиною варіантів). */
     .tren-varianty {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
-      gap: 0.55rem;
     }
     .tren-varianty[data-vyd='riadok'] {
       grid-template-columns: repeat(var(--kilkist, 3), 1fr);
@@ -1233,55 +1216,14 @@ const RIVNI = [
     }
     .tren :global(.tren-variant) {
       min-width: 0;
-      padding: 0.7rem 0.6rem;
-      font-size: 1.15rem;
-      line-height: 1.25;
+      padding-inline: 0.5rem;
     }
     .tren-varianty[data-vyd='riadok'] :global(.tren-variant) {
-      font-size: 1.3rem;
+      font-size: 1.25rem;
     }
     .tren-varianty[data-vyd='stovpchyk'] :global(.tren-variant) {
       padding-inline: 1rem;
-      border-radius: 1rem;
-      font-size: 1.05rem;
-    }
-
-    .tren-vidhuk {
-      font-size: 1.05rem;
-    }
-    /* Підказка — спокійним блоком з текстом ліворуч: так довгий текст читати легше, ніж червоний по центру. */
-    .tren-vidhuk.pidkazka {
-      padding: 0.6rem 0.85rem;
-      border-radius: 0.9rem;
-      background: var(--dt-err-bg);
-      color: var(--sl-color-white);
-      font-weight: 600;
-      text-align: start;
-    }
-    .tren-vidhuk.pidkazka strong {
-      color: var(--dt-err);
-    }
-    .tren-rozviazok {
-      padding: 0.6rem 0.85rem;
-    }
-    .tren-pokazaty {
-      font-size: 0.95rem;
-      line-height: 1.35;
-    }
-    .tren-zirky {
-      font-size: 2.5rem;
-    }
-    .tren-rezultat {
-      font-size: 1.05rem;
-    }
-  }
-  /* Найвужчі телефони (320 px): «Середньо» має влізти в плитку. */
-  @media (max-width: 22rem) {
-    .tren-rivni {
-      gap: 0.35rem;
-    }
-    .tren-riven {
-      font-size: 0.82rem;
+      font-size: 1.0625rem;
     }
   }
 </style>

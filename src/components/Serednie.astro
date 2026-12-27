@@ -39,7 +39,7 @@ const yPx = (z: number) => yTop + h - (z / max) * h;
               <rect x={x} y={yPx(Math.min(z, ser))} width={w} height={yTop + h - yPx(Math.min(z, ser))} rx="3" fill="var(--ill-1)" fill-opacity="0.55" />
               {vyshche && <rect x={x} y={yPx(z)} width={w} height={yPx(ser) - yPx(z)} rx="3" fill="var(--ill-2)" fill-opacity="0.75" />}
               {z < ser && <rect x={x} y={yPx(ser)} width={w} height={yPx(z) - yPx(ser)} fill="none" stroke="var(--ill-2)" stroke-width="1.5" stroke-dasharray="4 3" />}
-              <text x={x + w / 2} y={yPx(Math.max(z, ser)) - 7} text-anchor="middle" font-size="13" font-weight="700" fill="var(--ill-ink)">{fmt(z)}</text>
+              <text x={x + w / 2} y={yPx(Math.max(z, ser)) - 7} text-anchor="middle" font-size="13" font-weight="600" fill="var(--ill-ink)">{fmt(z)}</text>
               <text x={x + w / 2} y={yTop + h + 20} text-anchor="middle" font-size="13" fill="var(--ill-muted)">{imena[i]}</text>
             </g>
           );
@@ -47,7 +47,7 @@ const yPx = (z: number) => yTop + h - (z / max) * h;
       }
       <line x1={x0} y1={yTop + h} x2={x0 + n * st} y2={yTop + h} stroke="var(--ill-ink)" stroke-width="2" />
       <line x1={x0} y1={yPx(ser)} x2={x0 + n * st + 6} y2={yPx(ser)} stroke="var(--ill-3)" stroke-width="2.5" stroke-dasharray="7 5" />
-      <text x={x0 + n * st + 10} y={yPx(ser)} dominant-baseline="central" font-size="13" font-weight="700" fill="var(--ill-3)">сер. {fmt(ser)}</text>
+      <text x={x0 + n * st + 10} y={yPx(ser)} dominant-baseline="central" font-size="13" font-weight="600" fill="var(--ill-3)">сер. {fmt(ser)}</text>
     </svg>
   </div>
   <ol class="ill-steps">

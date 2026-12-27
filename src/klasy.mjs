@@ -3,13 +3,6 @@
 // тож у конфігурацію нічого дописувати не треба.
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 
-// Кольори й значки класів ідуть по колу, тому вистачить на будь-яку кількість класів.
-export const ZNACHKY = ['🐣', '🦊', '🐼', '🦁', '🐬', '🦉', '🚀', '🧠', '🏆', '🎓', '🌟'];
-
-export function znachokKlasu(nomer) {
-  return ZNACHKY[(nomer - 1) % ZNACHKY.length];
-}
-
 export function papkyKlasiv(kornevaPapka = './src/content/docs') {
   return readdirSync(kornevaPapka, { withFileTypes: true })
     .filter((f) => f.isDirectory() && /^\d+-klas$/.test(f.name))

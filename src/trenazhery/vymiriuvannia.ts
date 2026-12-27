@@ -6,7 +6,7 @@
 const f = (v: number) => (Math.round(v * 10) / 10).toString();
 
 function tekst(x: number, y: number, t: string, o: { k?: string; rozmir?: number; vaha?: number } = {}) {
-  return `<text x="${f(x)}" y="${f(y)}" font-size="${o.rozmir ?? 13}" font-weight="${o.vaha ?? 700}" fill="${o.k ?? 'var(--ill-ink)'}" text-anchor="middle" dominant-baseline="central">${t}</text>`;
+  return `<text x="${f(x)}" y="${f(y)}" font-size="${o.rozmir ?? 13}" font-weight="${o.vaha ?? 600}" fill="${o.k ?? 'var(--ill-ink)'}" text-anchor="middle" dominant-baseline="central">${t}</text>`;
 }
 
 // ——— Лінійка ———

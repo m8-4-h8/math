@@ -17,9 +17,9 @@ const o = opysShkal(m);
 <figure class="ill not-content dsh" data-dsh>
   <div class="ill-scroll" set:html={dviShkaly(m, `Хвиля косинуса і дві шкали під нею: верхня — кут ${m}x, нижня — сам x. Точки хвилі на рівні 1/2 позначено на обох шкалах`)} />
   <div class="dsh-keruvannia">
-    <button type="button" data-krok="-1" aria-label="Зменшити множник">−</button>
+    <button type="button" class="kn kn-zvychaina" data-krok="-1" aria-label="Зменшити множник">−</button>
     <input type="range" min="1" max="4" step="1" value={m} aria-label="Множник перед x" aria-valuetext={`cos ${m}x`} />
-    <button type="button" data-krok="1" aria-label="Збільшити множник">+</button>
+    <button type="button" class="kn kn-zvychaina" data-krok="1" aria-label="Збільшити множник">+</button>
   </div>
   <div class="dsh-opys" aria-live="polite">
     <p data-riadok="rivn">{o.rivn}</p>
@@ -67,8 +67,8 @@ const o = opysShkal(m);
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 0.6rem;
-    margin-top: 0.4rem;
+    gap: 0.5rem;
+    margin-top: 0.5rem;
   }
   .dsh-keruvannia input {
     flex: 0 1 14rem;
@@ -80,22 +80,14 @@ const o = opysShkal(m);
   }
   .dsh-keruvannia button {
     min-width: 2.75rem;
-    min-height: 2.75rem;
-    margin: 0;
-    border: 2px solid var(--ill-line);
-    border-radius: 0.6rem;
-    background: transparent;
-    color: var(--ill-ink);
-    font: inherit;
-    font-size: var(--sl-text-xl);
-    font-weight: 700;
-    cursor: pointer;
+    padding-inline: 0;
+    font-size: 1.25rem;
   }
   .dsh-opys {
     display: grid;
     justify-items: center;
-    gap: 0.1rem;
-    margin-top: 0.3rem;
+    gap: 0.125rem;
+    margin-top: 0.25rem;
     font-size: var(--sl-text-base);
     font-weight: 600;
     text-align: center;
@@ -105,6 +97,6 @@ const o = opysShkal(m);
     margin: 0;
   }
   .dsh-opys p:first-child {
-    font-weight: 700;
+    font-weight: 600;
   }
 </style>

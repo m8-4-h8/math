@@ -1,34 +1,25 @@
 ---
-title: Привіт! Давай вчити математику 👋
+title: Шкільна математика в малюнках
 description: Математика для школярів — теми за класами з малюнками, завдання із зірочками, тренажер, загадки й задача дня.
 template: splash
 # Головна — лише список розділів, у пошуку вона дублює самі теми.
 pagefind: false
+# Верх сторінки з вибором класу малює src/components/starlight/Hero.astro.
 hero:
-  tagline: Обери свій клас і тему, розв'язуй завдання й збирай зірочки ⭐
-  image:
-    file: ../../assets/sova.svg
-    alt: Сова-відмінниця
+  tagline: Теми йдуть за підручником. У кожній — правило, малюнок, приклад і завдання, які перевіряються одразу
 ---
 
-import MiiKlas from '../../components/holovna/MiiKlas.astro';
-import Klasy from '../../components/holovna/Klasy.astro';
 import ShcheTut from '../../components/holovna/ShcheTut.astro';
 import Zahadka from '../../components/holovna/Zahadka.astro';
 import ZadachaDniaKartka from '../../components/holovna/ZadachaDniaKartka.astro';
 import YakVchytysia from '../../components/holovna/YakVchytysia.astro';
 
-<MiiKlas />
-
-## Обери клас
-
-<Klasy />
-
 ## На сьогодні
 
-<ZadachaDniaKartka />
-
-<Zahadka />
+<div class="siohodni not-content">
+  <ZadachaDniaKartka />
+  <Zahadka />
+</div>
 
 ## Що ще тут є
 

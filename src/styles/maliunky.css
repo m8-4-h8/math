@@ -1,0 +1,83 @@
+/* Малюнки до головоломок (src/zadacha-dnia/maliunky.ts): чорнило на клаптику зошита, клітинка — десята частина ширини. */
+.zd-maliunok {
+  display: block;
+  width: 7.5rem;
+  height: auto;
+  border-radius: 0.25rem;
+  background-color: var(--dt-arkush);
+  background-image:
+    linear-gradient(var(--dt-klityna) 1px, transparent 1px), linear-gradient(90deg, var(--dt-klityna) 1px, transparent 1px);
+  background-size: 10% 12.5%;
+  background-position: -1px -1px;
+  box-shadow: 0 0 0 1px var(--dt-line);
+}
+.zd-maliunok text {
+  fill: var(--sl-color-white);
+  font-family: var(--sl-font);
+  font-size: 15px;
+  font-weight: 600;
+  text-anchor: middle;
+}
+.zd-maliunok .liniia {
+  fill: none;
+  stroke: var(--sl-color-white);
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.zd-maliunok .tonka {
+  stroke: var(--sl-color-gray-4);
+  stroke-width: 1.25;
+}
+.zd-maliunok .papir {
+  fill: var(--dt-arkush);
+}
+.zd-maliunok .chornylo {
+  fill: var(--sl-color-white);
+}
+.zd-maliunok .k1 {
+  color: var(--ill-1);
+}
+.zd-maliunok .k2 {
+  color: var(--ill-2);
+}
+.zd-maliunok .k3 {
+  color: var(--ill-3);
+}
+.zd-maliunok .k4 {
+  color: var(--ill-4);
+}
+.zd-maliunok :is(.zalyto, text.k2, text.k3, text.k4) {
+  fill: currentColor;
+}
+.zd-maliunok .blido {
+  opacity: 0.16;
+}
+.zd-maliunok .mazok {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+.zd-maliunok .na-vodi {
+  fill: #fff;
+}
+[data-theme='dark'] .zd-maliunok .na-vodi {
+  fill: #221d38;
+}
+.zd-maliunok .palychka {
+  fill: none;
+  stroke: var(--dt-derevo);
+  stroke-width: 2.6;
+  stroke-linecap: round;
+}
+.zd-maliunok .holivka {
+  fill: var(--dt-err);
+}
+.zd-maliunok .svitlo {
+  fill: var(--dt-star);
+}
+.zd-maliunok .siaivo {
+  fill: var(--dt-star);
+  opacity: 0.22;
+}

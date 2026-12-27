@@ -37,7 +37,7 @@ const ryadky = [
           const s = strilka(r.y, r.dovzh, r.kolir, r.vlivo);
           return (
             <g>
-              <text x="8" y={r.y + 5} font-size="13" font-weight="700" fill={r.kolir}>{r.nazva}</text>
+              <text x="8" y={r.y + 5} font-size="13" font-weight="600" fill={r.kolir}>{r.nazva}</text>
               <path d={s.d} stroke={r.kolir} stroke-width="5" />
               <path d={s.nak} fill={r.kolir} />
               <text x={x0 + 150} y={r.y - 12} text-anchor="middle" font-size="13" fill="var(--ill-ink)">{r.tekst} {odynytsi}</text>

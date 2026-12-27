@@ -40,7 +40,7 @@ const v = {
 const { kl, W, H, X, Y } = masshtab(v);
 const halo = 'stroke="var(--ill-paper)" stroke-width="4" paint-order="stroke"';
 const tekst = (x: number, y: number, t: string, kolir: string, yakir = 'middle', rozmir = 13) =>
-  `<text x="${r1(x)}" y="${r1(y)}" text-anchor="${yakir}" font-size="${rozmir}" font-weight="700" fill="${kolir}" ${halo}>${t}</text>`;
+  `<text x="${r1(x)}" y="${r1(y)}" text-anchor="${yakir}" font-size="${rozmir}" font-weight="600" fill="${kolir}" ${halo}>${t}</text>`;
 /** Підпис точки праворуч (або ліворуч, якщо не вміщається) і над нею (або під нею біля верхнього краю). */
 function pidpysTochky(x: number, y: number, t: string, kolir: string, vlivo = false, vnyz = false) {
   const shyryna = t.length * 7.2;

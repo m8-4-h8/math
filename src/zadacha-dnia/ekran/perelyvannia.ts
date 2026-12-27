@@ -1,5 +1,5 @@
 import { khodyty, opysKhodu, shliakh, type Khid } from '../perelyvannia.ts';
-import { blymnuty, el, khodiv, knopka, svg, type Ekran } from './dopomoha.ts';
+import { blymnuty, el, khodiv, knopka, malaKnopka, svg, type Ekran } from './dopomoha.ts';
 
 export const ekranPerelyvannia: Ekran<'perelyvannia'> = (pole, z, s) => {
   let stan = [...z.pochatok];
@@ -22,20 +22,20 @@ export const ekranPerelyvannia: Ekran<'perelyvannia'> = (pole, z, s) => {
     kn.append(maliunok, pidpys, el('span', {}, `глечик на ${m} л`));
     const maly = z.kran
       ? [
-          knopka('Налити', () => khid({ typ: 'nalyty', i }), { class: 'zd-mala', 'aria-label': `Налити повний глечик на ${m} л` }),
-          knopka('Вилити', () => khid({ typ: 'vylyty', i }), { class: 'zd-mala', 'aria-label': `Вилити все з глечика на ${m} л` }),
+          malaKnopka('Налити', () => khid({ typ: 'nalyty', i }), { 'aria-label': `Налити повний глечик на ${m} л` }),
+          malaKnopka('Вилити', () => khid({ typ: 'vylyty', i }), { 'aria-label': `Вилити все з глечика на ${m} л` }),
         ]
       : [];
     return { korin: el('div', { class: 'zd-hlechyk-blok' }, kn, ...maly), kn, voda, pidpys, naVodu: h / m };
   });
   const lichylnyk = el('p', { class: 'zd-lichylnyk' });
-  const nazad = knopka('↶ Хід назад', () => {
+  const nazad = malaKnopka('Хід назад', () => {
     const bulo = istoriia.pop();
     if (bulo) stan = bulo;
     zvidky = -1;
     s.skazaty('');
     maliuvaty();
-  }, { class: 'zd-mala' });
+  });
   pole.append(el('p', { class: 'zd-meta' }, `Відміряй рівно ${z.tsil} л`), el('div', { class: 'zd-hlechyky' }, ...hlechyky.map((h) => h.korin)), el('div', { class: 'zd-riadok' }, lichylnyk, nazad));
 
   function maliuvaty() {
@@ -66,7 +66,7 @@ export const ekranPerelyvannia: Ekran<'perelyvannia'> = (pole, z, s) => {
     maliuvaty();
     if (stan.includes(z.tsil)) {
       const zaivi = istoriia.length - z.naimenshe;
-      s.vyhrash(zaivi > 0 ? `Вийшло за ${khodiv(istoriia.length)}. А можна навіть за ${z.naimenshe}!` : `${khodiv(istoriia.length)} — коротше вже не можна!`);
+      s.vyhrash(zaivi > 0 ? `Вийшло за ${khodiv(istoriia.length)}. А можна навіть за ${z.naimenshe}` : `${khodiv(istoriia.length)} — коротше вже не можна`);
     }
   }
   function torknutysia(i: number) {

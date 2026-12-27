@@ -72,7 +72,7 @@ export function hiperbola(o: HiperbolaOpts) {
   if (o.formula) {
     // Підпис — у вільній чверті вгорі (k > 0 — у II, k < 0 — у I), щоб не лягти на вітку.
     const xp = k > 0 ? -m + 0.3 : m - 0.3;
-    tilo += `<text x="${f(X(xp))}" y="${f(Y(m - 0.6))}" text-anchor="${k > 0 ? 'start' : 'end'}" font-size="14" font-weight="700" fill="var(--ill-1)" ${TLO}>${o.formula}</text>`;
+    tilo += `<text x="${f(X(xp))}" y="${f(Y(m - 0.6))}" text-anchor="${k > 0 ? 'start' : 'end'}" font-size="14" font-weight="600" fill="var(--ill-1)" ${TLO}>${o.formula}</text>`;
   }
 
   const opys = [`Графік оберненої пропорційності: гіпербола${o.formula ? ` ${o.formula}` : ''}, ${lysheDodatni ? 'вітка' : 'вітки'} в ${k > 0 ? (lysheDodatni ? 'I чверті' : 'I і III чвертях') : lysheDodatni ? 'IV чверті' : 'II і IV чвертях'}`];
@@ -92,7 +92,7 @@ export function hiperbola(o: HiperbolaOpts) {
       // Підпис — з того боку від точки, де немає осі: від центра назовні.
       const dx = t.x >= 0 ? 7 : -7;
       const dy = t.y >= 0 ? -8 : 16;
-      tilo += `<text x="${f(X(t.x) + dx)}" y="${f(Y(t.y) + dy)}" text-anchor="${t.x >= 0 ? 'start' : 'end'}" font-size="13" font-weight="700" fill="${kol}" ${TLO}>${t.pidpys}</text>`;
+      tilo += `<text x="${f(X(t.x) + dx)}" y="${f(Y(t.y) + dy)}" text-anchor="${t.x >= 0 ? 'start' : 'end'}" font-size="13" font-weight="600" fill="${kol}" ${TLO}>${t.pidpys}</text>`;
       if (t.pidpys !== '?') opys.push(`точка ${t.pidpys}`);
     }
   });

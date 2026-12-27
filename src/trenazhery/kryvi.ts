@@ -177,7 +177,7 @@ export function hrafikSystemySvg(v: Vikno, kryvi: Kryva[], { tochky = false, pid
         const [px, py] = [X(t[0]), Y(t[1])];
         const pravoruch = px + 9 + shyryna <= W - 2;
         const vgori = py - 22 > 0;
-        s += `<text x="${r1(px + (pravoruch ? 8 : -8))}" y="${r1(py + (vgori ? -9 : 20))}" text-anchor="${pravoruch ? 'start' : 'end'}" font-size="13" font-weight="700" fill="var(--ill-4)" ${TLO}>${tekst}</text>`;
+        s += `<text x="${r1(px + (pravoruch ? 8 : -8))}" y="${r1(py + (vgori ? -9 : 20))}" text-anchor="${pravoruch ? 'start' : 'end'}" font-size="13" font-weight="600" fill="var(--ill-4)" ${TLO}>${tekst}</text>`;
       }
   }
   return `<svg viewBox="0 0 ${r1(W)} ${r1(H)}" width="${r1(W)}" height="${r1(H)}" role="img" aria-label="${opys}">${s}</svg>`;

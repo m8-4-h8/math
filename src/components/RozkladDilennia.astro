@@ -34,16 +34,16 @@ const H = yTop + hSmuha + 36;
 <figure class="ill not-content">
   <div class="ill-scroll">
     <svg viewBox={`0 0 ${W} ${H}`} width={W} height={H} role="img" aria-label={`${a} : ${b} = ${chastyny.map((v) => `${v} : ${b}`).join(' + ')} = ${a / b}`}>
-      <text x={W / 2} y={18} text-anchor="middle" font-size="14" font-weight="700" fill="var(--ill-ink)">{a}</text>
+      <text x={W / 2} y={18} text-anchor="middle" font-size="14" font-weight="600" fill="var(--ill-ink)">{a}</text>
       {
         chastyny.map((v, i) => (
           <g>
             <rect x={xs[i]} y={yTop} width={shyr[i]} height={hSmuha} rx="6" fill={kolory[i % 4]} fill-opacity="0.25" stroke={kolory[i % 4]} stroke-width="2" />
-            <text x={xs[i] + shyr[i] / 2} y={yTop + hSmuha / 2} text-anchor="middle" dominant-baseline="central" font-size="18" font-weight="800" fill={kolory[i % 4]}>
+            <text x={xs[i] + shyr[i] / 2} y={yTop + hSmuha / 2} text-anchor="middle" dominant-baseline="central" font-size="18" font-weight="600" fill={kolory[i % 4]}>
               {v}
             </text>
             <text x={xs[i] + shyr[i] / 2} y={yTop + hSmuha + 24} text-anchor="middle" font-size="14" fill="var(--ill-ink)">
-              {v} : {b} = <tspan font-weight="800" fill={kolory[i % 4]}>{chastky[i]}</tspan>
+              {v} : {b} = <tspan font-weight="600" fill={kolory[i % 4]}>{chastky[i]}</tspan>
             </text>
           </g>
         ))

@@ -63,7 +63,7 @@ const nadKoshykom = shukaty === 'za_hodynu' ? '?' : razom ? `${fmt(za_hodynu)} +
               {kruzhechky ? (
                 krapky.map((k) => <circle cx={x + k.dx} cy={top + k.dy} r="4.5" fill={k.kolir} />)
               ) : (
-                <text x={x + bw / 2} y={top + bh / 2 + 1} text-anchor="middle" dominant-baseline="central" font-size="15" font-weight="700" fill="var(--ill-ink)">
+                <text x={x + bw / 2} y={top + bh / 2 + 1} text-anchor="middle" dominant-baseline="central" font-size="15" font-weight="600" fill="var(--ill-ink)">
                   {shukaty === 'za_hodynu' ? '?' : fmt(p)}
                 </text>
               )}
@@ -80,7 +80,7 @@ const nadKoshykom = shukaty === 'za_hodynu' ? '?' : razom ? `${fmt(za_hodynu)} +
         })
       }
       <path d={duzhka(x0, xEnd, yBrace)} fill="none" stroke="var(--ill-line)" stroke-width="1.5" />
-      <text x={(x0 + xEnd) / 2} y={yBrace + 34} text-anchor="middle" font-size="14" font-weight="700" fill="var(--ill-ink)">
+      <text x={(x0 + xEnd) / 2} y={yBrace + 34} text-anchor="middle" font-size="14" font-weight="600" fill="var(--ill-ink)">
         {shukaty === 'vsoho' ? `? ${shcho}` : `${fmt(vsoho)} ${shcho}`}
         {shukaty === 'chas' ? ` — скільки кошиків?` : ''}
       </text>

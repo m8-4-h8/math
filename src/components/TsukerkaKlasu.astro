@@ -1,0 +1,51 @@
+---
+// Цукерка з номером класу: та сама, що лежить у гірці на головній. Стоїть біля назви класу на його сторінці.
+import { Picture } from 'astro:assets';
+import { papkyKlasiv } from '../klasy.mjs';
+import { hirka } from '../tsukerky';
+
+interface Props {
+  nomer: number;
+}
+const { nomer } = Astro.props;
+const klasy = papkyKlasiv();
+const { kartynka } = hirka(klasy.length)[klasy.findIndex((k) => k.nomer === nomer)];
+---
+
+<span class="tsukerka" aria-hidden="true">
+  <Picture src={kartynka} formats={['avif', 'webp']} alt="" width={480} loading="eager" />
+  <span class="nomer">{nomer}</span>
+</span>
+
+<style>
+  .tsukerka {
+    position: relative;
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 9rem;
+    /* Поле під тінь у картинці — за межами місця, яке займає цукерка. */
+    margin: -0.75rem -0.75rem -0.75rem -1.25rem;
+  }
+  .tsukerka :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .nomer {
+    position: absolute;
+    color: #221d38;
+    font-size: 1.375rem;
+    font-weight: 600;
+    line-height: 1;
+  }
+  @media (max-width: 50rem) {
+    .tsukerka {
+      width: 7rem;
+      margin: -0.5rem -0.5rem -0.5rem -1rem;
+    }
+    .nomer {
+      font-size: 1.0625rem;
+    }
+  }
+</style>

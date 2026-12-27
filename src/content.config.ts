@@ -8,8 +8,9 @@ export const collections = {
     loader: docsLoader(),
     schema: docsSchema({
       extend: z.object({
-        // Значок теми (емодзі) для плитки на сторінці класу, наприклад `ikonka: 🍕`.
-        ikonka: z.string().optional(),
+        // Знак теми: математичний запис у TeX, наприклад `znak: '\frac{3}{4}'`. Стоїть біля назви теми на клаптику
+        // зошита (components/Klityna.astro), тож найкраще 1–4 символи.
+        znak: z.string().optional(),
         // Розділ підручника, наприклад `rozdil: 1. Звичайні дроби`. Якщо в класі є теми з розділами,
         // меню класу і сторінка класу групуються за розділами (див. `meniuKlasu` у src/klasy.mjs і src/temy.ts).
         rozdil: z.string().optional(),

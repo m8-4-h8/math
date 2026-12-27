@@ -12,7 +12,7 @@ function sektor(ox: number, oy: number, g1: number, g2: number, r: number, povor
 }
 
 function tekst(x: number, y: number, t: string, kolir: string, rozmir = 14) {
-  return `<text x="${f(x)}" y="${f(y)}" font-size="${rozmir}" font-weight="700" fill="${kolir}" text-anchor="middle" dominant-baseline="central">${t}</text>`;
+  return `<text x="${f(x)}" y="${f(y)}" font-size="${rozmir}" font-weight="600" fill="${kolir}" text-anchor="middle" dominant-baseline="central">${t}</text>`;
 }
 
 /**
@@ -205,9 +205,9 @@ export function sichna({ kut = 60, nakhyl = 0, vydilyty = [], pidpysy = {}, nome
     pryama(A, kut, (yb - ya) / Math.sin(rad(kut)) + 48, 48) +
     `<circle cx="${f(A[0])}" cy="${f(A[1])}" r="3" fill="var(--ill-ink)"/><circle cx="${f(B[0])}" cy="${f(B[1])}" r="3" fill="var(--ill-ink)"/>` +
     (strilky ? strilka(W - 40, ya, 0) + strilka(W - 40, yb - (W - 40 - B[0]) * Math.tan(rad(nakhyl)), nakhyl) : '') +
-    `<text x="${W - 14}" y="${ya - 10}" font-size="14" font-style="italic" font-weight="700" fill="var(--ill-ink)" text-anchor="end">a</text>` +
-    `<text x="${W - 14}" y="${f(yb - (W - 14 - B[0]) * Math.tan(rad(nakhyl)) - 10)}" font-size="14" font-style="italic" font-weight="700" fill="var(--ill-ink)" text-anchor="end">b</text>` +
-    `<text x="${f(A[0] + 48 * Math.cos(rad(kut)) + 10)}" y="${f(A[1] - 48 * Math.sin(rad(kut)) + 4)}" font-size="14" font-style="italic" font-weight="700" fill="var(--ill-ink)">c</text>` +
+    `<text x="${W - 14}" y="${ya - 10}" font-size="14" font-style="italic" font-weight="600" fill="var(--ill-ink)" text-anchor="end">a</text>` +
+    `<text x="${W - 14}" y="${f(yb - (W - 14 - B[0]) * Math.tan(rad(nakhyl)) - 10)}" font-size="14" font-style="italic" font-weight="600" fill="var(--ill-ink)" text-anchor="end">b</text>` +
+    `<text x="${f(A[0] + 48 * Math.cos(rad(kut)) + 10)}" y="${f(A[1] - 48 * Math.sin(rad(kut)) + 4)}" font-size="14" font-style="italic" font-weight="600" fill="var(--ill-ink)">c</text>` +
     pidpysyKutiv +
     `</svg>`
   );

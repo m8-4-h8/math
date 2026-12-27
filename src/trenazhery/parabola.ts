@@ -83,7 +83,7 @@ export function parabola(o: ParabolaOpts) {
   const lehenda: { kolir: string; tekst: string }[] = [];
   if (o.formula) lehenda.push({ kolir: 'var(--ill-1)', tekst: o.formula });
   if (o.vershyna) {
-    tilo += `<text x="${f(X(0) + 8)}" y="${f(Y(0) - 8)}" font-size="12" font-weight="700" fill="var(--ill-1)" ${TLO}>вершина</text>`;
+    tilo += `<text x="${f(X(0) + 8)}" y="${f(Y(0) - 8)}" font-size="12" font-weight="600" fill="var(--ill-1)" ${TLO}>вершина</text>`;
   }
 
   // Пряма y = kx + b — відтинаємо по межах сітки.
@@ -133,7 +133,7 @@ export function parabola(o: ParabolaOpts) {
       const [tx, anchor, ty] = vlazyt
         ? [X(t.x) + (pravoruch ? 7 : -7), pravoruch ? 'start' : 'end', Y(t.y) - 8]
         : [Math.min(Math.max(X(t.x), w / 2 + 2), W - w / 2 - 2), 'middle', Y(t.y) - 11];
-      tilo += `<text x="${f(tx)}" y="${f(ty)}" text-anchor="${anchor}" font-size="13" font-weight="700" fill="${kol}" ${TLO}>${t.pidpys}</text>`;
+      tilo += `<text x="${f(tx)}" y="${f(ty)}" text-anchor="${anchor}" font-size="13" font-weight="600" fill="${kol}" ${TLO}>${t.pidpys}</text>`;
       if (t.pidpys !== '?') opys.push(`точка ${t.pidpys}`);
     }
   });
@@ -147,7 +147,7 @@ export function parabola(o: ParabolaOpts) {
       ly += 20;
     }
     tilo += `<line x1="${f(lx)}" y1="${f(ly - 4.5)}" x2="${f(lx + 18)}" y2="${f(ly - 4.5)}" stroke="${l.kolir}" stroke-width="3" stroke-linecap="round"/>`;
-    tilo += `<text x="${f(lx + 24)}" y="${f(ly)}" font-size="13" font-weight="700" fill="${l.kolir}">${l.tekst}</text>`;
+    tilo += `<text x="${f(lx + 24)}" y="${f(ly)}" font-size="13" font-weight="600" fill="${l.kolir}">${l.tekst}</text>`;
     lx += w + 14;
   });
   const HL = lehenda.length ? ly + 8 : H;

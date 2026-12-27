@@ -1,12 +1,13 @@
 // Геометричні фігури: лічба фігур у ряду, вершини й сторони, яка фігура.
 import { mnozh, zVelykoi, type Henerator, type Vypadok, type TrenZavdannia } from '../dopomoha.ts';
+import { riadFihur, type VydFihury } from '../malunky.ts';
 
 const vershyn = (n: number) => `${n} ${mnozh(n, 'вершина', 'вершини', 'вершин')}`;
 
-const FIHURY = [
-  { znak: '🔺', nazva: 'трикутників', odna: 'трикутник', vershyn: 3 },
-  { znak: '🟦', nazva: 'квадратів', odna: 'квадрат', vershyn: 4 },
-  { znak: '🟡', nazva: 'кругів', odna: 'круг', vershyn: 0 },
+const FIHURY: { vyd: VydFihury; nazva: string; formy: [string, string, string] }[] = [
+  { vyd: 'trykutnyk', nazva: 'трикутників', formy: ['трикутник', 'трикутники', 'трикутників'] },
+  { vyd: 'kvadrat', nazva: 'квадратів', formy: ['квадрат', 'квадрати', 'квадратів'] },
+  { vyd: 'kruh', nazva: 'кругів', formy: ['круг', 'круги', 'кругів'] },
 ];
 const VERSHYNY = [
   { odna: 'трикутник', rod: 'трикутника', vershyn: 3 },
@@ -21,11 +22,11 @@ function lichba(r: Vypadok, dovzhyna: number): TrenZavdannia {
   const shukaiemo = r.vybir(riad);
   const n = riad.filter((f) => f === shukaiemo).length;
   return {
+    malunok: riadFihur(riad.map((f) => f.vyd)),
     pytannia: `Скільки тут ${shukaiemo.nazva}?`,
-    vyraz: riad.map((f) => f.znak).join(' '),
     vidpovid: n,
-    pidkazka: `Торкайся лише фігур ${shukaiemo.znak} і рахуй.`,
-    rozviazok: `${shukaiemo.znak} — ${n}.`,
+    pidkazka: `Торкайся лише ${shukaiemo.nazva} і рахуй.`,
+    rozviazok: `Тут ${n} ${mnozh(n, ...shukaiemo.formy)}.`,
   };
 }
 

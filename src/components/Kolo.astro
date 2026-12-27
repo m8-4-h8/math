@@ -74,7 +74,7 @@ const zapysD = dodavanniam ? `${fmt(radius)} + ${fmt(radius)}` : `${fmt(radius)}
             <line x1={cx - R} y1={cy} x2={cx + R} y2={cy} stroke="var(--ill-2)" stroke-width="2.5" />
             <circle cx={cx - R} cy={cy} r="3" fill="var(--ill-2)" />
             <circle cx={cx + R} cy={cy} r="3" fill="var(--ill-2)" />
-            <text x={cx - R / 2} y={cy + 16} text-anchor="middle" font-size="13" font-weight="700" fill="var(--ill-2)">
+            <text x={cx - R / 2} y={cy + 16} text-anchor="middle" font-size="13" font-weight="600" fill="var(--ill-2)">
               d = {fmt(diametr)} {odynytsia}
             </text>
           </g>
@@ -90,7 +90,7 @@ const zapysD = dodavanniam ? `${fmt(radius)} + ${fmt(radius)}` : `${fmt(radius)}
               y={(cy + ry) / 2 - 4}
               text-anchor="middle"
               font-size="13"
-              font-weight="700"
+              font-weight="600"
               fill="var(--ill-3)"
             >
               r = {fmt(radius)} {odynytsia}
@@ -99,12 +99,12 @@ const zapysD = dodavanniam ? `${fmt(radius)} + ${fmt(radius)}` : `${fmt(radius)}
         )
       }
       <circle cx={cx} cy={cy} r="3.5" fill="var(--ill-ink)" />
-      <text x={cx + 6} y={cy + 18} font-size="13" font-weight="700" fill="var(--ill-ink)">O</text>
+      <text x={cx + 6} y={cy + 18} font-size="13" font-weight="600" fill="var(--ill-ink)">O</text>
       {
         tochkyXY.map((t) => (
           <g>
             <circle cx={t.x.toFixed(1)} cy={t.y.toFixed(1)} r="3.5" fill="var(--ill-4)" />
-            <text x={t.lx.toFixed(1)} y={t.ly.toFixed(1)} text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="700" font-style="italic" fill="var(--ill-4)">
+            <text x={t.lx.toFixed(1)} y={t.ly.toFixed(1)} text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="600" font-style="italic" fill="var(--ill-4)">
               {t.nazva}
             </text>
           </g>

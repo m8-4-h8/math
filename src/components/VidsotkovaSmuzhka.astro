@@ -66,12 +66,12 @@ const label =
       <line x1={x(p)} y1={top - 6} x2={x(p)} y2={top + barH + 6} stroke="var(--ill-1)" stroke-width="3" />
 
       <text x={x(0)} y={top - 12} text-anchor="middle" font-size="13" fill="var(--ill-muted)">0 %</text>
-      <text x={x(100)} y={top - 12} text-anchor={blyzko && p < 100 ? 'start' : 'middle'} dx={blyzko && p < 100 ? 4 : 0} font-size="13" font-weight="700" fill="var(--ill-ink)">100 %</text>
-      {p !== 100 && <text x={x(p)} y={top - 12} text-anchor={blyzko && p < 100 ? 'end' : blyzko ? 'start' : 'middle'} dx={blyzko ? (p < 100 ? -4 : 4) : 0} font-size="13" font-weight="700" fill="var(--ill-1)">{p} %</text>}
+      <text x={x(100)} y={top - 12} text-anchor={blyzko && p < 100 ? 'start' : 'middle'} dx={blyzko && p < 100 ? 4 : 0} font-size="13" font-weight="600" fill="var(--ill-ink)">100 %</text>
+      {p !== 100 && <text x={x(p)} y={top - 12} text-anchor={blyzko && p < 100 ? 'end' : blyzko ? 'start' : 'middle'} dx={blyzko ? (p < 100 ? -4 : 4) : 0} font-size="13" font-weight="600" fill="var(--ill-1)">{p} %</text>}
 
       <text x={x(0)} y={top + barH + 22} text-anchor="middle" font-size="14" fill="var(--ill-muted)">0</text>
-      <text x={x(100)} y={top + barH + 22} text-anchor={blyzko && p < 100 ? 'start' : 'middle'} dx={blyzko && p < 100 ? 4 : 0} font-size="15" font-weight="800" fill={shukaty === 'tsile' ? 'var(--ill-4)' : 'var(--ill-ink)'}>{pidpysTsile}</text>
-      {p !== 100 && <text x={x(p)} y={top + barH + 22} text-anchor={blyzko && p < 100 ? 'end' : blyzko ? 'start' : 'middle'} dx={blyzko ? (p < 100 ? -4 : 4) : 0} font-size="15" font-weight="800" fill={shukaty === 'chastyna' ? 'var(--ill-4)' : 'var(--ill-1)'}>{pidpysChastyna}</text>}
+      <text x={x(100)} y={top + barH + 22} text-anchor={blyzko && p < 100 ? 'start' : 'middle'} dx={blyzko && p < 100 ? 4 : 0} font-size="15" font-weight="600" fill={shukaty === 'tsile' ? 'var(--ill-4)' : 'var(--ill-ink)'}>{pidpysTsile}</text>
+      {p !== 100 && <text x={x(p)} y={top + barH + 22} text-anchor={blyzko && p < 100 ? 'end' : blyzko ? 'start' : 'middle'} dx={blyzko ? (p < 100 ? -4 : 4) : 0} font-size="15" font-weight="600" fill={shukaty === 'chastyna' ? 'var(--ill-4)' : 'var(--ill-1)'}>{pidpysChastyna}</text>}
     </svg>
   </div>
   {

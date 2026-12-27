@@ -44,12 +44,12 @@ const opys = `Пряма AB, на ній точка O, промінь OC. Кут
     <line x1="18" y1={O.y} x2={W - 18} y2={O.y} stroke="var(--ill-ink)" stroke-width="2.5" stroke-linecap="round" />
     <line x1={O.x} y1={O.y} x2={f(C.x)} y2={f(C.y)} stroke="var(--ill-ink)" stroke-width="2.5" stroke-linecap="round" />
     <circle cx={O.x} cy={O.y} r="3" fill="var(--ill-ink)" />
-    <text x="18" y={O.y + 20} font-size="14" font-weight="700" fill="var(--ill-ink)" text-anchor="middle">A</text>
-    <text x={W - 18} y={O.y + 20} font-size="14" font-weight="700" fill="var(--ill-ink)" text-anchor="middle">B</text>
-    <text x={O.x} y={O.y + 20} font-size="14" font-weight="700" fill="var(--ill-ink)" text-anchor="middle">O</text>
-    <text x={f(C.x + 12 * Math.cos(rad(kut)))} y={f(C.y - 12 * Math.sin(rad(kut)))} font-size="14" font-weight="700" fill="var(--ill-ink)" text-anchor="middle" dominant-baseline="central">C</text>
-    <text x={f(pCOB.x)} y={f(pCOB.y)} font-size="14" font-weight="700" fill="var(--ill-2)" text-anchor="middle" dominant-baseline="central">{tekst(kut, 'COB')}</text>
-    <text x={f(pAOC.x)} y={f(pAOC.y)} font-size="14" font-weight="700" fill="var(--ill-1)" text-anchor="middle" dominant-baseline="central">{tekst(inshyi, 'AOC')}</text>
+    <text x="18" y={O.y + 20} font-size="14" font-weight="600" fill="var(--ill-ink)" text-anchor="middle">A</text>
+    <text x={W - 18} y={O.y + 20} font-size="14" font-weight="600" fill="var(--ill-ink)" text-anchor="middle">B</text>
+    <text x={O.x} y={O.y + 20} font-size="14" font-weight="600" fill="var(--ill-ink)" text-anchor="middle">O</text>
+    <text x={f(C.x + 12 * Math.cos(rad(kut)))} y={f(C.y - 12 * Math.sin(rad(kut)))} font-size="14" font-weight="600" fill="var(--ill-ink)" text-anchor="middle" dominant-baseline="central">C</text>
+    <text x={f(pCOB.x)} y={f(pCOB.y)} font-size="14" font-weight="600" fill="var(--ill-2)" text-anchor="middle" dominant-baseline="central">{tekst(kut, 'COB')}</text>
+    <text x={f(pAOC.x)} y={f(pAOC.y)} font-size="14" font-weight="600" fill="var(--ill-1)" text-anchor="middle" dominant-baseline="central">{tekst(inshyi, 'AOC')}</text>
   </svg>
   {
     suma && (

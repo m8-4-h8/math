@@ -27,7 +27,7 @@ const H = y2 + bh + 14;
 const dX = xB + 10;
 const m = (y1 + y2 + bh) / 2;
 const duzhka = `M ${dX} ${y1} Q ${dX + 8} ${y1} ${dX + 8} ${y1 + 8} V ${m - 8} Q ${dX + 8} ${m} ${dX + 16} ${m} Q ${dX + 8} ${m} ${dX + 8} ${m + 8} V ${y2 + bh - 8} Q ${dX + 8} ${y2 + bh} ${dX} ${y2 + bh}`;
-const t = { 'text-anchor': 'middle', 'dominant-baseline': 'central', 'font-size': '14', 'font-weight': '700', fill: 'var(--ill-ink)' };
+const t = { 'text-anchor': 'middle', 'dominant-baseline': 'central', 'font-size': '14', 'font-weight': '600', fill: 'var(--ill-ink)' };
 ---
 
 <figure class="ill not-content">
@@ -42,7 +42,7 @@ const t = { 'text-anchor': 'middle', 'dominant-baseline': 'central', 'font-size'
       <text x={(xM + xB) / 2} y={y2 + bh / 2} {...t} fill="var(--ill-2)">{fmt(riznytsia)}</text>
       <line x1={xM} y1={y1 + bh} x2={xM} y2={y2} stroke="var(--ill-muted)" stroke-width="1" stroke-dasharray="4 3" />
       <path d={duzhka} fill="none" stroke="var(--ill-ink)" stroke-width="1.5" />
-      <text x={dX + 22} y={m} dominant-baseline="central" font-size="14" font-weight="700" fill="var(--ill-ink)">{fmt(suma)}</text>
+      <text x={dX + 22} y={m} dominant-baseline="central" font-size="14" font-weight="600" fill="var(--ill-ink)">{fmt(suma)}</text>
     </svg>
   </div>
   {

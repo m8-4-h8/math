@@ -6,7 +6,7 @@ import rehypeKatex from 'rehype-katex';
 import { unified } from '@astrojs/markdown-remark';
 import rehypePoshukFormul from './src/poshuk-formul.mjs';
 import rehypePerenosyFormul from './src/perenosy-formul.mjs';
-import { yeStorinka, meniuKlasu, papkyKlasiv, znachokKlasu } from './src/klasy.mjs';
+import { yeStorinka, meniuKlasu, papkyKlasiv } from './src/klasy.mjs';
 
 export default defineConfig({
   site: 'https://m8-4-h8.github.io',
@@ -40,6 +40,7 @@ export default defineConfig({
       locales: { root: { label: 'Українська', lang: 'uk' } },
       // Свої варіанти деяких частин Starlight — простіше для дітей на телефоні.
       components: {
+        Hero: './src/components/starlight/Hero.astro',
         MobileMenuToggle: './src/components/starlight/MobileMenuToggle.astro',
         MobileTableOfContents: './src/components/starlight/MobileTableOfContents.astro',
         PageTitle: './src/components/starlight/PageTitle.astro',
@@ -48,26 +49,27 @@ export default defineConfig({
         '@fontsource-variable/nunito',
         'katex/dist/katex.min.css',
         './src/styles/dytiacha-tema.css',
+        './src/styles/ikonky.css',
         './src/styles/ilustratsii.css',
       ],
       // Один клас = одна папка в src/content/docs (наприклад `6-klas`). Меню будується само:
       // нова папка = новий клас, новий .md/.mdx файл у ній = нова тема.
       // Групи згорнуті, тож меню коротке; група з відкритою темою розгортається сама.
       // Якщо теми класу мають поле `rozdil`, усередині класу є ще й розділи, як у підручнику.
-      // Тут — повне меню; на кожній сторінці src/meniu.ts лишає з нього тільки свій клас.
+      // Тут — повне меню; на кожній сторінці src/meniu.ts лишає з нього тільки свій клас і додає іконки.
       routeMiddleware: './src/meniu.ts',
       sidebar: [
-        { label: '🧩 Задача дня', link: '/zadacha-dnia/' },
-        { label: '🎮 Тренажер', link: '/trenazher/' },
-        ...(yeStorinka('prohalyny') ? [{ label: '🔍 Знайди прогалини', link: '/prohalyny/' }] : []),
-        { label: '🤔 Загадки', link: '/zahadky/' },
+        { label: 'Задача дня', link: '/zadacha-dnia/' },
+        { label: 'Тренажер', link: '/trenazher/' },
+        ...(yeStorinka('prohalyny') ? [{ label: 'Знайди прогалини', link: '/prohalyny/' }] : []),
+        { label: 'Загадки', link: '/zahadky/' },
         ...papkyKlasiv().map(({ papka, nomer }) => ({
-          label: `${znachokKlasu(nomer)} ${nomer} клас`,
+          label: `${nomer} клас`,
           collapsed: true,
           items: meniuKlasu(papka),
         })),
-        { label: '✏️ Як намалювати задачу', collapsed: true, items: [{ autogenerate: { directory: 'vizualizatsiia-zadach' } }] },
-        { label: '💡 Поради для навчання', collapsed: true, items: [{ autogenerate: { directory: 'porady' } }] },
+        { label: 'Як намалювати задачу', collapsed: true, items: [{ autogenerate: { directory: 'vizualizatsiia-zadach' } }] },
+        { label: 'Поради для навчання', collapsed: true, items: [{ autogenerate: { directory: 'porady' } }] },
       ],
     }),
   ],

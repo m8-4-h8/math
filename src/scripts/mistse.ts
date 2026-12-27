@@ -1,12 +1,11 @@
 // Де дитина зупинилась: її клас і остання відкрита тема кожного класу. Як і зірочки, це зберігається лише
 // в браузері (localStorage). Головна читає ті самі ключі у components/holovna/MiiKlas.astro.
 const KLAS = 'math-klas'; // "5"
-const OSTANNI = 'math-ostanni'; // { "5": { shliakh, nazva, ikonka } }
+const OSTANNI = 'math-ostanni'; // { "5": { shliakh, nazva } }
 
 export interface OstanniaTema {
   shliakh: string;
   nazva: string;
-  ikonka: string;
 }
 
 function usiOstanni(): Record<string, OstanniaTema> {

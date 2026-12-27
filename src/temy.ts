@@ -8,7 +8,10 @@ export interface Tema {
   /** Остання частина адреси теми, наприклад `proportsii`. */
   slug: string;
   nazva: string;
-  ikonka: string;
+  /** Одне речення про сторінку: для списків порад і малюнків до задач. */
+  opys: string;
+  /** Знак теми в TeX, його малює components/Klityna.astro. */
+  znak?: string;
   shliakh: string;
   /** Скільки завдань «Перевір себе» на сторінці: стільки зірочок можна зібрати. */
   zavdan: number;
@@ -38,7 +41,8 @@ type Storinka = Awaited<ReturnType<typeof storinkyPapky>>[number];
 export const yakTema = (s: Storinka): Tema => ({
   slug: s.id.split('/').at(-1) as string,
   nazva: s.data.title,
-  ikonka: s.data.ikonka || '📘',
+  opys: s.data.description ?? '',
+  znak: s.data.znak,
   shliakh: `${baza}/${s.id}/`,
   zavdan: (s.body?.match(/<Zavdannia\b/g) || []).length,
 });

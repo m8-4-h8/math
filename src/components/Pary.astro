@@ -53,7 +53,7 @@ const opys = porivniannia ? `${a} і ${druhyi}: різниця ${riznytsia}` : `
     <svg viewBox={`0 0 ${W} ${H}`} width={W} height={H} role="img" aria-label={opys}>
       {
         imena.map((im, i) => (
-          <text x={xPidpys} y={i === 0 ? y1 : y2} dominant-baseline="central" font-size="13" font-weight="700" fill={`var(--ill-${i + 1})`}>
+          <text x={xPidpys} y={i === 0 ? y1 : y2} dominant-baseline="central" font-size="13" font-weight="600" fill={`var(--ill-${i + 1})`}>
             {im}
           </text>
         ))
@@ -112,7 +112,7 @@ const opys = porivniannia ? `${a} і ${druhyi}: різниця ${riznytsia}` : `
               text-anchor="middle"
               dominant-baseline="central"
               font-size="13"
-              font-weight="700"
+              font-weight="600"
               fill="var(--ill-4)"
             >
               {pidpysDuzhky}

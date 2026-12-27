@@ -110,7 +110,7 @@ function paralelohramSvg(b: string[]) {
   let s = `<polygon points="${pts.map((p) => p.join(',')).join(' ')}" fill="var(--ill-1)" fill-opacity="0.08" stroke="var(--ill-ink)" stroke-width="2.2"/>`;
   pts.forEach(([x, y], i) => {
     const d = Math.hypot(x - cx, y - cy);
-    s += `<text x="${(x + ((x - cx) / d) * 16).toFixed(1)}" y="${(y + ((y - cy) / d) * 16 + 5).toFixed(1)}" text-anchor="middle" font-size="15" font-weight="700" fill="var(--ill-ink)">${b[i]}</text>`;
+    s += `<text x="${(x + ((x - cx) / d) * 16).toFixed(1)}" y="${(y + ((y - cy) / d) * 16 + 5).toFixed(1)}" text-anchor="middle" font-size="15" font-weight="600" fill="var(--ill-ink)">${b[i]}</text>`;
   });
   return `<svg viewBox="0 0 284 180" width="284" height="180" role="img" aria-label="Паралелограм ${b.join('')}.">${s}</svg>`;
 }

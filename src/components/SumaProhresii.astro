@@ -25,7 +25,7 @@ const x = (i: number) => L + i * (SH + GAP);
 
 let svg = '';
 const pidpysVSmuzi = (xc: number, yVerkh: number, h: number, t: number, kolir: string) =>
-  h >= 18 ? `<text x="${r1(xc)}" y="${r1(yVerkh + h / 2 + 5)}" text-anchor="middle" font-size="13" font-weight="700" fill="${kolir}">${t}</text>` : '';
+  h >= 18 ? `<text x="${r1(xc)}" y="${r1(yVerkh + h / 2 + 5)}" text-anchor="middle" font-size="13" font-weight="600" fill="${kolir}">${t}</text>` : '';
 chleny.forEach((v, i) => {
   const nyz = v * u;
   const verkh = chleny[n - 1 - i] * u;
@@ -43,8 +43,8 @@ svg += `<text x="${r1((L + xKinets) / 2)}" y="${r1(Y0 + 20)}" text-anchor="middl
 // Дужка праворуч: висота кожного стовпчика — a₁ + aₙ.
 const xd = xKinets + 10;
 svg += `<path d="M ${r1(xd)} ${r1(T)} L ${r1(xd + 7)} ${r1(T)} L ${r1(xd + 7)} ${r1(Y0)} L ${r1(xd)} ${r1(Y0)}" fill="none" stroke="var(--ill-3)" stroke-width="2" stroke-linejoin="round"/>`;
-svg += `<text x="${r1(xd + 14)}" y="${r1((T + Y0) / 2 - 4)}" font-size="13" font-weight="700" fill="var(--ill-3)">${chleny[0]} + ${chleny[n - 1]}</text>`;
-svg += `<text x="${r1(xd + 14)}" y="${r1((T + Y0) / 2 + 13)}" font-size="13" font-weight="700" fill="var(--ill-3)">= ${vysota}</text>`;
+svg += `<text x="${r1(xd + 14)}" y="${r1((T + Y0) / 2 - 4)}" font-size="13" font-weight="600" fill="var(--ill-3)">${chleny[0]} + ${chleny[n - 1]}</text>`;
+svg += `<text x="${r1(xd + 14)}" y="${r1((T + Y0) / 2 + 13)}" font-size="13" font-weight="600" fill="var(--ill-3)">= ${vysota}</text>`;
 const opys = `Члени ${chleny.join('; ')} — сині стовпчики, над ними ті самі члени у зворотному порядку. Разом — прямокутник із ${n} стовпчиків заввишки ${chleny[0]} + ${chleny[n - 1]}.`;
 ---
 

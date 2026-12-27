@@ -58,7 +58,7 @@ const id = `rd-${Math.abs(mnozhnyk)}-${dodanky.length}-${mnozhnyk < 0 ? 'm' : 'p
           />
         ))
       }
-      <g font-size="22" font-weight="700" text-anchor="middle" dominant-baseline="central" fill="var(--ill-ink)">
+      <g font-size="22" font-weight="600" text-anchor="middle" dominant-baseline="central" fill="var(--ill-ink)">
         <text x={mx} y={r1} fill="var(--ill-2)">{mnTekst}</text>
         <text x={x0 + mnW + duzhkaW / 2} y={r1}>(</text>
         {dodanky.map((d, i) => <text x={cx(i)} y={r1}>{zapys(d, i === 0)}</text>)}

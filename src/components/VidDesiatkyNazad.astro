@@ -39,7 +39,7 @@ const xE = x0 + 10 * w;
           return (
             <g>
               <rect x={x0 + i * w} y={yB} width={w} height={hB} fill={zaivyi ? 'var(--ill-4)' : 'var(--ill-1)'} fill-opacity={zaivyi ? '0.18' : '0.35'} stroke="var(--ill-line)" stroke-width="1" />
-              <text x={x0 + i * w + w / 2} y={yB + hB / 2} text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="700" fill={zaivyi ? 'var(--ill-muted)' : 'var(--ill-ink)'}>
+              <text x={x0 + i * w + w / 2} y={yB + hB / 2} text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="600" fill={zaivyi ? 'var(--ill-muted)' : 'var(--ill-ink)'}>
                 {dilnyk}
               </text>
               {zaivyi && <line x1={x0 + i * w + 6} y1={yB + hB - 6} x2={x0 + (i + 1) * w - 6} y2={yB + 6} stroke="var(--ill-4)" stroke-width="2.5" />}
@@ -49,12 +49,12 @@ const xE = x0 + 10 * w;
       }
       <rect x={x0} y={yB} width={w * 10} height={hB} fill="none" stroke="var(--ill-ink)" stroke-width="2" />
       <line x1={xQ} y1={yB - 6} x2={xQ} y2={yB + hB + 6} stroke="var(--ill-ink)" stroke-width="2.5" />
-      <text x={xE} y={yB - 12} text-anchor="end" font-size="13" font-weight="700" fill="var(--ill-ink)">{dilnyk} · 10 = {fmt(p10)}</text>
-      <text x={x0 + (q * w) / 2} y={yB - 12} text-anchor="middle" font-size="13" font-weight="700" fill="var(--ill-1)">{dilnyk} · {q} = {fmt(dilnyk * q)}</text>
+      <text x={xE} y={yB - 12} text-anchor="end" font-size="13" font-weight="600" fill="var(--ill-ink)">{dilnyk} · 10 = {fmt(p10)}</text>
+      <text x={x0 + (q * w) / 2} y={yB - 12} text-anchor="middle" font-size="13" font-weight="600" fill="var(--ill-1)">{dilnyk} · {q} = {fmt(dilnyk * q)}</text>
       <path d={`M ${xN} ${yB + hB + 4} l -7 12 h 14 z`} fill="var(--ill-3)" />
-      <text x={xN} y={yB + hB + 32} text-anchor="middle" font-size="14" font-weight="700" fill="var(--ill-3)">{fmt(dilene)}</text>
+      <text x={xN} y={yB + hB + 32} text-anchor="middle" font-size="14" font-weight="600" fill="var(--ill-3)">{fmt(dilene)}</text>
       <path d={`M ${xN} ${yB + hB + 50} v 6 H ${xE} v -6`} fill="none" stroke="var(--ill-4)" stroke-width="2" />
-      <text x={(xN + xE) / 2} y={yB + hB + 74} text-anchor="middle" font-size="13" font-weight="700" fill="var(--ill-4)">зайве {fmt(zaive)}</text>
+      <text x={(xN + xE) / 2} y={yB + hB + 74} text-anchor="middle" font-size="13" font-weight="600" fill="var(--ill-4)">зайве {fmt(zaive)}</text>
     </svg>
   </div>
   <ol class="ill-steps">

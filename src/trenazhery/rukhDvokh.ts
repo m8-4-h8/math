@@ -66,14 +66,14 @@ export function rukhDvokh(o: RukhDvokhOpts) {
     tilo += `<text x="${f(xM)}" y="${y + 26}" text-anchor="middle" font-size="12" fill="var(--ill-muted)">старт</text>`;
   }
   // Швидкості — біля зовнішніх кінців, щоб підписи не налягали навіть при дуже різних швидкостях.
-  tilo += `<text x="${xL - 6}" y="${y - 16}" font-size="14" font-weight="700" fill="var(--ill-1)">${shv(v1, 'v1')}</text>`;
-  tilo += `<text x="${xR + 6}" y="${y - 16}" text-anchor="end" font-size="14" font-weight="700" fill="var(--ill-2)">${shv(v2, 'v2')}</text>`;
+  tilo += `<text x="${xL - 6}" y="${y - 16}" font-size="14" font-weight="600" fill="var(--ill-1)">${shv(v1, 'v1')}</text>`;
+  tilo += `<text x="${xR + 6}" y="${y - 16}" text-anchor="end" font-size="14" font-weight="600" fill="var(--ill-2)">${shv(v2, 'v2')}</text>`;
   tilo += `<text x="${W / 2}" y="22" text-anchor="middle" font-size="14" fill="var(--ill-ink)">${nazustrich ? 'до зустрічі' : 'рух триває'} ${chasTekst} ${chas}</text>`;
   // Дужка під усією відстанню.
   const yD = y + 36;
   const m = (xL + xR) / 2;
   tilo += `<path d="M ${xL} ${yD} Q ${xL} ${yD + 8} ${xL + 8} ${yD + 8} H ${m - 8} Q ${m} ${yD + 8} ${m} ${yD + 16} Q ${m} ${yD + 8} ${m + 8} ${yD + 8} H ${xR - 8} Q ${xR} ${yD + 8} ${xR} ${yD}" fill="none" stroke="var(--ill-line)" stroke-width="1.5"/>`;
-  tilo += `<text x="${m}" y="${yD + 34}" text-anchor="middle" font-size="15" font-weight="700" fill="var(--ill-ink)">${vsia}</text>`;
+  tilo += `<text x="${m}" y="${yD + 34}" text-anchor="middle" font-size="15" font-weight="600" fill="var(--ill-ink)">${vsia}</text>`;
 
   const nev = (x: string) => (x.startsWith('?') ? 'невідома' : x);
   const opys = [

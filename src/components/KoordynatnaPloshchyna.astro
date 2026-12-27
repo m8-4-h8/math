@@ -63,8 +63,8 @@ const opys = tochky.filter((t) => !t.skhovaty).map((t) => (bez_koordynat ? t.naz
       <line x1={c} y1={W - pole + 6} x2={c} y2={pole - 10} stroke="var(--ill-ink)" stroke-width="2" />
       <path d={`M ${W - pole + 12} ${c} l -9 -5 v 10 z`} fill="var(--ill-ink)" />
       <path d={`M ${c} ${pole - 12} l -5 9 h 10 z`} fill="var(--ill-ink)" />
-      <text x={W - pole + 4} y={c + 18} font-size="13" font-style="italic" font-weight="700" fill="var(--ill-ink)">x</text>
-      <text x={c + 10} y={pole - 2} font-size="13" font-style="italic" font-weight="700" fill="var(--ill-ink)">y</text>
+      <text x={W - pole + 4} y={c + 18} font-size="13" font-style="italic" font-weight="600" fill="var(--ill-ink)">x</text>
+      <text x={c + 10} y={pole - 2} font-size="13" font-style="italic" font-weight="600" fill="var(--ill-ink)">y</text>
       {
         Array.from({ length: 2 * rozmir + 1 }, (_, i) => {
           const v = i - rozmir;
@@ -80,7 +80,7 @@ const opys = tochky.filter((t) => !t.skhovaty).map((t) => (bez_koordynat ? t.naz
           );
         })
       }
-      <text x={c - 6} y={c + 15} text-anchor="end" font-size="11" font-weight="700" fill="var(--ill-ink)">0</text>
+      <text x={c - 6} y={c + 15} text-anchor="end" font-size="11" font-weight="600" fill="var(--ill-ink)">0</text>
       {priami.length > 0 && (
         <>
           <defs>
@@ -110,7 +110,7 @@ const opys = tochky.filter((t) => !t.skhovaty).map((t) => (bez_koordynat ? t.naz
                 y={Y(t.y) + (t.y < 0 ? 16 : -8)}
                 text-anchor={zliva(t) ? 'end' : 'start'}
                 font-size="13"
-                font-weight="700"
+                font-weight="600"
                 fill={kol}
                 class="tlo"
               >

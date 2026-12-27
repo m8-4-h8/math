@@ -60,7 +60,7 @@ const H = yT + t + 30;
           const x0 = xs[g] + (shyr[g] - (h.k * krok - 4)) / 2;
           return (
             <g>
-              <text x={xs[g] + shyr[g] / 2} y={18} text-anchor="middle" font-size="14" font-weight="700" fill={h.kol}>
+              <text x={xs[g] + shyr[g] / 2} y={18} text-anchor="middle" font-size="14" font-weight="600" fill={h.kol}>
                 {h.pidpys}
               </text>
               <path
@@ -74,7 +74,7 @@ const H = yT + t + 30;
                 return (
                   <g>
                     <rect x={x} y={yT} width={t} height={t} rx="5" fill={h.x ? 'none' : h.kol} fill-opacity="0.22" stroke={h.kol} stroke-width="2" stroke-dasharray={h.x ? '4 3' : undefined} />
-                    <text x={x + t / 2} y={yT + t / 2} text-anchor="middle" dominant-baseline="central" font-size="15" font-weight="700" fill="var(--ill-ink)" opacity={h.x ? 0.45 : 1}>
+                    <text x={x + t / 2} y={yT + t / 2} text-anchor="middle" dominant-baseline="central" font-size="15" font-weight="600" fill="var(--ill-ink)" opacity={h.x ? 0.45 : 1}>
                       {osnova}
                     </text>
                     {h.x && <path d={`M ${x + 3} ${yT + 3} L ${x + t - 3} ${yT + t - 3} M ${x + t - 3} ${yT + 3} L ${x + 3} ${yT + t - 3}`} stroke={h.kol} stroke-width="2" />}

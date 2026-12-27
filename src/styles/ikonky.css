@@ -1,0 +1,87 @@
+/*
+  Іконки (набір — у src/ikonky.ts). Перша частина — вигляд іконок, які ставимо самі; друга замінює на ті самі контури
+  іконки, які малює Starlight: пошук, меню, стрілки, блоки в тексті. Його svg лишається на місці, ховаємо лише контур.
+*/
+.ik {
+  flex: none;
+  width: 1.125rem;
+  height: 1.125rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.ik.ik-zirka {
+  fill: currentColor;
+}
+
+/* Іконка пункту меню: адресу контуру дає src/meniu.ts. */
+#starlight__sidebar a[data-ik]::before {
+  content: '';
+  flex: none;
+  width: 1.125rem;
+  height: 1.125rem;
+  margin-inline-end: 0.625rem;
+  background-color: var(--sl-color-gray-3);
+  -webkit-mask: var(--ik) center / contain no-repeat;
+  mask: var(--ik) center / contain no-repeat;
+}
+#starlight__sidebar a[data-ik]:is(:hover, [aria-current='page'])::before {
+  background-color: currentColor;
+}
+
+site-search button[data-open-modal] > svg,
+starlight-theme-select svg,
+#starlight__sidebar .caret,
+.pagination-links svg,
+.starlight-aside__icon {
+  background-color: currentColor;
+  -webkit-mask: var(--ik) center / contain no-repeat;
+  mask: var(--ik) center / contain no-repeat;
+}
+site-search button[data-open-modal] > svg > *,
+starlight-theme-select svg > *,
+#starlight__sidebar .caret > *,
+.pagination-links svg > *,
+.starlight-aside__icon > * {
+  display: none;
+}
+site-search button[data-open-modal] > svg {
+  width: 1.125rem;
+  height: 1.125rem;
+  --ik: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22m21 21-4.34-4.34%22/%3E%3Ccircle cx=%2211%22 cy=%2211%22 r=%228%22/%3E%3C/svg%3E");
+}
+starlight-theme-select .label-icon {
+  font-size: 1rem;
+  --ik: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M12 2v2%22/%3E%3Cpath d=%22M14.837 16.385a6 6 0 1 1-7.223-7.222c.624-.147.97.66.715 1.248a4 4 0 0 0 5.26 5.259c.589-.255 1.396.09 1.248.715%22/%3E%3Cpath d=%22M16 12a4 4 0 0 0-4-4%22/%3E%3Cpath d=%22m19 5-1.256 1.256%22/%3E%3Cpath d=%22M20 12h2%22/%3E%3C/svg%3E");
+}
+starlight-theme-select .caret {
+  font-size: 1rem;
+  --ik: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22m6 9 6 6 6-6%22/%3E%3C/svg%3E");
+}
+#starlight__sidebar .caret {
+  --ik: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22m9 18 6-6-6-6%22/%3E%3C/svg%3E");
+}
+.pagination-links svg {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+.pagination-links [rel='prev'] svg {
+  --ik: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22m12 19-7-7 7-7%22/%3E%3Cpath d=%22M19 12H5%22/%3E%3C/svg%3E");
+}
+.pagination-links [rel='next'] svg {
+  --ik: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M5 12h14%22/%3E%3Cpath d=%22m12 5 7 7-7 7%22/%3E%3C/svg%3E");
+}
+.starlight-aside__icon {
+  width: 1.125rem;
+  height: 1.125rem;
+  --ik: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M2 6h4%22/%3E%3Cpath d=%22M2 10h4%22/%3E%3Cpath d=%22M2 14h4%22/%3E%3Cpath d=%22M2 18h4%22/%3E%3Crect width=%2216%22 height=%2220%22 x=%224%22 y=%222%22 rx=%222%22/%3E%3Cpath d=%22M9.5 8h5%22/%3E%3Cpath d=%22M9.5 12H16%22/%3E%3Cpath d=%22M9.5 16H14%22/%3E%3C/svg%3E");
+}
+.starlight-aside--tip .starlight-aside__icon {
+  --ik: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5%22/%3E%3Cpath d=%22M9 18h6%22/%3E%3Cpath d=%22M10 22h4%22/%3E%3C/svg%3E");
+}
+.starlight-aside--caution .starlight-aside__icon,
+.starlight-aside--danger .starlight-aside__icon {
+  --ik: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3%22/%3E%3Cpath d=%22M12 9v4%22/%3E%3Cpath d=%22M12 17h.01%22/%3E%3C/svg%3E");
+}

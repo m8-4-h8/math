@@ -66,7 +66,7 @@ const nazva = vershyny.map((_, i) => nazvy[i]).join('');
         lanky.map((l, i) => {
           const p = pidpys(l);
           return (
-            <text x={p.x} y={p.y} text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="700" fill="var(--ill-2)">
+            <text x={p.x} y={p.y} text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="600" fill="var(--ill-2)">
               {dovzhyny[i]}
             </text>
           );
@@ -78,7 +78,7 @@ const nazva = vershyny.map((_, i) => nazvy[i]).join('');
           return (
             <g>
               <circle cx={X(v[0])} cy={Y(v[1])} r="4" fill="var(--ill-ink)" />
-              <text x={p.x} y={p.y} text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="700" fill="var(--ill-ink)">
+              <text x={p.x} y={p.y} text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="600" fill="var(--ill-ink)">
                 {nazvy[i]}
               </text>
             </g>

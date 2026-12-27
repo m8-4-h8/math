@@ -29,7 +29,7 @@ const pt = (v: P, kut: number, r: number): P => [v[0] + r * Math.cos(rad(kut)), 
 export const vydKuta = (g: number) => (g === 90 ? 'прямий' : g < 90 ? 'менший від прямого' : 'більший за прямий');
 
 function tekst(p: P, t: string, o: { k?: string; rozmir?: number; kursyv?: boolean; vaha?: number; anchor?: string } = {}) {
-  return `<text x="${f(p[0])}" y="${f(p[1])}" font-size="${o.rozmir ?? 14}" font-weight="${o.vaha ?? 700}"${o.kursyv ? ' font-style="italic"' : ''} fill="${o.k ?? 'var(--ill-ink)'}" text-anchor="${o.anchor ?? 'middle'}" dominant-baseline="central">${t}</text>`;
+  return `<text x="${f(p[0])}" y="${f(p[1])}" font-size="${o.rozmir ?? 14}" font-weight="${o.vaha ?? 600}"${o.kursyv ? ' font-style="italic"' : ''} fill="${o.k ?? 'var(--ill-ink)'}" text-anchor="${o.anchor ?? 'middle'}" dominant-baseline="central">${t}</text>`;
 }
 
 /** Один кут у власних координатах (вершина в 0, 0): що намалювати і де його межі. */
