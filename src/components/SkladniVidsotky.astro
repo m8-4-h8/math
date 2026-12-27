@@ -56,9 +56,9 @@ kopiiky.forEach((kop, k) => {
   const xc = x(k) + SH / 2;
   const verkh = Y0 - kop * u;
   if (k) {
-    svg += `<text x="${r1(xc)}" y="${r1(verkh - 6)}" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ill-2)">+${zapys(kop - poperednia)}</text>`;
+    svg += `<text x="${r1(xc)}" y="${r1(verkh - 6)}" text-anchor="middle" font-size="12" font-weight="600" fill="var(--ill-2)">+${zapys(kop - poperednia)}</text>`;
   }
-  svg += `<text x="${r1(xc)}" y="${r1(verkh - (k ? 22 : 6))}" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ill-ink)">${zapys(kop)}</text>`;
+  svg += `<text x="${r1(xc)}" y="${r1(verkh - (k ? 22 : 6))}" text-anchor="middle" font-size="13" font-weight="600" fill="var(--ill-ink)">${zapys(kop)}</text>`;
   svg += `<text x="${r1(xc)}" y="${r1(Y0 + 18)}" text-anchor="middle" font-size="12" fill="var(--ill-muted)">${pidpysy[k]}</text>`;
 });
 svg += `<line x1="${L - 4}" y1="${r1(Y0)}" x2="${r1(W - L + 4)}" y2="${r1(Y0)}" stroke="var(--ill-line)" stroke-width="2"/>`;
@@ -93,7 +93,7 @@ const opys = `Стовпчики: сума на початку і через ${p
   .skv-lehenda span {
     display: inline-flex;
     align-items: center;
-    gap: 0.35rem;
+    gap: 0.25rem;
   }
   .skv-k {
     display: inline-block;

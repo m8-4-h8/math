@@ -1,16 +1,17 @@
 ---
 // Сторінка «Загадки»: обери вид і розгадуй по одній. Самі загадки — у src/zahadky.ts, картка — у src/scripts/zahadka.ts.
 import '../styles/zahadky.css';
+import Ikona from './Ikona.astro';
 import { VYDY_ZAHADOK, ZAHADKY } from '../zahadky';
 ---
 
 <math-zahadky class="zgs zg not-content">
   <div class="zgs-vydy" role="group" aria-label="Вид загадок">
-    <button type="button" data-vyd="" class="obrana">✨ Усі <span class="zgs-skilky">{ZAHADKY.length}</span></button>
+    <button type="button" class="kn kn-zvychaina" data-vyd="" aria-pressed="true">Усі <span class="zgs-skilky">{ZAHADKY.length}</span></button>
     {
       VYDY_ZAHADOK.map((v) => (
-        <button type="button" data-vyd={v.id}>
-          {v.znachok} {v.nazva} <span class="zgs-skilky">{ZAHADKY.filter((z) => z.vyd === v.id).length}</span>
+        <button type="button" class="kn kn-zvychaina" data-vyd={v.id} aria-pressed="false">
+          {v.nazva} <span class="zgs-skilky">{ZAHADKY.filter((z) => z.vyd === v.id).length}</span>
         </button>
       ))
     }
@@ -22,8 +23,8 @@ import { VYDY_ZAHADOK, ZAHADKY } from '../zahadky';
     </div>
     <div class="zg-kartka"></div>
     <div class="zgs-dali">
-      <button type="button" data-diia="nazad" aria-label="Попередня загадка">←</button>
-      <button type="button" data-diia="dali">Далі →</button>
+      <button type="button" class="kn kn-zvychaina" data-diia="nazad" aria-label="Попередня загадка"><Ikona nazva="nazad" /></button>
+      <button type="button" class="kn kn-zvychaina" data-diia="dali">Далі <Ikona nazva="strilka" /></button>
     </div>
   </div>
 </math-zahadky>
@@ -45,27 +46,30 @@ import { VYDY_ZAHADOK, ZAHADKY } from '../zahadky';
       const postup = () => {
         const vsi = rozhadani();
         const tak = spysok.filter((z) => vsi.has(z.id) || teper.has(z.id)).length;
-        $('.zgs-nomer').textContent = `Загадка ${nomer + 1} з ${spysok.length} · розгадано ${tak}`;
+        $('.zgs-nomer').textContent = `Загадка ${nomer + 1} з ${spysok.length}, розгадано ${tak}`;
         $('.zgs-smuzhka i').style.width = `${(tak / spysok.length) * 100}%`;
+      };
+      // Розгадано — тепер головна дія «Далі».
+      const holovna = (tak: boolean) => {
+        const dali = $('[data-diia="dali"]').classList;
+        dali.toggle('kn-holovna', tak);
+        dali.toggle('kn-zvychaina', !tak);
       };
       const pokazaty = () => {
         const z = spysok[nomer];
         pokazatyZahadku(kartka, z, (rozhadano) => {
           if (rozhadano) teper.add(z.id);
           postup();
-          $('[data-diia="dali"]').classList.add('holovna');
+          holovna(true);
         });
-        $('[data-diia="dali"]').classList.remove('holovna');
+        holovna(false);
         postup();
       };
       const obraty = (vyd: string) => {
         spysok = vyd ? ZAHADKY.filter((z) => z.vyd === vyd) : zahadkyPoDniakh;
         const vsi = rozhadani();
         nomer = Math.max(0, spysok.findIndex((z) => !vsi.has(z.id) && !teper.has(z.id)));
-        vydy.forEach((b) => {
-          b.classList.toggle('obrana', b.dataset.vyd === vyd);
-          b.setAttribute('aria-pressed', String(b.dataset.vyd === vyd));
-        });
+        vydy.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.vyd === vyd)));
         pokazaty();
       };
 
@@ -93,49 +97,46 @@ import { VYDY_ZAHADOK, ZAHADKY } from '../zahadky';
     gap: 0.5rem;
     margin-bottom: 1rem;
   }
-  .zgs-vydy button {
-    padding: 0.45rem 0.9rem;
-    border-radius: 999px;
-    background: var(--sl-color-accent-low);
-    color: var(--sl-color-text-accent);
-  }
-  .zgs-vydy button.obrana {
-    background: var(--dt-h-1);
-    color: #fff;
+  .zgs-vydy .kn {
+    padding-inline: 0.875rem;
+    font-weight: 500;
   }
   .zgs-skilky {
-    font-size: 0.8rem;
-    opacity: 0.8;
+    color: var(--sl-color-gray-3);
+    font-size: 0.875rem;
+    font-weight: 400;
+    font-variant-numeric: tabular-nums;
   }
   .zgs-ramka {
     display: grid;
-    gap: 1rem;
-    padding: 1.25rem 1.4rem;
-    border: 2px solid var(--dt-card-border);
-    border-radius: calc(var(--dt-radius) * 1.2);
+    gap: 1.5rem;
+    padding: 1.5rem;
+    border: 1px solid var(--dt-line);
+    border-radius: var(--dt-r-kartka);
     background: var(--dt-card);
-    box-shadow: var(--dt-shadow);
+    box-shadow: var(--dt-tin);
   }
   .zgs-postup {
     display: grid;
-    gap: 0.4rem;
-    color: var(--sl-color-gray-3);
-    font-size: 0.95rem;
-    font-weight: 700;
+    gap: 0.5rem;
+    color: var(--sl-color-gray-2);
+    font-size: 0.9375rem;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.5rem;
   }
   .zgs-smuzhka {
-    height: 0.6rem;
+    height: 0.25rem;
     overflow: hidden;
-    border-radius: 999px;
-    background: var(--sl-color-gray-5);
+    border-radius: 0.125rem;
+    background: var(--dt-raised);
   }
   .zgs-smuzhka i {
     display: block;
     width: 0;
     height: 100%;
     border-radius: inherit;
-    background: var(--dt-h-3);
-    transition: width 0.4s ease;
+    background: var(--dt-ok);
+    transition: width 0.4s var(--dt-krutist);
   }
   .zgs .zg-kartka {
     min-height: 17rem;
@@ -146,26 +147,10 @@ import { VYDY_ZAHADOK, ZAHADKY } from '../zahadky';
     justify-content: space-between;
     gap: 0.75rem;
   }
-  .zgs-dali button {
-    min-width: 3.25rem;
-    padding: 0.65rem 1.4rem;
-    border-radius: 999px;
-    background: var(--sl-color-accent-low);
-    color: var(--sl-color-text-accent);
-    box-shadow: 0 3px 0 var(--dt-card-border);
-  }
-  .zgs-dali button.holovna {
-    background: var(--dt-h-1);
-    color: #fff;
+  .zgs-dali [data-diia='nazad'] {
+    padding-inline: 0.75rem;
   }
   @media (max-width: 36rem) {
-    .zgs-vydy {
-      gap: 0.4rem;
-    }
-    .zgs-vydy button {
-      padding: 0.4rem 0.75rem;
-      font-size: 0.95rem;
-    }
     .zgs-ramka {
       padding: 1rem;
     }

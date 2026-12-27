@@ -46,6 +46,10 @@ export const svg = <T extends keyof SVGElementTagNameMap>(teh: T, vl: Vlastyvost
 
 export const knopka = (tekst: string, click: () => void, vl: Vlastyvosti = {}) => el('button', { type: 'button', click, ...vl }, tekst);
 
+/** Мала кнопка під полем: «Налити», «Хід назад». */
+export const malaKnopka = (tekst: string, click: () => void, vl: Vlastyvosti = {}) =>
+  knopka(tekst, click, { ...vl, class: 'kn kn-zvychaina zd-mala' });
+
 /** Перезапускає коротку анімацію, щоб око помітило місце підказки. */
 export function blymnuty(e: Element) {
   e.classList.remove('zd-blym');

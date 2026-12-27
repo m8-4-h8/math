@@ -17,7 +17,7 @@ const o = opysHirliandy(a, b, vyd);
 ---
 
 <figure class="ill not-content hrl" data-hrl>
-  <fieldset class="hrl-vybir">
+  <fieldset class="ill-vybir">
     <legend>Що порівнюємо?</legend>
     <label>
       <input type="radio" name="hrl" value="sumy" checked={vyd === 'sumy'} />
@@ -89,54 +89,12 @@ const o = opysHirliandy(a, b, vyd);
     height: auto;
     margin-inline: auto;
   }
-  .hrl-vybir {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 0.4rem;
-    margin: 0 0 0.5rem;
-    padding: 0;
-    border: 0;
-  }
-  .hrl-vybir legend {
-    width: 100%;
-    margin-bottom: 0.3rem;
-    padding: 0;
-    text-align: center;
-    font-weight: 700;
-  }
-  .hrl-vybir label {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.45rem;
-    min-height: 2.75rem;
-    margin: 0;
-    padding: 0.2rem 0.9rem;
-    border: 2px solid var(--ill-line);
-    border-radius: 0.6rem;
-    font-weight: 700;
-    cursor: pointer;
-  }
-  .hrl-vybir label:has(input:checked) {
-    border-color: var(--ill-3);
-    background: color-mix(in srgb, var(--ill-3) 16%, transparent);
-  }
-  .hrl-vybir label:has(input:focus-visible) {
-    outline: 3px solid var(--sl-color-accent);
-    outline-offset: 2px;
-  }
-  .hrl-vybir input {
-    width: 1.1rem;
-    height: 1.1rem;
-    margin: 0;
-    accent-color: var(--ill-3);
-  }
   .hrl-kuty {
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
-    gap: 0.2rem 1.5rem;
-    margin-top: 0.4rem;
+    gap: 0.25rem 1.5rem;
+    margin-top: 0.5rem;
   }
   .hrl-kuty label {
     display: grid;
@@ -153,10 +111,10 @@ const o = opysHirliandy(a, b, vyd);
   }
   .hrl-opys {
     display: grid;
-    gap: 0.4rem;
-    margin-top: 0.3rem;
+    gap: 0.5rem;
+    margin-top: 0.25rem;
     font-size: var(--sl-text-base);
-    font-weight: 700;
+    font-weight: 600;
     text-align: center;
     line-height: 1.4;
   }

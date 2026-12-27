@@ -31,7 +31,7 @@ export const ekranSvitliachky: Ekran<'svitliachky'> = (pole, z, s) => {
     s.skazaty('');
     maliuvaty();
     if (stan.every(Boolean))
-      s.vyhrash(dotyky > z.naimenshe ? `Усі світяться! Вийшло за ${dotykiv(dotyky)}, а можна за ${z.naimenshe}.` : 'Усі світяться, і зайвих дотиків немає!');
+      s.vyhrash(dotyky > z.naimenshe ? `Усі світяться. Вийшло за ${dotykiv(dotyky)}, а можна за ${z.naimenshe}` : 'Усі світяться, і зайвих дотиків немає');
   }
   maliuvaty();
 
@@ -56,8 +56,8 @@ export const ekranSvitliachky: Ekran<'svitliachky'> = (pole, z, s) => {
     poiasnennia() {
       const r = rozviazatySvitliachkiv(n, z.pochatok)!;
       const skhema = el('div', { class: 'zd-svit-skhema', style: `--n: ${n}`, role: 'img', 'aria-label': r.map(mistse).join('; ') });
-      z.pochatok.forEach((svityt, i) => skhema.append(el('span', { class: svityt ? 'svityt' : '' }, r.includes(i) ? '👆' : '')));
-      return [`Від початку досить торкнутися ${r.length === 1 ? 'одного світлячка' : `${r.length} світлячків`} у будь-якому порядку:`, skhema];
+      z.pochatok.forEach((svityt, i) => skhema.append(el('span', { class: `${svityt ? 'svityt' : ''} ${r.includes(i) ? 'dotyk' : ''}` })));
+      return [`Від початку досить торкнутися ${r.length === 1 ? 'одного світлячка, він у кільці' : `${r.length} світлячків у кільцях, у будь-якому порядку`}:`, skhema];
     },
   };
 };

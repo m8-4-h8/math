@@ -28,7 +28,7 @@ const opys = `Коло радіуса 1 і прямі: ${priami.map((p) => p.naz
 <figure class="ill not-content pnk" data-pnk={stany.length ? '' : undefined}>
   {
     stany.length > 0 && (
-      <fieldset class="pnk-vybir">
+      <fieldset class="ill-vybir">
         <legend>{pytannia}</legend>
         {stany.map((s, i) => (
           <label>
@@ -89,53 +89,11 @@ const opys = `Коло радіуса 1 і прямі: ${priami.map((p) => p.naz
     height: auto;
     margin-inline: auto;
   }
-  .pnk-vybir {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 0.4rem;
-    margin: 0 0 0.5rem;
-    padding: 0;
-    border: 0;
-  }
-  .pnk-vybir legend {
-    width: 100%;
-    margin-bottom: 0.3rem;
-    padding: 0;
-    text-align: center;
-    font-weight: 700;
-  }
-  .pnk-vybir label {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.45rem;
-    min-height: 2.75rem;
-    margin: 0;
-    padding: 0.2rem 0.9rem;
-    border: 2px solid var(--ill-line);
-    border-radius: 0.6rem;
-    font-weight: 700;
-    cursor: pointer;
-  }
-  .pnk-vybir label:has(input:checked) {
-    border-color: var(--ill-3);
-    background: color-mix(in srgb, var(--ill-3) 16%, transparent);
-  }
-  .pnk-vybir label:has(input:focus-visible) {
-    outline: 3px solid var(--sl-color-accent);
-    outline-offset: 2px;
-  }
-  .pnk-vybir input {
-    width: 1.1rem;
-    height: 1.1rem;
-    margin: 0;
-    accent-color: var(--ill-3);
-  }
   /* Тексти обох станів стоять в одній клітинці сітки: висота не стрибає, коли перемикаєш. */
   .pnk-teksty {
     display: grid;
-    margin-top: 0.3rem;
-    font-weight: 700;
+    margin-top: 0.25rem;
+    font-weight: 600;
     text-align: center;
     line-height: 1.5;
   }

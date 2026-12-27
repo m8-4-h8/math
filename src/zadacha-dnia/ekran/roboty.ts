@@ -1,3 +1,4 @@
+import { maliunokRobota } from '../maliunky.ts';
 import { ROBOTY, skhodytsiaRobot, tekstTverdzhennia } from '../roboty.ts';
 import { blymnuty, el, knopka, type Ekran } from './dopomoha.ts';
 
@@ -7,14 +8,16 @@ export const ekranRoboty: Ekran<'roboty'> = (pole, z, s) => {
 
   const kartky = z.slova.map((t, i) => {
     const vybir = ([true, false] as const).map((pravda) =>
-      knopka(pravda ? '😇 Чесний' : '🤥 Брехун', () => obraty(i, pravda), { class: 'zd-mala', 'aria-label': `${nazva(i)} ${pravda ? 'каже правду' : 'бреше'}` }),
+      knopka(pravda ? 'Чесний' : 'Брехун', () => obraty(i, pravda), { 'aria-label': `${nazva(i)} ${pravda ? 'каже правду' : 'бреше'}` }),
     );
+    const portret = el('span', { style: `color: ${ROBOTY[z.khto[i]].kolir}` });
+    portret.innerHTML = maliunokRobota();
     const korin = el(
       'li',
-      { style: `--kolir: ${ROBOTY[z.khto[i]].kolir}` },
-      el('span', { class: 'zd-robot', 'aria-hidden': 'true' }, '🤖'),
+      {},
+      portret,
       el('div', { class: 'zd-robot-slova' }, el('b', {}, nazva(i)), el('p', {}, `«${tekstTverdzhennia(z.khto, t, i)}»`)),
-      el('div', { class: 'zd-robot-vybir', role: 'group', 'aria-label': `${nazva(i)}: каже правду чи бреше` }, ...vybir),
+      el('div', { class: 'zd-robot-vybir peremykach', role: 'group', 'aria-label': `${nazva(i)}: каже правду чи бреше` }, ...vybir),
     );
     return { korin, vybir };
   });
@@ -23,9 +26,7 @@ export const ekranRoboty: Ekran<'roboty'> = (pole, z, s) => {
   function maliuvaty() {
     kartky.forEach(({ vybir }, i) =>
       vybir.forEach((b, k) => {
-        const tak = stan[i] === (k === 0);
-        b.classList.toggle('uvimkneno', tak);
-        b.setAttribute('aria-pressed', String(tak));
+        b.setAttribute('aria-pressed', String(stan[i] === (k === 0)));
       }),
     );
   }

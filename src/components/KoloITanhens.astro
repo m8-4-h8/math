@@ -4,6 +4,7 @@
 // йде вгору без кінця, при 90° промінь стає паралельним стіні, а далі пляма приходить знизу. Малюнок рахує src/trenazhery/tanhensoida.ts.
 //   <KoloITanhens kut={45} pidpys="Пройди повз 90° і подивись, куди зникла пляма" />
 import { koloITanhens, opysPliamy } from '../trenazhery/tanhensoida.ts';
+import Ikona from './Ikona.astro';
 
 interface Props {
   /** Кут на початку: від −90 до 270, кратний 15. */
@@ -17,9 +18,9 @@ const o = opysPliamy(kut);
 <figure class="ill not-content kit" data-kit>
   <div class="ill-scroll" set:html={koloITanhens(kut, `Ліхтар у центрі одиничного кола повернуто на ${kut}°, промінь світить на стіну x = 1; поруч — графік y = tg x до цього місця`)} />
   <div class="kit-keruvannia">
-    <button type="button" data-krok="-1" aria-label="Повернути ліхтар назад на 15°">←</button>
+    <button type="button" class="kn kn-zvychaina" data-krok="-1" aria-label="Повернути ліхтар назад на 15°"><Ikona nazva="nazad" /></button>
     <input type="range" min="-6" max="18" step="1" value={Math.round(kut / 15)} aria-label="На скільки повернуто ліхтар" aria-valuetext={`${kut} градусів`} />
-    <button type="button" data-krok="1" aria-label="Повернути ліхтар вперед на 15°">→</button>
+    <button type="button" class="kn kn-zvychaina" data-krok="1" aria-label="Повернути ліхтар вперед на 15°"><Ikona nazva="strilka" /></button>
   </div>
   <div class="kit-opys" aria-live="polite">
     <b class="c4 num" data-duha>{o.duha}</b>
@@ -58,7 +59,7 @@ const o = opysPliamy(kut);
 </script>
 
 <style>
-  .kit :global(svg) {
+  .kit :global(svg:not(.ik)) {
     display: block;
     width: 100%;
     max-width: 34rem;
@@ -69,8 +70,8 @@ const o = opysPliamy(kut);
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 0.6rem;
-    margin-top: 0.4rem;
+    gap: 0.5rem;
+    margin-top: 0.5rem;
   }
   .kit-keruvannia input {
     flex: 0 1 20rem;
@@ -82,23 +83,15 @@ const o = opysPliamy(kut);
   }
   .kit-keruvannia button {
     min-width: 3rem;
-    min-height: 2.75rem;
-    margin: 0;
-    border: 2px solid var(--ill-line);
-    border-radius: 0.6rem;
-    background: transparent;
-    color: var(--ill-ink);
-    font: inherit;
-    font-weight: 700;
-    cursor: pointer;
+    padding-inline: 0.5rem;
   }
   .kit-opys {
     display: grid;
     justify-items: center;
-    gap: 0.1rem;
+    gap: 0.125rem;
     /* Рядок «не існує» довший і на вузькому телефоні стає у два: місце лишаємо одразу, щоб сторінка не стрибала. */
     min-height: 3rem;
-    margin-top: 0.4rem;
+    margin-top: 0.5rem;
     text-align: center;
     line-height: 1.5;
   }

@@ -17,6 +17,8 @@
 // Вписану відповідь порівнюємо без урахування пробілів, великих літер і розділових знаків. Якщо у правильній
 // відповіді є числа, достатньо ввести ті самі числа: «36 км» і «36» — обидві правильні (src/scripts/perevirka.ts).
 // Кнопка правильна, лише якщо точно збігається з `vidpovid`.
+import Ikona from './Ikona.astro';
+
 interface Props {
   vidpovid: string | number | (string | number)[]; // правильна відповідь (або кілька варіантів запису)
   varianty?: string[]; // якщо задано — кнопки вибору замість поля
@@ -38,13 +40,13 @@ const maRozviazok = Astro.slots.has('rozviazok');
   <div class="zavd-verh">
     <span class="zavd-nomer" aria-hidden="true"></span>
     <div class="zavd-tekst"><slot /></div>
-    <span class="zavd-zirka" title="Зірочка за правильну відповідь" aria-hidden="true">⭐</span>
+    <span class="zavd-zirka" title="Зірочка за правильну відповідь" aria-hidden="true"><Ikona nazva="zirka" /></span>
   </div>
   {
     varianty ? (
       <div class="zavd-varianty" role="group" aria-label="Варіанти відповіді">
         {varianty.map((v) => (
-          <button type="button" class="zavd-variant" data-variant={v}>
+          <button type="button" class="kn kn-zvychaina zavd-variant" data-variant={v}>
             {v}
           </button>
         ))}
@@ -52,7 +54,7 @@ const maRozviazok = Astro.slots.has('rozviazok');
     ) : (
       <form class="zavd-forma" autocomplete="off">
         <input class="zavd-pole" type="text" inputmode="text" placeholder="Твоя відповідь" aria-label="Твоя відповідь" />
-        <button type="submit" class="zavd-knopka">Перевірити</button>
+        <button type="submit" class="kn kn-zvychaina">Перевірити</button>
       </form>
     )
   }
@@ -61,10 +63,11 @@ const maRozviazok = Astro.slots.has('rozviazok');
     <span class="zavd-rozv-nazva">Відповідь:</span>
     {maRozviazok ? <slot name="rozviazok" /> : <span>{vidpovidi[0]}</span>}
   </div>
-  <button type="button" class="zavd-pokazaty" disabled>🔒 Відповідь — після твоєї спроби</button>
+  <button type="button" class="kn kn-tykha zavd-pokazaty" disabled><Ikona nazva="zamok" />Відповідь — після твоєї спроби</button>
 </math-zavdannia>
 
 <script>
+  import { ikonkaEl } from '../ikonky';
   import { dodatyZirku, pokhvala, salut, zirkyStorinky } from '../scripts/zirky';
   import { nerozryvno } from '../scripts/nerozryvno';
   import { pravylno } from '../scripts/perevirka';
@@ -105,11 +108,11 @@ const maRozviazok = Astro.slots.has('rozviazok');
         });
         vidkryty();
         if (zberehty) {
-          vidhuk.textContent = '⭐ ' + pokhvala();
+          vidhuk.textContent = pokhvala();
           dodatyZirku(nomer);
           salut(this.querySelector('.zavd-zirka')!);
         } else {
-          vidhuk.textContent = '⭐ Це завдання вже розв\'язане. Молодець!';
+          vidhuk.textContent = 'Це завдання вже розв\'язане';
         }
       };
       const ne = () => {
@@ -117,8 +120,10 @@ const maRozviazok = Astro.slots.has('rozviazok');
         this.classList.remove('pomylka');
         void this.offsetWidth; // перезапуск анімації «похитування»
         this.classList.add('pomylka');
-        vidhuk.textContent =
-          pomylky >= 2 && pidkazka ? `💡 Підказка: ${nerozryvno(pidkazka)}` : 'Поки що ні. Спробуй ще раз! 💪';
+        const zPidkazkoiu = pomylky >= 2 && Boolean(pidkazka);
+        if (zPidkazkoiu) vidhuk.replaceChildren(ikonkaEl('lampa'), `Підказка: ${nerozryvno(pidkazka)}`);
+        else vidhuk.textContent = 'Поки що ні. Спробуй ще раз';
+        vidhuk.classList.toggle('pidkazka', zPidkazkoiu);
       };
 
       if (zirkyStorinky().includes(nomer)) rozviazano(false);
@@ -147,7 +152,7 @@ const maRozviazok = Astro.slots.has('rozviazok');
         if (!sproba) return;
         vidkryty();
         this.classList.remove('pomylka');
-        vidhuk.textContent = `Порівняй зі своєю відповіддю «${nerozryvno(sproba)}», розбери розв'язок і спробуй наступне завдання 🙂`;
+        vidhuk.textContent = `Порівняй зі своєю відповіддю «${nerozryvno(sproba)}», розбери розв'язок і спробуй наступне завдання`;
       });
     }
   }
@@ -158,28 +163,27 @@ const maRozviazok = Astro.slots.has('rozviazok');
   .zavd {
     display: block;
     margin: 1rem 0;
-    padding: 1rem 1.1rem;
-    border: 2px solid var(--dt-card-border);
-    border-radius: var(--dt-radius);
+    padding: 1.25rem 1.5rem 0.75rem;
+    border: 1px solid var(--dt-line);
+    border-radius: var(--dt-r-kartka);
     background: var(--dt-card);
-    box-shadow: var(--dt-shadow);
-    transition: border-color 0.2s ease, background 0.2s ease;
-  }
-  .zavd.rozviazano {
-    border-color: var(--dt-ok);
-    background: var(--dt-ok-bg);
+    box-shadow: var(--dt-tin);
+    transition: border-color 0.2s var(--dt-krutist);
   }
   .zavd.pomylka {
     border-color: var(--dt-err);
-    animation: zavd-khytannia 0.35s ease;
+    animation: zavd-khytannia 0.3s var(--dt-krutist);
   }
   @keyframes zavd-khytannia {
-    25% { transform: translateX(-6px); }
-    50% { transform: translateX(6px); }
-    75% { transform: translateX(-3px); }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .zavd.pomylka { animation: none; }
+    25% {
+      transform: translateX(-5px);
+    }
+    50% {
+      transform: translateX(4px);
+    }
+    75% {
+      transform: translateX(-2px);
+    }
   }
   .zavd-verh {
     display: flex;
@@ -188,19 +192,14 @@ const maRozviazok = Astro.slots.has('rozviazok');
   }
   .zavd-nomer {
     flex: none;
-    display: grid;
-    place-items: center;
-    width: 2rem;
-    height: 2rem;
-    border-radius: 50%;
-    background: var(--dt-h-1);
-    color: #fff;
-    font-weight: 800;
+    width: 1.25rem;
+    color: var(--sl-color-gray-3);
+    font-variant-numeric: tabular-nums;
+    line-height: 1.75rem;
   }
   .zavd-tekst {
     flex: 1;
-    padding-top: 0.2rem;
-    font-size: 1.05rem;
+    min-width: 0;
   }
   .zavd-tekst :global(p) {
     margin: 0;
@@ -209,118 +208,153 @@ const maRozviazok = Astro.slots.has('rozviazok');
      інакше лінійка, терези чи коло стискаються і підписи стають задрібними. */
   @media (max-width: 50rem) {
     .zavd-tekst :global(figure.ill) {
-      margin-inline: -2.75rem -2.35rem;
+      margin-inline: -2rem;
     }
   }
+  /* Порожня зірочка чекає на відповідь, зароблена — жовта. */
   .zavd-zirka {
     flex: none;
-    font-size: 1.6rem;
-    line-height: 1;
-    filter: grayscale(1);
-    opacity: 0.3;
-    transition: transform 0.3s ease, opacity 0.3s ease, filter 0.3s ease;
+    display: grid;
+    place-items: center;
+    width: 1.25rem;
+    height: 1.75rem;
+    color: var(--dt-line-2);
+  }
+  .zavd-zirka :global(.ik) {
+    width: 1.25rem;
+    height: 1.25rem;
+    transition: transform 0.35s var(--dt-krutist);
   }
   .rozviazano .zavd-zirka {
-    filter: none;
-    opacity: 1;
-    transform: scale(1.2) rotate(-10deg);
+    color: var(--dt-star);
+  }
+  .rozviazano .zavd-zirka :global(.ik) {
+    fill: currentColor;
+    transform: rotate(-8deg) scale(1.15);
+  }
+  /* Поле й кнопки починаються там, де й текст умови: під номером порожньо. */
+  .zavd-forma,
+  .zavd-varianty,
+  .zavd-vidhuk,
+  .zavd-rozviazok,
+  .zavd-pokazaty {
+    margin-inline-start: 2rem;
   }
   .zavd-forma,
   .zavd-varianty {
     display: flex;
     flex-wrap: wrap;
     gap: 0.5rem;
-    margin-top: 0.85rem;
+    margin-top: 1rem;
   }
   .zavd-pole {
     flex: 1 1 10rem;
     min-width: 0;
-    padding: 0.6rem 0.9rem;
-    border: 2px solid var(--dt-card-border);
-    border-radius: 999px;
-    background: var(--sl-color-bg);
+    max-width: 22rem;
+    min-height: 2.75rem;
+    padding: 0.5rem 0.875rem;
+    border: 1px solid var(--dt-line-2);
+    border-radius: var(--dt-r);
+    background: var(--dt-card);
     color: var(--sl-color-white);
     font: inherit;
-    font-size: 1.05rem;
+    font-size: 1.0625rem;
+    line-height: 1.5rem;
+  }
+  .zavd-pole::placeholder {
+    color: var(--sl-color-gray-3);
   }
   .zavd-pole:focus {
-    outline: none;
-    border-color: var(--sl-color-accent);
-  }
-  .zavd button {
-    cursor: pointer;
-    font: inherit;
-    font-weight: 700;
-  }
-  .zavd-knopka,
-  .zavd-variant {
-    padding: 0.6rem 1.1rem;
-    border: none;
-    border-radius: 999px;
-    background: var(--dt-h-1);
-    color: #fff;
-    box-shadow: 0 3px 0 color-mix(in srgb, var(--dt-h-1) 60%, #000);
+    outline: 2px solid var(--sl-color-accent);
+    outline-offset: -1px;
   }
   .zavd-variant {
-    background: var(--sl-color-accent-low);
-    color: var(--sl-color-text-accent);
-    box-shadow: 0 3px 0 var(--dt-card-border);
-  }
-  .zavd-knopka:active,
-  .zavd-variant:active {
-    transform: translateY(2px);
-    box-shadow: none;
+    min-width: 4rem;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
   }
   .zavd-variant.nevirno {
-    background: var(--dt-err-bg);
+    border-color: transparent;
+    background-color: var(--dt-err-bg);
     color: var(--dt-err);
     text-decoration: line-through;
-    opacity: 0.7;
   }
   .zavd-variant.virno {
-    background: var(--dt-h-3);
-    color: #fff;
+    border-color: transparent;
+    background-color: var(--dt-ok-bg);
+    color: var(--dt-ok);
   }
-  .zavd button:disabled {
-    cursor: default;
+  .rozviazano .zavd-forma .kn {
+    display: none;
+  }
+  .rozviazano .zavd-pole:disabled {
+    border-color: transparent;
+    background: var(--dt-raised);
+  }
+  .rozviazano .zavd-pole:placeholder-shown {
+    display: none;
   }
   .zavd-vidhuk {
-    min-height: 1.5em;
-    margin: 0.6rem 0 0;
-    font-weight: 700;
+    display: flex;
+    gap: 0.5rem;
+    margin-block: 0.75rem 0;
+    line-height: 1.75rem;
+  }
+  .zavd-vidhuk:empty {
+    display: none;
+  }
+  .zavd-vidhuk :global(.ik) {
+    margin-top: 0.25rem;
   }
   .rozviazano .zavd-vidhuk {
     color: var(--dt-ok);
+    font-weight: 600;
   }
   .pomylka .zavd-vidhuk {
     color: var(--dt-err);
   }
+  /* Підказка — допомога, а не помилка. */
+  .pomylka .zavd-vidhuk.pidkazka {
+    color: var(--sl-color-white);
+  }
+  .zavd-vidhuk.pidkazka :global(.ik) {
+    color: var(--dt-warn);
+  }
   .zavd-rozviazok {
-    margin-top: 0.5rem;
-    padding: 0.6rem 0.9rem;
-    border-radius: 0.9rem;
-    background: var(--sl-color-accent-low);
+    margin-block: 0.5rem 0.75rem;
+    padding: 0.625rem 1rem;
+    border-radius: var(--dt-r);
+    background: var(--dt-raised);
   }
   .zavd-rozv-nazva {
-    font-weight: 800;
-    margin-inline-end: 0.35rem;
+    margin-inline-end: 0.25rem;
+    font-weight: 600;
   }
   .zavd-pokazaty {
-    margin-top: 0.5rem;
-    padding: 0;
-    border: none;
-    background: none;
-    color: var(--sl-color-gray-3);
-    text-decoration: underline dotted;
-    font-weight: 600 !important;
-    font-size: 0.9rem;
-    text-align: start;
-  }
-  .zavd-pokazaty:disabled {
-    text-decoration: none;
-    opacity: 0.8;
+    margin-top: 0.25rem;
+    margin-inline-start: 1.5rem;
+    font-size: 0.9375rem;
   }
   .zavd-pokazaty[hidden] {
     display: none;
+  }
+  @media (max-width: 36rem) {
+    .zavd {
+      padding: 1rem 1rem 0.5rem;
+    }
+    .zavd-forma,
+    .zavd-varianty,
+    .zavd-vidhuk,
+    .zavd-rozviazok {
+      margin-inline-start: 0;
+    }
+    .zavd-pokazaty {
+      margin-inline-start: -0.5rem;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .zavd.pomylka {
+      animation: none;
+    }
   }
 </style>

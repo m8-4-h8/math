@@ -1,59 +1,74 @@
 ---
-// Головне правило теми: коротка рамка з кольоровою смужкою зліва, як на шпаргалці.
-// Одне-два речення, які треба запам'ятати. Текст передаємо всередину тегу.
+// Головне правило теми: аркуш у клітинку з червоним полем, як сторінка зошита для правил. Це найпомітніше місце сторінки,
+// тож на аркуші лежить лише те, що треба запам'ятати: одне-два речення. Текст передаємо всередину тегу.
 interface Props {
   nazva?: string; // необов'язковий заголовок над правилом
 }
 const { nazva } = Astro.props;
 ---
 
-<div class="pravylo not-content">
+<div class="pravylo arkush not-content">
   {nazva && <p class="pravylo-nazva">{nazva}</p>}
   <div class="pravylo-tekst"><slot /></div>
 </div>
 
 <style>
   .pravylo {
-    margin: 1.25rem 0;
-    padding: 0.75rem 1rem;
-    border-inline-start: 4px solid var(--ill-accent);
-    border-radius: 0.5rem;
-    background: var(--sl-color-bg-nav);
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+    /* Рядок тексту — дві клітинки. */
+    --kl: 0.875rem;
+    margin: 1.5rem 0;
+    padding: 1.25rem calc(var(--pole) + 1rem) 1.25rem 1.5rem;
+  }
+  .pravylo:first-child {
+    margin-top: 0;
   }
   .pravylo-nazva {
     margin: 0 0 0.25rem;
-    color: var(--ill-accent);
-    font-size: var(--sl-text-sm);
-    font-weight: 600;
+    color: var(--sl-color-gray-2);
+    font-size: 0.9375rem;
+    line-height: 1.5rem;
   }
   .pravylo-tekst {
-    font-weight: 600;
-    font-size: var(--sl-text-lg);
-    line-height: 1.5;
+    font-size: 1.1875rem;
+    line-height: 1.75rem;
   }
   .pravylo-tekst :global(p) {
     margin: 0;
   }
   .pravylo-tekst :global(p + p),
   .pravylo-tekst :global(table + p) {
-    margin-top: 0.4rem;
+    margin-top: 0.5rem;
+  }
+  .pravylo-tekst :global(:is(strong, b)) {
+    font-weight: 600;
   }
   .pravylo-tekst :global(:is(ul, ol)) {
-    margin-block: 0.3rem;
+    margin-block: 0.25rem;
+    padding-inline-start: 1.25rem;
   }
   .pravylo-tekst :global(li + li) {
-    margin-top: 0.3rem;
+    margin-top: 0.25rem;
+  }
+  .pravylo-tekst :global(li::marker) {
+    color: var(--sl-color-gray-3);
   }
   /* Таблиця в правилі: дрібніший шрифт, а якщо все одно не влазить — гортається вбік. */
   .pravylo-tekst :global(table) {
     display: block;
     overflow-x: auto;
-    margin: 0 0 0.4rem;
-    font-size: var(--sl-text-base);
+    margin: 0 0 0.5rem;
+    font-size: 1rem;
   }
   .pravylo-tekst :global(:is(th, td)) {
-    padding: 0.25rem 0.55rem;
-    border-bottom: 1px solid var(--sl-color-hairline-light);
+    padding: 0.25rem 0.5rem;
+    border-bottom: 1px solid var(--dt-line);
+  }
+  @media (max-width: 50rem) {
+    .pravylo {
+      padding: 1rem calc(var(--pole) + 0.5rem) 1rem 1rem;
+    }
+    .pravylo-tekst {
+      font-size: 1.125rem;
+    }
   }
 </style>

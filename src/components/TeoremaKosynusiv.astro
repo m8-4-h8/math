@@ -47,7 +47,7 @@ KUTY.forEach((kut, i) => {
   }
   const bis = g / 2;
   const tekst = (x: number, y: number, t: string, kolir: string, o = '') =>
-    `<text x="${f(x)}" y="${f(y)}" text-anchor="middle" font-size="13" font-weight="700" fill="${kolir}" stroke="var(--ill-paper)" stroke-width="4" paint-order="stroke"${o}>${t}</text>`;
+    `<text x="${f(x)}" y="${f(y)}" text-anchor="middle" font-size="13" font-weight="600" fill="${kolir}" stroke="var(--ill-paper)" stroke-width="4" paint-order="stroke"${o}>${t}</text>`;
   tilo += tekst(C[0] + 31 * Math.cos(bis), C[1] - 31 * Math.sin(bis) + 4, `${kut}°`, 'var(--ill-ink)', ' font-size="11"');
   tilo += tekst((C[0] + B[0]) / 2, C[1] + 15, 'a', 'var(--ill-1)', ' font-style="italic"');
   // b — з зовнішнього боку сторони CA (ліворуч від напрямку C → A).

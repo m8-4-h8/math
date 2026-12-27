@@ -150,9 +150,9 @@ function malunokFihury(pts: [number, number][], bukvy: string[]) {
   s += `<line x1="${pts[1][0]}" y1="${pts[1][1]}" x2="${pts[3][0]}" y2="${pts[3][1]}" stroke="var(--ill-muted)" stroke-width="1.6" stroke-dasharray="6 4"/>`;
   pts.forEach(([x, y], i) => {
     const d = Math.hypot(x - cx, y - cy);
-    s += `<text x="${(x + ((x - cx) / d) * 15).toFixed(1)}" y="${(y + ((y - cy) / d) * 15 + 5).toFixed(1)}" text-anchor="middle" font-size="15" font-weight="700" fill="var(--ill-ink)">${bukvy[i]}</text>`;
+    s += `<text x="${(x + ((x - cx) / d) * 15).toFixed(1)}" y="${(y + ((y - cy) / d) * 15 + 5).toFixed(1)}" text-anchor="middle" font-size="15" font-weight="600" fill="var(--ill-ink)">${bukvy[i]}</text>`;
   });
-  s += `<circle cx="${cx}" cy="${cy}" r="3.5" fill="var(--ill-ink)"/><text x="${cx + 8}" y="${cy - 7}" font-size="14" font-weight="700" fill="var(--ill-ink)">O</text>`;
+  s += `<circle cx="${cx}" cy="${cy}" r="3.5" fill="var(--ill-ink)"/><text x="${cx + 8}" y="${cy - 7}" font-size="14" font-weight="600" fill="var(--ill-ink)">O</text>`;
   return `<svg viewBox="0 0 280 180" width="280" height="180" role="img" aria-label="Чотирикутник ${bukvy.join('')} з діагоналями, що перетинаються в точці O.">${s}</svg>`;
 }
 

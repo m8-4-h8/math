@@ -79,7 +79,7 @@ const yakir = (x: number, insha: number, blz: boolean) => (!blz ? 'middle' : x <
           { y: y2, s: s2, xa: x2a, xb: x2b, va: pa, vb: pb, zapys: zapysNyz, kolir: kolirNyz },
         ].map((l) => (
           <g>
-            <text x={xL - 12} y={l.y - 34} font-size="14" font-weight="700" fill={l.kolir}>
+            <text x={xL - 12} y={l.y - 34} font-size="14" font-weight="600" fill={l.kolir}>
               {l.zapys}
             </text>
             {zminna && (
@@ -91,7 +91,7 @@ const yakir = (x: number, insha: number, blz: boolean) => (!blz ? 'middle' : x <
               <line x1={X(l.s, v)} y1={l.y - (v === 0 ? 8 : 4)} x2={X(l.s, v)} y2={l.y + (v === 0 ? 8 : 4)} stroke="var(--ill-ink)" stroke-width={v === 0 ? 2.5 : 1.2} />
             ))}
             {l.s.podilky.includes(0) && (
-              <text x={X(l.s, 0)} y={l.y - 12} text-anchor="middle" font-size="11" font-weight="700" fill="var(--ill-muted)">
+              <text x={X(l.s, 0)} y={l.y - 12} text-anchor="middle" font-size="11" font-weight="600" fill="var(--ill-muted)">
                 0
               </text>
             )}
@@ -106,7 +106,7 @@ const yakir = (x: number, insha: number, blz: boolean) => (!blz ? 'middle' : x <
                 <circle cx={l.xb} cy={l.y} r="5.5" fill="var(--ill-1)" />
               </g>
             )}
-            <g font-size="13" font-weight="700">
+            <g font-size="13" font-weight="600">
               <text x={l.xa} y={l.y + 22} text-anchor={yakir(l.xa, l.xb, blyzko(l.xa, l.xb))} fill="var(--ill-2)">
                 {fmt(l.va)}
               </text>
@@ -123,7 +123,7 @@ const yakir = (x: number, insha: number, blz: boolean) => (!blz ? 'middle' : x <
       </g>
       <path d={`M ${x2a} ${y2 - 8} l -4 -9 h 8 z`} fill="var(--ill-2)" />
       <path d={`M ${x2b} ${y2 - 8} l -4 -9 h 8 z`} fill="var(--ill-1)" />
-      <text x={W - 8} y={(y1 + y2) / 2 + 8} text-anchor="end" font-size="15" font-weight="700" fill="var(--ill-ink)">
+      <text x={W - 8} y={(y1 + y2) / 2 + 8} text-anchor="end" font-size="15" font-weight="600" fill="var(--ill-ink)">
         {diia}
       </text>
     </svg>

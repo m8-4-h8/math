@@ -42,7 +42,7 @@ const duzhka = (x1: number, x2: number, y: number) => {
         chastyny.map((c, i) => (
           <g>
             <rect x={xs[i]} y={yV} width={shyryny[i]} height={bh} rx="6" fill={`var(--ill-${(i % 4) + 1})`} fill-opacity="0.3" stroke={`var(--ill-${(i % 4) + 1})`} stroke-width="1.5" />
-            <text x={xs[i] + shyryny[i] / 2} y={yV + bh / 2} text-anchor="middle" dominant-baseline="central" font-size="16" font-weight="700" fill="var(--ill-ink)">
+            <text x={xs[i] + shyryny[i] / 2} y={yV + bh / 2} text-anchor="middle" dominant-baseline="central" font-size="16" font-weight="600" fill="var(--ill-ink)">
               {fmt(c)}
             </text>
             <line x1={xs[i] + shyryny[i] / 2} y1={yV + bh + 4} x2={xs[i] + shyryny[i] / 2} y2={yN - 6} stroke="var(--ill-line)" stroke-width="1.5" marker-end="url(#rm-strilka)" />
@@ -50,14 +50,14 @@ const duzhka = (x1: number, x2: number, y: number) => {
               · {b}
             </text>
             <rect x={xs[i]} y={yN} width={shyryny[i]} height={bh} rx="6" fill={`var(--ill-${(i % 4) + 1})`} fill-opacity="0.65" stroke={`var(--ill-${(i % 4) + 1})`} stroke-width="1.5" />
-            <text x={xs[i] + shyryny[i] / 2} y={yN + bh / 2} text-anchor="middle" dominant-baseline="central" font-size="16" font-weight="700" fill="var(--ill-ink)">
+            <text x={xs[i] + shyryny[i] / 2} y={yN + bh / 2} text-anchor="middle" dominant-baseline="central" font-size="16" font-weight="600" fill="var(--ill-ink)">
               {fmt(dobutky[i])}
             </text>
           </g>
         ))
       }
       <path d={duzhka(xs[0], W - 10, yS)} fill="none" stroke="var(--ill-line)" stroke-width="1.5" />
-      <text x={W / 2} y={yS + 34} text-anchor="middle" font-size="16" font-weight="700" fill="var(--ill-ink)">
+      <text x={W / 2} y={yS + 34} text-anchor="middle" font-size="16" font-weight="600" fill="var(--ill-ink)">
         {dobutky.map(fmt).join(' + ')} = {fmt(razom)}
       </text>
       <defs>

@@ -6,14 +6,11 @@ const baza = import.meta.env.BASE_URL.replace(/\/$/, '');
 ---
 
 <math-zahadka class="zahadka zg not-content">
-  <span class="zahadka-znachok" aria-hidden="true">🤔</span>
-  <div class="zahadka-tilo">
-    <p class="zahadka-nazva">Загадка дня</p>
-    <div class="zg-kartka"></div>
-    <div class="zahadka-knopky">
-      <button type="button" class="zahadka-insha">Інша загадка 🎲</button>
-      <a href={`${baza}/zahadky/`}>Усі загадки →</a>
-    </div>
+  <p class="zahadka-nazva">Загадка дня</p>
+  <div class="zg-kartka"></div>
+  <div class="zahadka-knopky">
+    <button type="button" class="kn kn-tykha zahadka-insha">Інша загадка</button>
+    <a class="kn kn-tykha" href={`${baza}/zahadky/`}>Усі загадки</a>
   </div>
 </math-zahadka>
 
@@ -40,64 +37,40 @@ const baza = import.meta.env.BASE_URL.replace(/\/$/, '');
 <style>
   .zahadka {
     display: flex;
-    gap: 1rem;
-    align-items: flex-start;
-    margin: 1rem 0 2rem;
-    padding: 1.25rem 1.4rem;
-    border: 2px dashed var(--dt-6);
-    border-radius: calc(var(--dt-radius) * 1.2);
-    background: color-mix(in srgb, var(--dt-6) 10%, var(--dt-card));
-  }
-  .zahadka-znachok {
-    font-size: 2.6rem;
-    line-height: 1;
-  }
-  .zahadka-tilo {
-    flex: 1;
-    min-width: 0;
+    flex-direction: column;
+    padding: 1.25rem 1.5rem 0.75rem;
+    border: 1px solid var(--dt-line);
+    border-radius: var(--dt-r-kartka);
+    background: var(--dt-card);
+    box-shadow: var(--dt-tin);
   }
   .zahadka-nazva {
-    margin: 0 0 0.3rem;
-    font-weight: 800;
-    color: var(--dt-6);
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    font-size: 0.85rem;
+    color: var(--sl-color-gray-3);
+    font-size: 0.875rem;
+    line-height: 1.25rem;
   }
   /* Поки скрипт не намалював загадку, місце під неї вже є: сторінка не стрибає. */
   .zg-kartka {
-    min-height: 13rem;
+    flex: 1;
+    min-height: 12.5rem;
     align-content: start;
+    margin-top: 0.25rem;
+  }
+  /* Вид загадки («Логіка», «Народні») потрібен лише на сторінці «Загадки», де їх обирають. */
+  .zg-kartka :global(.zg-vyd) {
+    display: none;
   }
   .zahadka-knopky {
     display: flex;
     flex-wrap: wrap;
-    align-items: center;
-    gap: 0.5rem 1.25rem;
-    margin-top: 0.6rem;
-    padding-top: 0.6rem;
-    border-top: 2px dashed color-mix(in srgb, var(--dt-6) 40%, transparent);
+    gap: 0 0.75rem;
+    margin: 1rem -0.5rem 0;
+    padding: 0.5rem 0 0;
+    border-top: 1px solid var(--dt-line);
   }
-  .zahadka-insha {
-    padding: 0.35rem 0;
-    background: transparent;
-    color: var(--sl-color-text-accent);
-  }
-  .zahadka-knopky a {
-    padding: 0.35rem 0;
-    color: var(--sl-color-text-accent);
-    font-weight: 800;
-    text-decoration: none;
-  }
-  .zahadka-knopky a:hover {
-    text-decoration: underline;
-  }
-  @media (max-width: 36rem) {
+  @media (max-width: 50rem) {
     .zahadka {
-      padding: 1rem;
-    }
-    .zahadka-znachok {
-      display: none;
+      padding: 1rem 1.25rem 0.5rem;
     }
   }
 </style>

@@ -37,7 +37,7 @@ const ryadky = suma ? 3 : 4;
 const H = top + ryadky * krok + 2;
 const y = (i: number) => top + i * krok;
 const X = (v: number) => x0 + v * u;
-const textProps = { 'text-anchor': 'middle', 'dominant-baseline': 'central', 'font-size': '14', 'font-weight': '700', fill: 'var(--ill-ink)' };
+const textProps = { 'text-anchor': 'middle', 'dominant-baseline': 'central', 'font-size': '14', 'font-weight': '600', fill: 'var(--ill-ink)' };
 // Число всередині смужки, а якщо смужка вузька — праворуч від неї.
 const misce = (x1: number, x2: number) => (x2 - x1 >= 26 ? { x: (x1 + x2) / 2, anchor: 'middle' } : { x: x2 + 5, anchor: 'start' });
 const opys = suma

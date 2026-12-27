@@ -1,5 +1,11 @@
 import { opysSproby, skhodytsia } from '../shyfr.ts';
-import { blymnuty, el, knopka, type Ekran } from './dopomoha.ts';
+import { blymnuty, el, knopka, malaKnopka, type Ekran } from './dopomoha.ts';
+
+/** Клітинки біля спроби: зелена — цифра на місці, жовта — не на місці, порожня — нічого не підійшло. */
+const mitky = (tochno: number, maizhe: number) => {
+  const usi = [...Array<string>(tochno).fill('tochno'), ...Array<string>(maizhe).fill('maizhe')];
+  return (usi.length ? usi : ['']).map((klas) => el('i', { class: klas }));
+};
 
 const MISTSIA = ['першому', 'другому', 'третьому', 'четвертому'];
 
@@ -15,17 +21,17 @@ export const ekranShyfr: Ekran<'shyfr'> = (pole, z, s) => {
       'li',
       {},
       el('span', { class: 'zd-sproba-tsyfry' }, ...x.tsyfry.map((c) => el('span', {}, `${c}`))),
-      el('span', { class: 'zd-sproba-opys' }, el('span', { 'aria-hidden': 'true' }, '🟢'.repeat(x.tochno) + '🟡'.repeat(x.maizhe) || '⚪'), opysSproby(x)),
+      el('span', { class: 'zd-sproba-opys' }, el('span', { class: 'zd-mitky', 'aria-hidden': 'true' }, ...mitky(x.tochno, x.maizhe)), opysSproby(x)),
       el('span', { class: 'zd-sproba-znak' }),
     ),
   );
   const misca = stan.map((_, i) => knopka('', () => obraty(i), { class: 'zd-misce shyfr' }));
   const klavishi = z.tsyfry.map((c) => knopka(`${c}`, () => natysnuty(c), { class: 'zd-klavisha' }));
-  const olivets = knopka('✏️ Викреслювати', () => {
+  const olivets = malaKnopka('Викреслювати', () => {
     kreslymo = !kreslymo;
     s.skazaty(kreslymo ? 'Торкайся цифр, яких точно немає в шифрі. Щоб знову вписувати, натисни «Викреслювати» ще раз.' : '');
     maliuvaty();
-  }, { class: 'zd-mala' });
+  });
   pole.append(
     el('ul', { class: 'zd-sproby' }, ...sproby),
     el('div', { class: 'zd-vyraz', role: 'group', 'aria-label': 'Шифр' }, ...misca),
@@ -45,7 +51,6 @@ export const ekranShyfr: Ekran<'shyfr'> = (pole, z, s) => {
       k.classList.toggle('zakreslena', zakresleni.has(z.tsyfry[i]));
       k.setAttribute('aria-label', `${z.tsyfry[i]}${zakresleni.has(z.tsyfry[i]) ? ', викреслена' : ''}`);
     });
-    olivets.classList.toggle('uvimkneno', kreslymo);
     olivets.setAttribute('aria-pressed', String(kreslymo));
     const vidpovidnist = z.sproby.map((x) => (povnyi ? skhodytsia(stan as number[], x) : null));
     sproby.forEach((li, i) => {
@@ -70,7 +75,7 @@ export const ekranShyfr: Ekran<'shyfr'> = (pole, z, s) => {
     const porozhnie = stan.indexOf(null);
     if (porozhnie >= 0) obrane = porozhnie;
     const v = maliuvaty();
-    if (v.every((x) => x === true)) return s.vyhrash('Сейф відчинено! 🔓');
+    if (v.every((x) => x === true)) return s.vyhrash('Сейф відчинено');
     if (porozhnie >= 0) return s.skazaty('');
     s.skazaty('Не відчиняється. Подивись, з якою підказкою твій шифр не сходиться (✗), і зміни цифру.', 'pohano');
   }
@@ -84,7 +89,7 @@ export const ekranShyfr: Ekran<'shyfr'> = (pole, z, s) => {
   return {
     pravyla:
       `Шифр — ${z.dovzhyna} різні цифри ${z.tsyfry[0] ? 'від 1 до 6' : 'від 0 до 9'}. Ось невдалі спроби відкрити сейф і те, що в них було правильного. ` +
-      '🟢 — цифра на місці, 🟡 — цифра в шифрі є, але стоїть не там.',
+      'Зелена клітинка — цифра на місці, жовта — цифра в шифрі є, але стоїть не там.',
     spochatku() {
       stan = stan.map(() => null);
       zakresleni.clear();

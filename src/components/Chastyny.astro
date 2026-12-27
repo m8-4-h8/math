@@ -64,14 +64,14 @@ const xR = xL + chastyny[0] * cell;
           </g>
         ))
       }
-      <text x={xL + cell / 2} y={yN(0) + bh / 2} text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="700" fill="var(--ill-ink)">
+      <text x={xL + cell / 2} y={yN(0) + bh / 2} text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="600" fill="var(--ill-ink)">
         ?
       </text>
       {
         razom !== undefined && !poRiznytsi && (
           <>
             <path d={vDuzhka(xMax + 8, yN(0), yNyz)} fill="none" stroke="var(--ill-line)" stroke-width="1.5" />
-            <text x={xMax + 30} y={(yN(0) + yNyz) / 2} dominant-baseline="central" font-size="14" font-weight="700" fill="var(--ill-ink)">
+            <text x={xMax + 30} y={(yN(0) + yNyz) / 2} dominant-baseline="central" font-size="14" font-weight="600" fill="var(--ill-ink)">
               {fmt(razom)}
               {od}
             </text>
@@ -83,7 +83,7 @@ const xR = xL + chastyny[0] * cell;
           <>
             <line x1={xR} y1={yN(0) + bh} x2={xR} y2={yNyz} stroke="var(--ill-muted)" stroke-width="1" stroke-dasharray="4 3" />
             <path d={duzhka(xR, xL + chastyny[1] * cell, yNyz + 4)} fill="none" stroke="var(--ill-line)" stroke-width="1.5" />
-            <text x={(xR + xL + chastyny[1] * cell) / 2} y={yNyz + 36} text-anchor="middle" font-size="13" font-weight="700" fill="var(--ill-ink)">
+            <text x={(xR + xL + chastyny[1] * cell) / 2} y={yNyz + 36} text-anchor="middle" font-size="13" font-weight="600" fill="var(--ill-ink)">
               {fmt(riznytsia!)}
               {od}
             </text>

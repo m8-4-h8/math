@@ -17,14 +17,14 @@ export interface Zahadka {
   poiasnennia: string;
 }
 
-export const VYDY_ZAHADOK: { id: VydZahadky; nazva: string; znachok: string }[] = [
-  { id: 'zhart', nazva: 'Із хитринкою', znachok: '😄' },
-  { id: 'narodni', nazva: 'Народні', znachok: '🏡' },
-  { id: 'lohika', nazva: 'Логіка', znachok: '🧠' },
-  { id: 'chysla', nazva: 'Числа', znachok: '🔢' },
-  { id: 'chas', nazva: 'Час і вік', znachok: '⏰' },
-  { id: 'mirky', nazva: 'Мірки', znachok: '⚖️' },
-  { id: 'doroslym', nazva: 'Перевір дорослого', znachok: '🌳' },
+export const VYDY_ZAHADOK: { id: VydZahadky; nazva: string }[] = [
+  { id: 'zhart', nazva: 'Із хитринкою' },
+  { id: 'narodni', nazva: 'Народні' },
+  { id: 'lohika', nazva: 'Логіка' },
+  { id: 'chysla', nazva: 'Числа' },
+  { id: 'chas', nazva: 'Час і вік' },
+  { id: 'mirky', nazva: 'Мірки' },
+  { id: 'doroslym', nazva: 'Перевір дорослого' },
 ];
 
 export const ZAHADKY: Zahadka[] = [

@@ -54,7 +54,7 @@ const fmt = (v: number) => zapys(desiatkovyi(+v.toFixed(6)));
           </g>
         ))
       }
-      <text x={x0} y={y - 16} text-anchor="middle" font-size="14" font-weight="700" fill="var(--ill-ink)">O</text>
+      <text x={x0} y={y - 16} text-anchor="middle" font-size="14" font-weight="600" fill="var(--ill-ink)">O</text>
       {
         odynychnyi && (
           <g>
@@ -67,7 +67,7 @@ const fmt = (v: number) => zapys(desiatkovyi(+v.toFixed(6)));
         tochky.map((t, i) => (
           <g>
             <circle cx={xPx(t.x)} cy={y} r="6" fill={`var(--ill-${(i % 3) + 2})`} />
-            <text x={xPx(t.x)} y={y - 18} text-anchor="middle" font-size="15" font-weight="700" fill={`var(--ill-${(i % 3) + 2})`}>
+            <text x={xPx(t.x)} y={y - 18} text-anchor="middle" font-size="15" font-weight="600" fill={`var(--ill-${(i % 3) + 2})`}>
               {bez_koordynat ? t.nazva : `${t.nazva}(${koord(t)})`}
             </text>
           </g>

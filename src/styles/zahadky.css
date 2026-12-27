@@ -6,34 +6,26 @@
   margin: 0;
 }
 .zg button {
-  cursor: pointer;
-  font: inherit;
-  font-weight: 800;
-  border: none;
   touch-action: manipulation;
-}
-.zg button:disabled {
-  cursor: default;
-}
-.zg button:focus-visible {
-  outline: 3px solid var(--sl-color-accent);
-  outline-offset: 2px;
 }
 .zg-kartka {
   display: grid;
-  gap: 0.75rem;
+  gap: 1rem;
   justify-items: start;
 }
 .zg-vyd {
+  margin-bottom: -0.75rem !important;
   color: var(--sl-color-gray-3);
-  font-size: 0.95rem;
-  font-weight: 800;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
 }
 .zg-umova {
-  font-size: 1.2rem;
-  font-weight: 700;
-  line-height: 1.45;
+  max-width: 38rem;
   color: var(--sl-color-white);
+  font-size: 1.25rem;
+  font-weight: 500;
+  line-height: 1.875rem;
+  text-wrap: pretty;
 }
 .zg-varianty,
 .zg-forma,
@@ -43,73 +35,74 @@
   align-items: center;
   gap: 0.5rem;
 }
-.zg-varianty button,
-.zg-pidkazka {
-  padding: 0.55rem 1.1rem;
-  border-radius: 1.2rem;
-  background: var(--sl-color-accent-low);
-  color: var(--sl-color-text-accent);
-  box-shadow: 0 3px 0 var(--dt-card-border);
+.zg-varianty .kn {
+  font-weight: 500;
   text-align: start;
-  line-height: 1.35;
 }
-.zg-varianty button.nevirno {
-  background: var(--dt-err-bg);
+.zg-varianty .kn.nevirno {
+  border-color: transparent;
+  background-color: var(--dt-err-bg);
   color: var(--dt-err);
   text-decoration: line-through;
-  opacity: 0.75;
 }
-.zg-varianty button.virno {
-  background: var(--dt-h-3);
-  color: #fff;
+.zg-varianty .kn.virno {
+  border-color: transparent;
+  background-color: var(--dt-ok-bg);
+  color: var(--dt-ok);
 }
 .zg-forma input {
   width: 8.5rem;
   min-width: 0;
-  padding: 0.55rem 1rem;
-  border: 2px solid var(--dt-card-border);
-  border-radius: 999px;
-  background: var(--sl-color-bg);
+  min-height: 2.75rem;
+  padding: 0.5rem 0.875rem;
+  border: 1px solid var(--dt-line-2);
+  border-radius: var(--dt-r);
+  background: var(--dt-card);
   color: var(--sl-color-white);
   font: inherit;
-  font-size: 1.1rem;
+  font-size: 1.0625rem;
+  line-height: 1.5rem;
+}
+.zg-forma[inert] .kn {
+  display: none;
+}
+.zg-forma input::placeholder {
+  color: var(--sl-color-gray-3);
 }
 .zg-forma input:focus {
-  outline: none;
-  border-color: var(--sl-color-accent);
-}
-.zg-forma button {
-  padding: 0.6rem 1.2rem;
-  border-radius: 999px;
-  background: var(--dt-h-1);
-  color: #fff;
-  box-shadow: 0 3px 0 color-mix(in srgb, var(--dt-h-1) 60%, #000);
+  outline: 2px solid var(--sl-color-accent);
+  outline-offset: -1px;
 }
 .zg-vidhuk {
-  min-height: 1.5em;
-  font-weight: 700;
-  line-height: 1.45;
+  display: flex;
+  gap: 0.5rem;
+  min-height: 1.5rem;
+  line-height: 1.5rem;
+}
+/* Поки відгуку немає, місця він не займає: від'ємний відступ гасить проміжок сітки. */
+.zg-vidhuk:empty {
+  min-height: 0;
+  margin-top: -1rem;
+}
+.zg-vidhuk .ik {
+  margin-top: 0.25rem;
+  color: var(--sl-color-gray-3);
 }
 .rozhadano > .zg-vidhuk {
   color: var(--dt-ok);
+  font-weight: 600;
+}
+.zg-vidhuk .ik-zirka {
+  color: var(--dt-star);
 }
 .zg-poiasnennia {
-  padding: 0.7rem 1rem;
-  border-radius: 1rem;
-  background: var(--sl-color-accent-low);
-  line-height: 1.5;
+  max-width: 42rem;
+  padding: 0.75rem 1rem;
+  border-radius: var(--dt-r);
+  background: var(--dt-raised);
+  line-height: 1.625rem;
 }
-.rozhadano > .zg-poiasnennia {
-  background: var(--dt-ok-bg);
-}
-.zg-tykho {
-  padding: 0.3rem 0.4rem;
-  background: none;
-  color: var(--sl-color-gray-3);
-  font-size: 0.9rem;
-  font-weight: 600 !important;
-  text-decoration: underline dotted;
-}
-.zg-tykho:disabled {
-  text-decoration: none;
+.zg-knopky {
+  gap: 0 0.5rem;
+  margin: -0.25rem -0.5rem;
 }

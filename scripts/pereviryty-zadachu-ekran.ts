@@ -98,7 +98,7 @@ async function proityZadachu(den: string, riven: Riven, shyryna: number) {
     maie(await vydno('.vyhrano'), `розв'язано, а перемоги немає: «${await vidhuk()}»`);
     maie((await vydno('.zd-kinets')) && (await s.locator('.zd-kinets').innerText()).length > 80, 'немає пояснення');
     maie((await s.evaluate(() => localStorage.getItem('math-zadacha-dnia'))) === JSON.stringify({ [den]: [riven] }), 'зірочка не збереглася');
-    maie((await s.locator('.zd-tyzhden .obrana .zd-ds').textContent()) === '⭐', 'у смужці днів немає зірочки');
+    maie((await s.locator('.zd-tyzhden .obrana .zd-ds .ik-zirka').count()) === 1, 'у смужці днів немає зірочки');
     await vuzka(s, 'після перемоги');
     // Учорашня задача відкривається й має іншу назву.
     const nazva = await s.locator('.zd-nazva').textContent();

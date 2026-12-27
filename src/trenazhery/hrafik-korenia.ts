@@ -133,7 +133,7 @@ export function hrafikKorenia(o: HrafikKoreniaOpts) {
     const w = shyryna(t.pidpys);
     const zliva = X(t.x) - 6 - w >= X(0) + 4;
     const [tx, anchor, ty] = zliva ? [X(t.x) - 6, 'end', Y(t.y) - 8] : [Math.min(X(t.x) + 7, W - w - 2), 'start', Y(t.y) + 16];
-    tilo += `<text x="${f(tx)}" y="${f(ty)}" text-anchor="${anchor}" font-size="13" font-weight="700" fill="${kol}" ${TLO}>${t.pidpys}</text>`;
+    tilo += `<text x="${f(tx)}" y="${f(ty)}" text-anchor="${anchor}" font-size="13" font-weight="600" fill="${kol}" ${TLO}>${t.pidpys}</text>`;
     if (t.pidpys !== '?') opys.push(`точка ${t.pidpys}`);
   });
 
@@ -146,7 +146,7 @@ export function hrafikKorenia(o: HrafikKoreniaOpts) {
       ly += 20;
     }
     tilo += `<line x1="${f(lx)}" y1="${f(ly - 4.5)}" x2="${f(lx + 18)}" y2="${f(ly - 4.5)}" stroke="${l.kolir}" stroke-width="3" stroke-linecap="round"${l.punktyr ? ' stroke-dasharray="5 3"' : ''}/>`;
-    tilo += `<text x="${f(lx + 24)}" y="${f(ly)}" font-size="13" font-weight="700" fill="${l.kolir}">${l.tekst}</text>`;
+    tilo += `<text x="${f(lx + 24)}" y="${f(ly)}" font-size="13" font-weight="600" fill="${l.kolir}">${l.tekst}</text>`;
     lx += w + 14;
   });
   const HL = lehenda.length ? ly + 8 : H;

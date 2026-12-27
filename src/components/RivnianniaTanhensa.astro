@@ -19,9 +19,9 @@ const o = opysTanhensa(RIVNI_TG[i]);
 <figure class="ill not-content rtg" data-rtg>
   <div class="ill-scroll" set:html={rivnianniaTanhensa(RIVNI_TG[i], `Промінь ліхтаря з центра кола на стіну x = 1, світло на висоті ${a}. Під ним п'ять гілок графіка тангенса і той самий рівень`)} />
   <div class="rtg-keruvannia">
-    <button type="button" data-krok="-1" aria-label="Зменшити a">−</button>
+    <button type="button" class="kn kn-zvychaina" data-krok="-1" aria-label="Зменшити a">−</button>
     <input type="range" min="0" max={RIVNI_TG.length - 1} step="1" value={i} aria-label="Висота a" aria-valuetext={a} />
-    <button type="button" data-krok="1" aria-label="Збільшити a">+</button>
+    <button type="button" class="kn kn-zvychaina" data-krok="1" aria-label="Збільшити a">+</button>
   </div>
   <div class="rtg-opys" aria-live="polite">
     <p data-riadok="rivn">{o.rivn}</p>
@@ -68,8 +68,8 @@ const o = opysTanhensa(RIVNI_TG[i]);
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 0.6rem;
-    margin-top: 0.4rem;
+    gap: 0.5rem;
+    margin-top: 0.5rem;
   }
   .rtg-keruvannia input {
     flex: 0 1 18rem;
@@ -81,24 +81,16 @@ const o = opysTanhensa(RIVNI_TG[i]);
   }
   .rtg-keruvannia button {
     min-width: 2.75rem;
-    min-height: 2.75rem;
-    margin: 0;
-    border: 2px solid var(--ill-line);
-    border-radius: 0.6rem;
-    background: transparent;
-    color: var(--ill-ink);
-    font: inherit;
-    font-size: var(--sl-text-xl);
-    font-weight: 700;
-    cursor: pointer;
+    padding-inline: 0;
+    font-size: 1.25rem;
   }
   .rtg-opys {
     display: grid;
     justify-items: center;
-    gap: 0.1rem;
-    margin-top: 0.3rem;
+    gap: 0.125rem;
+    margin-top: 0.25rem;
     font-size: var(--sl-text-base);
-    font-weight: 700;
+    font-weight: 600;
     text-align: center;
     line-height: 1.5;
   }

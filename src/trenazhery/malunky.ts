@@ -20,6 +20,41 @@ export function smuzhka(n: number, d: number) {
   return `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Смужка, поділена на рівні частини">${ryadky}</svg>`;
 }
 
+/** Смаки цукерок — чотири кольори палітри. */
+export type Smak = 1 | 2 | 3 | 4;
+
+/** Цукерки в обгортках для лічби: рядами по п'ять, щоб п'ятірку було видно одразу. */
+export function tsukerky(kilkist: number, smak: Smak) {
+  const [w, h] = [56, 46];
+  const riadkiv = Math.ceil(kilkist / 5);
+  const W = Math.min(kilkist, 5) * w;
+  const c = `var(--ill-${smak})`;
+  const odna = (i: number) => {
+    const x = (i % 5) * w + w / 2;
+    const y = Math.floor(i / 5) * h + h / 2;
+    const khvist = (b: number) => `<path d="M ${x + b * 11} ${y} l ${b * 14} -9 q ${-b * 3} 9 0 18 z" fill="${c}" fill-opacity="0.55"/>`;
+    return `${khvist(-1)}${khvist(1)}<circle cx="${x}" cy="${y}" r="14" fill="${c}"/><path d="M ${x - 6} ${y - 7} a 10 10 0 0 1 8 -3" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-opacity="0.6"/>`;
+  };
+  return `<svg viewBox="0 0 ${W} ${riadkiv * h}" width="${W}" height="${riadkiv * h}" role="img" aria-label="Цукерки, які треба порахувати">${Array.from({ length: kilkist }, (_, i) => odna(i)).join('')}</svg>`;
+}
+
+export type VydFihury = 'trykutnyk' | 'kvadrat' | 'kruh';
+
+/** Ряд фігур для лічби. Різняться і формою, і кольором; від шостої — другий рядок. */
+export function riadFihur(fihury: readonly VydFihury[]) {
+  const [w, h] = [50, 48];
+  const uRiadku = fihury.length > 6 ? Math.ceil(fihury.length / 2) : fihury.length;
+  const H = Math.ceil(fihury.length / uRiadku) * h;
+  const odna = (f: VydFihury, i: number) => {
+    const x = (i % uRiadku) * w + w / 2;
+    const y = Math.floor(i / uRiadku) * h + h / 2;
+    if (f === 'kruh') return `<circle cx="${x}" cy="${y}" r="16" fill="var(--ill-2)"/>`;
+    if (f === 'kvadrat') return `<rect x="${x - 15}" y="${y - 15}" width="30" height="30" rx="2" fill="var(--ill-1)"/>`;
+    return `<path d="M ${x} ${y - 16} L ${x + 18} ${y + 15} H ${x - 18} z" fill="var(--ill-4)" stroke="var(--ill-4)" stroke-width="2" stroke-linejoin="round"/>`;
+  };
+  return `<svg viewBox="0 0 ${uRiadku * w} ${H}" width="${uRiadku * w}" height="${H}" role="img" aria-label="Ряд фігур: ${fihury.map((f) => ({ trykutnyk: 'трикутник', kvadrat: 'квадрат', kruh: 'круг' })[f]).join(', ')}">${fihury.map(odna).join('')}</svg>`;
+}
+
 export interface TochkaPromenia {
   nazva: string;
   /** Номер поділки, на якій стоїть точка. */
@@ -48,7 +83,7 @@ export function promin(dovzhyna: number, pidpysy: number, pidpys: (i: number) =>
     .map(
       (tt, i) =>
         `<circle cx="${x0 + tt.podilka * pod}" cy="${y}" r="6" fill="var(--ill-${(i % 3) + 2})"/>` +
-        `<text x="${x0 + tt.podilka * pod}" y="${y - 16}" text-anchor="middle" font-size="15" font-weight="700" fill="var(--ill-${(i % 3) + 2})">${tt.nazva}</text>`,
+        `<text x="${x0 + tt.podilka * pod}" y="${y - 16}" text-anchor="middle" font-size="15" font-weight="600" fill="var(--ill-${(i % 3) + 2})">${tt.nazva}</text>`,
     )
     .join('');
   return (
@@ -69,7 +104,7 @@ export function tablychka(xs: number[], ys: number[], nazvy: [string, string] = 
   const H = 2 * h + 4;
   const chyslo = (n: number) => String(n).replace('-', '−').replace('.', ',');
   const riadok = (y: number, nazva: string, chysla: number[]) =>
-    `<text x="${2 + holova / 2}" y="${y + h / 2 + 5}" text-anchor="middle" font-size="16" font-style="italic" font-weight="700" fill="var(--ill-1)">${nazva}</text>` +
+    `<text x="${2 + holova / 2}" y="${y + h / 2 + 5}" text-anchor="middle" font-size="16" font-style="italic" font-weight="600" fill="var(--ill-1)">${nazva}</text>` +
     chysla
       .map((n, i) => `<text x="${(2 + holova + (i + 0.5) * w).toFixed(1)}" y="${y + h / 2 + 5}" text-anchor="middle" font-size="16" fill="var(--ill-ink)">${chyslo(n)}</text>`)
       .join('');
@@ -180,7 +215,7 @@ export function ploshchyna(tochky: TochkaPloshchyny[], m = 5) {
     .map(
       (tt, i) =>
         `<circle cx="${X(tt.x)}" cy="${Y(tt.y)}" r="5" fill="var(--ill-${(i % 3) + 2})"/>` +
-        `<text x="${X(tt.x) + 7}" y="${Y(tt.y) - 7}" font-size="14" font-weight="700" fill="var(--ill-${(i % 3) + 2})">${tt.nazva}</text>`,
+        `<text x="${X(tt.x) + 7}" y="${Y(tt.y) - 7}" font-size="14" font-weight="600" fill="var(--ill-${(i % 3) + 2})">${tt.nazva}</text>`,
     )
     .join('');
   return `<svg viewBox="0 0 ${W} ${W}" width="${W}" height="${W}" role="img" aria-label="Координатна площина з точками ${tochky.map((tt) => tt.nazva).join(', ')}">${sitka}${osi}${t}</svg>`;

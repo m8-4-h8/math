@@ -1,5 +1,6 @@
 // Одна загадка на екрані: умова, кнопки або поле, підказка, пояснення після відповіді. Спільне для головної («Загадка дня»)
 // і сторінки «Загадки». Розгадані загадки пам'ятає лише браузер: ["kishky-v-kutakh", …].
+import { ikonkaEl } from '../ikonky';
 import { nomerDnia, siohodni } from '../zadacha-dnia/dni';
 import { el, knopka } from '../zadacha-dnia/ekran/dopomoha';
 import { peremishaty, vypadok } from '../zadacha-dnia/vypadok';
@@ -56,18 +57,21 @@ export function pokazatyZahadku(misce: HTMLElement, z: Zahadka, pislia?: (rozhad
     vidpovid.inert = true;
     vidpovid.querySelector('[data-virno]')?.classList.add('virno');
     misce.classList.toggle('rozhadano', vyhrano);
-    vidhuk.textContent = vyhrano ? `⭐ ${pokhvala()}` : 'Тепер загадай цю загадку комусь іще 😉';
+    if (vyhrano) vidhuk.replaceChildren(ikonkaEl('zirka', 'ik-zirka'), pokhvala());
+    else vidhuk.textContent = 'Тепер загадай цю загадку комусь іще';
     if (vyhrano) {
       zapamiataty(z.id);
       salut(vidhuk);
     }
     pislia?.(vyhrano);
   };
+  const pidkazaty = () => vidhuk.replaceChildren(ikonkaEl('lampa'), nerozryvno(z.pidkazka));
   const ne = () => {
     pomylok++;
     vidpovist.disabled = false;
     vidpovist.textContent = 'Показати відповідь';
-    vidhuk.textContent = pomylok > 1 ? `💡 ${nerozryvno(z.pidkazka)}` : 'Поки що ні. Подумай ще!';
+    if (pomylok > 1) pidkazaty();
+    else vidhuk.textContent = 'Поки що ні. Подумай ще';
   };
 
   let vidpovid: HTMLElement;
@@ -83,7 +87,7 @@ export function pokazatyZahadku(misce: HTMLElement, z: Zahadka, pislia?: (rozhad
           b.classList.add('nevirno');
           b.disabled = true;
           ne();
-        }, { 'data-virno': vidpovidi.includes(v) });
+        }, { class: 'kn kn-zvychaina', 'data-virno': vidpovidi.includes(v) });
         return b;
       }),
     );
@@ -100,17 +104,18 @@ export function pokazatyZahadku(misce: HTMLElement, z: Zahadka, pislia?: (rozhad
         },
       },
       pole,
-      el('button', { type: 'submit' }, 'Перевірити'),
+      el('button', { type: 'submit', class: 'kn kn-holovna' }, 'Перевірити'),
     );
   }
 
-  const vidpovist = knopka('🔒 Відповідь — після твоєї спроби', () => zavershyty(false), { class: 'zg-tykho', disabled: true });
+  const vidpovist = knopka('', () => zavershyty(false), { class: 'kn kn-tykha zg-tykho', disabled: true });
+  vidpovist.append(ikonkaEl('zamok'), 'Відповідь — після твоєї спроби');
   const knopky = el(
     'div',
     { class: 'zg-knopky' },
-    knopka('💡 Підказка', () => void (vidhuk.textContent = `💡 ${nerozryvno(z.pidkazka)}`), { class: 'zg-pidkazka' }),
+    knopka('Підказка', pidkazaty, { class: 'kn kn-tykha zg-pidkazka' }),
     vidpovist,
   );
   misce.classList.remove('rozhadano');
-  misce.replaceChildren(el('p', { class: 'zg-vyd' }, `${vyd.znachok} ${vyd.nazva}`), el('p', { class: 'zg-umova' }, z.umova), vidpovid, vidhuk, poiasnennia, knopky);
+  misce.replaceChildren(el('p', { class: 'zg-vyd' }, vyd.nazva), el('p', { class: 'zg-umova' }, z.umova), vidpovid, knopky, vidhuk, poiasnennia);
 }

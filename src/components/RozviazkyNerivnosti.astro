@@ -60,7 +60,7 @@ const znakTekst = znak === '<' ? '<' : '>';
 <figure class="ill not-content">
   <div class="ill-scroll">
     <svg viewBox={`0 0 ${W} ${H}`} width={W} height={H} role="img" aria-label={`${vyraz} ${znakTekst} ${chyslo}: зафарбовано значення ${zminna}, за яких нерівність істинна`}>
-      <text x={pidpysW - 8} y={top + kl / 2} text-anchor="end" dominant-baseline="central" font-size="14" font-weight="700" font-style="italic" fill="var(--ill-ink)">{zminna}</text>
+      <text x={pidpysW - 8} y={top + kl / 2} text-anchor="end" dominant-baseline="central" font-size="14" font-weight="600" font-style="italic" fill="var(--ill-ink)">{zminna}</text>
       <text x={pidpysW - 8} y={top + kl + 6 + kl / 2} text-anchor="end" dominant-baseline="central" font-size="13" fill="var(--ill-ink)">{vyraz}</text>
       {
         xs.map((x, i) => {
@@ -74,10 +74,10 @@ const znakTekst = znak === '<' ? '<' : '>';
           return (
             <g>
               <rect x={cx} y={top} width={kl} height={kl} rx="5" fill={tak ? 'var(--ill-3)' : 'none'} fill-opacity="0.22" stroke={ye ? 'var(--ill-4)' : kol} stroke-width={ye ? 2 : 1.3} stroke-dasharray={ye ? '4 3' : undefined} />
-              <text x={cx + kl / 2} y={top + kl / 2} text-anchor="middle" dominant-baseline="central" font-size="13" font-weight={tak ? 800 : 400} fill={tak ? 'var(--ill-ink)' : 'var(--ill-muted)'}>{x}</text>
+              <text x={cx + kl / 2} y={top + kl / 2} text-anchor="middle" dominant-baseline="central" font-size="13" font-weight={tak ? 600 : 400} fill={tak ? 'var(--ill-ink)' : 'var(--ill-muted)'}>{x}</text>
               <rect x={cx} y={top + kl + 6} width={kl} height={kl} rx="5" fill={tak ? 'var(--ill-3)' : 'none'} fill-opacity="0.12" stroke={ye ? 'var(--ill-4)' : kol} stroke-width={ye ? 2 : 1} stroke-dasharray={ye ? '4 3' : undefined} />
               <text x={cx + kl / 2} y={top + kl + 6 + kl / 2} text-anchor="middle" dominant-baseline="central" font-size="12" fill={tak ? 'var(--ill-ink)' : 'var(--ill-muted)'}>{f(x)}</text>
-              {ye && <text x={cx + kl / 2} y={top + 2 * kl + 6 + 14} text-anchor="middle" font-size="11" font-weight="700" fill="var(--ill-4)">межа</text>}
+              {ye && <text x={cx + kl / 2} y={top + 2 * kl + 6 + 14} text-anchor="middle" font-size="11" font-weight="600" fill="var(--ill-4)">межа</text>}
             </g>
           );
         })

@@ -41,7 +41,7 @@ let tilo = '';
 const kroky = Math.abs(n);
 const slovo = kroky % 10 === 1 && kroky % 100 !== 11 ? 'крок' : [2, 3, 4].includes(kroky % 10) && ![12, 13, 14].includes(kroky % 100) ? 'кроки' : 'кроків';
 const kudy = n > 0 ? 'ліворуч' : 'праворуч';
-tilo += `<text x="${f(W / 2)}" y="22" text-anchor="middle" font-size="15" font-weight="700" fill="var(--ill-2)">${
+tilo += `<text x="${f(W / 2)}" y="22" text-anchor="middle" font-size="15" font-weight="600" fill="var(--ill-2)">${
   n === 0 ? 'кома вже на місці: порядок 0' : `кома: ${kroky} ${slovo} ${kudy} → показник ${n > 0 ? n : '−' + -n}`
 }</text>`;
 // Дуги-стрибки коми від старого місця до нового.
@@ -58,7 +58,7 @@ tsyfry.forEach((c, i) => {
   const zn = i >= pershaZnachushcha && i <= ostanniaZnachushcha;
   const x = xMizh(i);
   tilo += `<rect x="${f(x + 5)}" y="${yCyfr - 24}" width="${KL - 10}" height="34" rx="6" fill="${zn ? 'var(--ill-1)' : 'var(--ill-line)'}" fill-opacity="${zn ? 0.14 : 0.08}" stroke="${zn ? 'var(--ill-1)' : 'var(--ill-line)'}" stroke-width="1.5"/>`;
-  tilo += `<text x="${f(x + KL / 2)}" y="${yCyfr}" text-anchor="middle" font-size="20" font-weight="700" fill="${zn ? 'var(--ill-ink)' : 'var(--ill-muted)'}">${c}</text>`;
+  tilo += `<text x="${f(x + KL / 2)}" y="${yCyfr}" text-anchor="middle" font-size="20" font-weight="600" fill="${zn ? 'var(--ill-ink)' : 'var(--ill-muted)'}">${c}</text>`;
 });
 // Кома в щілині між клітинками: крапка з хвостиком. Стара — бліда, нова — яскрава.
 const koma = (i: number, kolir: string, bliada: boolean) => {
@@ -70,7 +70,7 @@ const koma = (i: number, kolir: string, bliada: boolean) => {
 if (n !== 0) tilo += koma(komaBula, 'var(--ill-muted)', true);
 tilo += koma(komaStala, 'var(--ill-3)', false);
 // Результат.
-tilo += `<text x="${f(W / 2)}" y="142" text-anchor="middle" font-size="19" font-weight="700" fill="var(--ill-ink)">${zapys} = <tspan fill="var(--ill-3)">${rezultat}</tspan></text>`;
+tilo += `<text x="${f(W / 2)}" y="142" text-anchor="middle" font-size="19" font-weight="600" fill="var(--ill-ink)">${zapys} = <tspan fill="var(--ill-3)">${rezultat}</tspan></text>`;
 const H = 160;
 const opys = `Число ${zapys}: кому переносимо на ${kroky} ${slovo} ${kudy} і ставимо після першої ненульової цифри. ${zapys} = ${rezultat}.`;
 ---

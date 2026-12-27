@@ -34,7 +34,7 @@ const rez = plus ? a * (b + c) : a * (b - c);
       {!plus && <line x1={x0 + shyryna * cell} y1={y0} x2={x0 + pershi * cell} y2={y0 + a * cell} stroke="var(--ill-4)" stroke-width="2.5" />}
       <rect x={x0} y={y0} width={shyryna * cell} height={a * cell} fill="none" stroke="var(--ill-ink)" stroke-width="2" />
       <line x1={x0 + pershi * cell} y1={y0 - 6} x2={x0 + pershi * cell} y2={y0 + a * cell + 6} stroke="var(--ill-ink)" stroke-width="2.5" />
-      <g font-size="14" font-weight="700" text-anchor="middle">
+      <g font-size="14" font-weight="600" text-anchor="middle">
         <text x={x0 - 14} y={y0 + (a * cell) / 2} dominant-baseline="central" fill="var(--ill-ink)">{a}</text>
         {plus ? (
           <>

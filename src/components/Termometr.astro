@@ -41,13 +41,13 @@ const mitky = Array.from({ length: max - min + 1 }, (_, i) => min + i);
               {mitky
                 .filter((v) => v % 5 === 0)
                 .map((v) => (
-                  <text x={cx - 21} y={Y(v) + 4} text-anchor="end" font-size="12" font-weight={v === 0 ? 800 : 400} fill={v === 0 ? 'var(--ill-ink)' : 'var(--ill-muted)'}>
+                  <text x={cx - 21} y={Y(v) + 4} text-anchor="end" font-size="12" font-weight={v === 0 ? 600 : 400} fill={v === 0 ? 'var(--ill-ink)' : 'var(--ill-muted)'}>
                     {v < 0 ? `−${-v}` : v}
                   </text>
                 ))}
               <line x1={cx + 8} y1={Y(t)} x2={cx + 16} y2={Y(t)} stroke={kolir} stroke-width="2.5" />
-              <text x={cx + 19} y={Y(t) + 4} font-size="13" font-weight="800" fill={kolir}>{fmt(t)}</text>
-              <text x={cx} y={niz + 56} text-anchor="middle" font-size="14" font-weight="800" fill={kolir}>{fmt(t)} °C</text>
+              <text x={cx + 19} y={Y(t) + 4} font-size="13" font-weight="600" fill={kolir}>{fmt(t)}</text>
+              <text x={cx} y={niz + 56} text-anchor="middle" font-size="14" font-weight="600" fill={kolir}>{fmt(t)} °C</text>
               {pidpysy[i] && (
                 <text x={cx} y={niz + 72} text-anchor="middle" font-size="12" fill="var(--ill-muted)">{pidpysy[i]}</text>
               )}

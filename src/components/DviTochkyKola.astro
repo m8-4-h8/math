@@ -19,7 +19,7 @@ const o = opysDvokh(f, v);
 ---
 
 <figure class="ill not-content dtk" data-dtk>
-  <fieldset class="dtk-vybir">
+  <fieldset class="ill-vybir dtk-vybir">
     <legend>Що відомо?</legend>
     {
       (['sin', 'cos'] as const).map((x) => (
@@ -32,9 +32,9 @@ const o = opysDvokh(f, v);
   </fieldset>
   <div class="ill-scroll" set:html={dviTochky(f, v, opys(f, v))} />
   <div class="dtk-keruvannia">
-    <button type="button" data-krok="-1" aria-label="Зменшити на 0,1">−0,1</button>
+    <button type="button" class="kn kn-zvychaina" data-krok="-1" aria-label="Зменшити на 0,1">−0,1</button>
     <input type="range" min="-10" max="10" step="1" value={Math.round(v * 10)} aria-label="Значення відомої функції" aria-valuetext={zapys(v)} />
-    <button type="button" data-krok="1" aria-label="Збільшити на 0,1">+0,1</button>
+    <button type="button" class="kn kn-zvychaina" data-krok="1" aria-label="Збільшити на 0,1">+0,1</button>
   </div>
   <div class="dtk-rakhunok" aria-live="polite">
     <b class="num" data-kvadrat>{o.kvadrat}</b>
@@ -76,57 +76,12 @@ const o = opysDvokh(f, v);
   .dtk :global(svg) {
     margin-inline: auto;
   }
-  .dtk-vybir {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: center;
-    gap: 0.5rem;
-    margin: 0 0 0.5rem;
-    padding: 0;
-    border: 0;
-  }
-  .dtk-vybir legend {
-    margin: 0 auto 0.35rem;
-    padding: 0;
-    font-weight: 600;
-  }
-  .dtk-vybir label {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.45rem;
-    min-height: 2.75rem;
-    margin: 0;
-    padding: 0.3rem 0.9rem;
-    border: 2px solid var(--ill-line);
-    border-radius: 0.6rem;
-    font-size: var(--sl-text-base);
-    font-weight: 700;
-    cursor: pointer;
-  }
-  .dtk-vybir label.sin {
-    color: var(--ill-2);
-  }
-  .dtk-vybir label.cos {
-    color: var(--ill-1);
-  }
-  .dtk-vybir label:has(input:checked) {
-    border-color: currentColor;
-  }
-  .dtk-vybir label:has(input:focus-visible) {
-    outline: 2px solid var(--ill-ink);
-    outline-offset: 2px;
-  }
-  .dtk-vybir input {
-    margin: 0;
-    accent-color: currentColor;
-  }
   .dtk-keruvannia {
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 0.6rem;
-    margin-top: 0.4rem;
+    gap: 0.5rem;
+    margin-top: 0.5rem;
   }
   .dtk-keruvannia input {
     flex: 0 1 18rem;
@@ -137,31 +92,19 @@ const o = opysDvokh(f, v);
     cursor: ew-resize;
   }
   .dtk-keruvannia button {
-    min-width: 3.4rem;
-    min-height: 2.75rem;
-    margin: 0;
-    padding: 0.3rem 0.5rem;
-    border: 2px solid var(--ill-line);
-    border-radius: 0.6rem;
-    background: transparent;
-    color: var(--ill-ink);
-    font: inherit;
-    font-weight: 700;
-    cursor: pointer;
-  }
-  .dtk-keruvannia button:hover {
-    border-color: var(--ill-4);
+    min-width: 3.5rem;
+    padding-inline: 0.5rem;
   }
   .dtk-rakhunok {
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 0.2rem;
+    gap: 0.25rem;
     /* Три рядки завжди: інакше сторінка стрибала б, коли точка лишається одна. */
     min-height: 6rem;
     margin-top: 0.5rem;
     font-size: var(--sl-text-base);
-    font-weight: 700;
+    font-weight: 600;
     text-align: center;
   }
   .dtk-rakhunok > * {
@@ -169,7 +112,7 @@ const o = opysDvokh(f, v);
   }
   @media print {
     .dtk-keruvannia,
-    .dtk-vybir {
+    .dtk-vybir.ill-vybir {
       display: none;
     }
   }

@@ -59,14 +59,14 @@ for (const s of strilky) {
       return `<tspan x="${f(x)}" y="${f(y)}">${r}</tspan>`;
     })
     .join('');
-  tilo += `<text text-anchor="${s.bik < 0 ? 'end' : 'start'}" font-size="12" font-weight="700" fill="var(--ill-${s.k})">${riadky}</text>`;
+  tilo += `<text text-anchor="${s.bik < 0 ? 'end' : 'start'}" font-size="12" font-weight="600" fill="var(--ill-${s.k})">${riadky}</text>`;
 }
 for (const [kliuch, v] of Object.entries(vuzly)) {
   const vybr = kliuch === vydilena;
   const pts = v.t.map(([x, y]) => `${f(v.c[0] + x)},${f(v.c[1] + y)}`).join(' ');
   tilo += `<polygon points="${pts}" fill="var(--ill-${vybr ? 3 : 1})" fill-opacity="${vybr ? 0.35 : 0.14}" stroke="var(--ill-${vybr ? 3 : 1})" stroke-width="2.5" stroke-linejoin="round"/>`;
   const niz = Math.max(...v.t.map(([, y]) => y));
-  tilo += `<text x="${v.c[0]}" y="${f(v.c[1] + niz + 17)}" text-anchor="middle" font-size="14" font-weight="700" fill="var(--ill-${vybr ? 3 : 'ink'})">${v.nazva}</text>`;
+  tilo += `<text x="${v.c[0]}" y="${f(v.c[1] + niz + 17)}" text-anchor="middle" font-size="14" font-weight="600" fill="var(--ill-${vybr ? 3 : 'ink'})">${v.nazva}</text>`;
 }
 const opys =
   'Родина паралелограма: прямокутник — паралелограм з прямим кутом; ромб — паралелограм з рівними сусідніми сторонами; квадрат — і прямокутник, і ромб.';

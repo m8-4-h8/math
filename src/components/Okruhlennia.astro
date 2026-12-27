@@ -58,13 +58,13 @@ const xN = xL + (Number(d.ts - nyzhnie) / Number(u)) * (xR - xL);
       {[xL, xR].map((x, i) => (
         <g>
           <line x1={x} y1="30" x2={x} y2="50" stroke="var(--ill-ink)" stroke-width="2.5" />
-          <text x={x} y="72" text-anchor="middle" font-size="14" font-weight="700" fill={(i === 1) === vhoru ? 'var(--ill-3)' : 'var(--ill-muted)'}>
+          <text x={x} y="72" text-anchor="middle" font-size="14" font-weight="600" fill={(i === 1) === vhoru ? 'var(--ill-3)' : 'var(--ill-muted)'}>
             {fmtR(i ? verkhnie : nyzhnie)}
           </text>
         </g>
       ))}
       <circle cx={xN} cy="40" r="6" fill="var(--ill-2)" />
-      <text x={xN} y="20" text-anchor="middle" font-size="14" font-weight="700" fill="var(--ill-2)">{zapys(d)}</text>
+      <text x={xN} y="20" text-anchor="middle" font-size="14" font-weight="600" fill="var(--ill-2)">{zapys(d)}</text>
     </svg>
   </div>
   <ol class="ill-steps">
@@ -84,7 +84,7 @@ const xN = xL + (Number(d.ts - nyzhnie) / Number(u)) * (xR - xL);
     margin: 0;
     text-align: center;
     font-size: 2rem;
-    font-weight: 800;
+    font-weight: 600;
     letter-spacing: 0.06em;
   }
   .ok-prob {

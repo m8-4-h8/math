@@ -1,47 +1,43 @@
 ---
-// «Мій клас» угорі головної: клас, який дитина обирала минулого разу, і тема, на якій зупинилась.
-// Новий відвідувач цього блоку не бачить. Записує це src/scripts/mistse.ts.
-import { papkyKlasiv, znachokKlasu } from '../../klasy.mjs';
+// Для того, хто вже був на сайті: кнопка до теми, на якій зупинився, і посилання на свій клас. Новий відвідувач цього
+// блоку не бачить. Свій клас у гірці цукерок ще й обведено ручкою (Klasy.astro). Записує це src/scripts/mistse.ts.
+import { papkyKlasiv } from '../../klasy.mjs';
 
 const baza = import.meta.env.BASE_URL.replace(/\/$/, '');
-const klasy = Object.fromEntries(
-  papkyKlasiv().map(({ papka, nomer }) => [
-    nomer,
-    { znachok: znachokKlasu(nomer), shliakh: `${baza}/${papka}/`, shapka: `var(--dt-h-${((nomer - 1) % 6) + 1})` },
-  ])
-);
+const klasy = Object.fromEntries(papkyKlasiv().map(({ papka, nomer }) => [nomer, `${baza}/${papka}/`]));
 ---
 
 <div class="mii not-content" id="mii-klas" hidden>
-  <a class="mii-klas">
-    <span class="mii-znachok" aria-hidden="true"></span>
-    <span>Мій клас: <b class="mii-nomer"></b></span>
+  <a class="kn kn-holovna mii-tema" hidden>
+    <span>Продовжити: <span class="mii-nazva"></span></span>
   </a>
-  <a class="mii-tema" hidden>
-    <span aria-hidden="true">▶</span>
-    <span>Продовжити: <b class="mii-nazva"></b></span>
-  </a>
+  <a class="kn kn-zvychaina mii-klas"><span><span class="mii-nomer"></span> клас: усі теми</span></a>
 </div>
 
 {/* Скрипт одразу в сторінці, а не окремим файлом: блок з'являється до першого малювання, і сторінка не стрибає. */}
 <script is:inline define:vars={{ klasy }}>
   try {
     const nomer = localStorage.getItem('math-klas');
-    const klas = klasy[nomer];
-    if (klas) {
+    const shliakh = klasy[nomer];
+    if (shliakh) {
       const blok = document.getElementById('mii-klas');
       const znaity = (k) => blok.querySelector(k);
-      blok.style.setProperty('--shapka', klas.shapka);
-      znaity('.mii-klas').href = klas.shliakh;
-      znaity('.mii-znachok').textContent = klas.znachok;
+      znaity('.mii-klas').href = shliakh;
       znaity('.mii-nomer').textContent = nomer;
       const tema = JSON.parse(localStorage.getItem('math-ostanni') || '{}')[nomer];
-      if (tema && String(tema.shliakh).startsWith(klas.shliakh)) {
+      if (tema && String(tema.shliakh).startsWith(shliakh)) {
         znaity('.mii-tema').href = tema.shliakh;
         znaity('.mii-nazva').textContent = tema.nazva;
         znaity('.mii-tema').hidden = false;
       }
       blok.hidden = false;
+      // Гірка цукерок у розмітці нижче, тож обводимо клас, щойно вона з'явиться.
+      const obvesty = () => {
+        const tsukerka = document.querySelector(`.klasy a[data-nomer="${nomer}"]`);
+        tsukerka?.toggleAttribute('data-mii', true);
+        return tsukerka;
+      };
+      if (!obvesty()) document.addEventListener('DOMContentLoaded', obvesty);
     }
   } catch {
     // Немає доступу до сховища — головна лишається звичайною.
@@ -53,38 +49,22 @@ const klasy = Object.fromEntries(
     display: flex;
     flex-wrap: wrap;
     gap: 0.75rem;
-    margin-bottom: 1.5rem;
+    margin-top: 1.75rem;
   }
   .mii[hidden],
   .mii a[hidden] {
     display: none;
   }
-  .mii a {
-    flex: 1 1 18rem;
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-    min-height: 4rem;
-    padding: 0.6rem 1.25rem;
-    border: 3px solid var(--shapka);
-    border-radius: calc(var(--dt-radius) * 1.2);
-    color: var(--sl-color-white);
-    font-size: 1.2rem;
-    font-weight: 700;
-    line-height: 1.25;
-    text-decoration: none;
+  .kn {
+    text-align: start;
   }
-  .mii b {
-    font-weight: 800;
-  }
-  .mii-klas {
-    background: var(--shapka);
-  }
-  .mii a.mii-klas {
-    color: #fff;
-  }
-  .mii-znachok {
-    font-size: 2rem;
-    line-height: 1;
+  @media (max-width: 50rem) {
+    .mii {
+      gap: 0.5rem;
+      margin-top: 1.25rem;
+    }
+    .kn {
+      width: 100%;
+    }
   }
 </style>

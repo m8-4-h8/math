@@ -1,8 +1,8 @@
 // Меню збоку: дитині показуємо лише теми її класу, а не всі дев'ять класів одразу.
 // Повне меню описане в astro.config.mjs; тут для кожної сторінки лишаємо з нього потрібне:
-//   🏠 Головна, 🧩 Задача дня, 🎮 Тренажер … → свій клас і його розділи → «📚 Інші класи» → «Як намалювати задачу», «Поради».
+//   Головна, Задача дня, Тренажер … → свій клас і його розділи → «Інші класи» → «Як намалювати задачу», «Поради».
 import { defineRouteMiddleware, type StarlightRouteData } from '@astrojs/starlight/route-data';
-import { znachokKlasu } from './klasy.mjs';
+import { ikonkaUrl, type NazvaIkonky } from './ikonky';
 
 type Punkt = StarlightRouteData['sidebar'][number];
 type Posylannia = Extract<Punkt, { type: 'link' }>;
@@ -10,14 +10,28 @@ type Hrupa = Extract<Punkt, { type: 'group' }>;
 
 const baza = import.meta.env.BASE_URL.replace(/\/$/, '');
 
-const posylannia = (label: string, shliakh: string): Posylannia => ({
+const posylannia = (label: string, shliakh: string, attrs: Posylannia['attrs'] = {}): Posylannia => ({
   type: 'link',
   label,
   href: `${baza}${shliakh}`,
   isCurrent: false,
   badge: undefined,
-  attrs: {},
+  attrs,
 });
+
+/** Іконки сторінок, спільних для всіх класів. Контур малює src/styles/ikonky.css. */
+const IKONKY_PUNKTIV: Record<string, NazvaIkonky> = {
+  '/': 'dim',
+  '/zadacha-dnia/': 'holovolomka',
+  '/trenazher/': 'hantel',
+  '/prohalyny/': 'lupa',
+  '/zahadky/': 'zapytannia',
+};
+
+const zIkonkoiu = (p: Posylannia): Posylannia => {
+  const nazva = IKONKY_PUNKTIV[p.href.slice(baza.length)];
+  return nazva ? { ...p, attrs: { ...p.attrs, 'data-ik': '', style: `--ik: ${ikonkaUrl(nazva)}` } } : p;
+};
 
 const persha = (p: Punkt): Posylannia | undefined => (p.type === 'link' ? p : p.entries.map(persha).find(Boolean));
 
@@ -43,16 +57,15 @@ export const onRequest = defineRouteMiddleware(({ locals }) => {
 
   const inshi = [...klasy.keys()].filter((n) => n !== mii);
   storinka.sidebar = [
-    posylannia('🏠 Головна', '/'),
-    ...okremi,
-    ...(mii ? [posylannia(`${znachokKlasu(mii)} ${mii} клас: усі теми`, `/${mii}-klas/`), ...(klasy.get(mii)?.entries ?? [])] : []),
+    ...[posylannia('Головна', '/'), ...okremi].map(zIkonkoiu),
+    ...(mii ? [posylannia(`${mii} клас: усі теми`, `/${mii}-klas/`, { 'data-mii-klas': mii }), ...(klasy.get(mii)?.entries ?? [])] : []),
     {
       type: 'group',
-      label: mii ? '📚 Інші класи' : '📚 Класи',
+      label: mii ? 'Інші класи' : 'Класи',
       // На сторінках поза класами й розділами (тренажер) класи видно одразу.
       collapsed: Boolean(mii) || storinka.id.includes('/'),
       badge: undefined,
-      entries: inshi.map((n) => posylannia(`${znachokKlasu(n)} ${n} клас`, `/${n}-klas/`)),
+      entries: inshi.map((n) => posylannia(`${n} клас`, `/${n}-klas/`, { 'data-inshyi': n })),
     },
     ...hrupy,
   ];

@@ -15,7 +15,7 @@ export function hodynnyk(hodyny: number, khvylyny: number) {
   }).join('');
   const chysla = Array.from({ length: 12 }, (_, i) => {
     const [x, y] = t((i + 1) * 30, R - 19);
-    return `<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="700" fill="var(--ill-ink)">${i + 1}</text>`;
+    return `<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="600" fill="var(--ill-ink)">${i + 1}</text>`;
   }).join('');
   const [hx, hy] = t(((hodyny % 12) + khvylyny / 60) * 30, R * 0.45);
   const [mx, my] = t(khvylyny * 6, R * 0.68);

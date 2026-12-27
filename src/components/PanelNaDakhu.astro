@@ -19,7 +19,7 @@ const o = opysPaneli(a, b, f);
 ---
 
 <figure class="ill not-content pnd" data-pnd>
-  <fieldset class="pnd-vybir">
+  <fieldset class="ill-vybir">
     <legend>Що рахуємо для верхнього краю?</legend>
     {
       (['sin', 'cos'] as const).map((x) => (
@@ -87,52 +87,12 @@ const o = opysPaneli(a, b, f);
     height: auto;
     margin-inline: auto;
   }
-  .pnd-vybir {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 0.5rem;
-    margin: 0 0 0.6rem;
-    padding: 0;
-    border: 0;
-  }
-  .pnd-vybir legend {
-    margin: 0 auto 0.35rem;
-    padding: 0;
-    font-weight: 600;
-  }
-  .pnd-vybir label {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.4rem;
-    min-height: 2.75rem;
-    margin: 0;
-    padding: 0.3rem 0.7rem;
-    border: 2px solid var(--ill-line);
-    border-radius: 0.6rem;
-    font-size: var(--sl-text-base);
-    font-weight: 700;
-    white-space: nowrap;
-    cursor: pointer;
-  }
-  .pnd-vybir label:has(input:checked) {
-    border-color: var(--ill-4);
-    color: var(--ill-4);
-  }
-  .pnd-vybir label:has(input:focus-visible) {
-    outline: 2px solid var(--ill-ink);
-    outline-offset: 2px;
-  }
-  .pnd-vybir input {
-    margin: 0;
-    accent-color: var(--ill-4);
-  }
   .pnd-kuty {
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
-    gap: 0.3rem 1.6rem;
-    margin-top: 0.4rem;
+    gap: 0.25rem 1.5rem;
+    margin-top: 0.5rem;
   }
   .pnd-kuty label {
     display: grid;
@@ -155,8 +115,8 @@ const o = opysPaneli(a, b, f);
   .pnd-opys {
     display: grid;
     justify-items: center;
-    gap: 0.1rem;
-    margin-top: 0.2rem;
+    gap: 0.125rem;
+    margin-top: 0.25rem;
     text-align: center;
     line-height: 1.5;
   }

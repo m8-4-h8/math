@@ -1,95 +1,253 @@
 ---
-// Плитки класів на головній: усі класи видно одразу, без гортання. Теми — на сторінці класу
-// (src/pages/[klas].astro). Нова папка `<N>-klas` у src/content/docs з'являється тут сама.
-import { papkyKlasiv, znachokKlasu } from '../../klasy.mjs';
+// Вибір класу на головній: гірка цукерок на зошитовому аркуші. Кожна цукерка — клас, рядки складаються в суму
+// (1 + 2 + 3 + 4 = 10), записану знизу ручкою. Теми — на сторінці класу (src/pages/[klas].astro).
+// Нова папка `<N>-klas` у src/content/docs з'являється тут сама: гірка й сума перераховуються (src/tsukerky.ts).
+import { Image, Picture } from 'astro:assets';
+import { papkyKlasiv } from '../../klasy.mjs';
+import { hirka, riadkyHirky } from '../../tsukerky';
+import olivets from '../../assets/holovna/olivets.webp';
+import sova from '../../assets/holovna/sova.webp';
 
 const baza = import.meta.env.BASE_URL.replace(/\/$/, '');
 const klasy = papkyKlasiv();
+const tsukerky = hirka(klasy.length);
+const riadky = riadkyHirky(klasy.length);
+const shyryna = Math.max(...riadky);
+
+// Почерк ручкою: одна лінія на цифру, кожна цифра у своїй клітинці, як у першому класі.
+const POCHERK: Record<string, string> = {
+  0: 'M5.2 1.2C1.6 1.5.9 14.6 4.5 15c4 .4 4.4-13.6.7-13.8Z',
+  1: 'M2.6 5.2 6.4 1.2 4.6 15',
+  2: 'M2 4.6C2.6 1.4 8 .7 8 4.3c0 3.2-5.4 6.6-6.5 10.3 2-1.4 4.4 1 7-.6',
+  3: 'M2 2.9C3.5.7 8 .9 7.6 4.1 7.3 6.4 5 7 4 7c2.5-.1 4.4 1.6 3.8 4.4-.6 3.4-5 4.2-6.6 1.6',
+  4: 'M5.4 1.2C4.5 5 3 8 1.6 9.9l7-.2M7.4 6.2 6 15',
+  5: 'M7.8 1.3l-4.2.2-.8 5.6c2.2-1.5 5.6 0 5 3.6-.6 3.9-5 5-6.6 2.5',
+  6: 'M7.2 1.5C3.5 3.6 1.2 8 1.6 11.7c.4 4.1 6 4 6.2-.1.2-3.6-4.4-3.9-6-.5',
+  7: 'M1.8 2.2l6.4-.7C6.4 5.6 4.6 10 4 15M3 8.2l4.4-.4',
+  8: 'M7.4 3.5C6.4.4 2 1.1 2.4 4.3c.4 2.8 5.4 4.2 5.4 7.4 0 3.8-6 3.9-6.2.3C1.4 8.7 7.6 7.1 7.4 3.5Z',
+  9: 'M7.8 4.7C7 .6 2 1.1 2 5.1c0 3.8 5.2 3.6 5.8-.4 0 4.4-.8 7.9-3.8 10.4',
+  '+': 'M5 5v7.2M1.4 8.7l7.2-.2',
+  '=': 'M1.5 6.9l7-.2M1.7 10.6l7-.3',
+};
+const suma = [...`${riadky.join('+')}=${klasy.length}`];
+const KUTY = [-5, 4, -4, 5, -3, 4, 3, -5, 2, -4, 5, -2];
 ---
 
-<ul class="klasy not-content" id="klasy">
-  {
-    klasy.map(({ papka, nomer }) => (
-      <li>
-        <a href={`${baza}/${papka}/`} style={`--shapka: var(--dt-h-${((nomer - 1) % 6) + 1})`}>
-          <span class="klas-znachok" aria-hidden="true">
-            {znachokKlasu(nomer)}
-          </span>
-          <span class="klas-nazva">
-            <b>{nomer}</b> клас
-          </span>
-        </a>
-      </li>
-    ))
-  }
-</ul>
+<section class="klasy arkush not-content" aria-labelledby="klasy" style={`--riadkiv: ${riadky.length}`}>
+  <h2 id="klasy">Обери клас</h2>
+  <Image class="sova" src={sova} alt="" width={440} quality={82} loading="eager" />
+  <ul class="hirka" style={`--stovptsiv: ${shyryna * 2}`}>
+    {
+      tsukerky.map((t) => {
+        const { papka, nomer } = klasy[t.i];
+        const vid = shyryna - t.uRiadku + 1 + t.mistse * 2;
+        return (
+          <li style={`grid-area: ${t.riadok + 1} / ${vid} / auto / span 2; --kut: ${KUTY[t.i % KUTY.length]}deg; --cherha: ${t.riadok}`}>
+            <a href={`${baza}/${papka}/`} data-nomer={nomer} aria-label={`${nomer} клас`}>
+              <Picture src={t.kartynka} formats={['avif', 'webp']} alt="" width={450} loading="eager" />
+              <span class="nomer">{nomer}</span>
+              <svg class="obvedeno" viewBox="0 0 160 92" aria-hidden="true">
+                <path d="M22 60C4 30 40 6 84 7c44 1 72 18 68 44-4 25-42 36-82 34C36 83 8 70 12 44 15 24 46 9 96 12" />
+              </svg>
+            </a>
+          </li>
+        );
+      })
+    }
+  </ul>
+  <svg class="suma" viewBox={`0 0 ${(suma.length + 2) * 12} 16`} style={`--znakiv: ${suma.length + 2}`} aria-hidden="true">
+    {suma.map((z, i) => <path d={POCHERK[z]} transform={`translate(${i * 12 + 1} 0)`} />)}
+    <path class="halochka" d="M1 9.5 5 14 15 1" transform={`translate(${suma.length * 12 + 4} 0)`} />
+  </svg>
+  <Image class="olivets" src={olivets} alt="" width={560} quality={80} loading="eager" />
+</section>
 
 <script>
   // Колишні адреси /#klas-5 (список тем класу був на головній) ведуть на сторінку класу.
   const staryi = location.hash.match(/^#klas-(\d+)$/)?.[1];
-  const klas = document.querySelector<HTMLAnchorElement>(`#klasy a[href$="/${staryi}-klas/"]`);
+  const klas = document.querySelector<HTMLAnchorElement>(`.klasy a[href$="/${staryi}-klas/"]`);
   if (klas) location.replace(klas.href);
 </script>
 
 <style>
   .klasy {
+    --kl: 1.5rem;
+    position: relative;
+    padding: 1.5rem 1.5rem 1.25rem;
+    container-type: inline-size;
+  }
+  h2 {
+    position: absolute;
+    top: 1.5rem;
+    left: 1.5rem;
+    margin: 0;
+    color: var(--sl-color-white);
+    font-size: 1.25rem;
+    font-weight: 600;
+    line-height: 1.5rem;
+    scroll-margin-top: 12rem;
+  }
+
+  .hirka {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
-    gap: 1rem;
-    margin: 1rem 0 2rem;
+    grid-template-columns: repeat(var(--stovptsiv), 1fr);
+    margin: 0;
     padding: 0;
     list-style: none;
   }
-  .klasy li {
+  li {
     margin: 0;
+    animation: liahaie 0.45s var(--dt-krutist) backwards;
+    animation-delay: calc(var(--cherha) * 60ms);
   }
-  .klasy a {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 0.35rem;
-    padding: 1rem 0.5rem;
-    border-radius: calc(var(--dt-radius) * 1.2);
-    background: linear-gradient(135deg, var(--shapka), color-mix(in srgb, var(--shapka) 82%, #fff));
-    box-shadow: 0 5px 0 color-mix(in srgb, var(--shapka) 45%, transparent);
-    color: #fff;
+  @keyframes liahaie {
+    from {
+      opacity: 0;
+      transform: translateY(-10px);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    li {
+      animation: none;
+    }
+  }
+  a {
+    position: relative;
+    display: grid;
+    place-items: center;
+    /* Рядок нижчий за саму цукерку: гірка лежить щільно. */
+    aspect-ratio: 150 / 79;
+    border-radius: 40%;
+    color: #221d38;
     text-decoration: none;
-    transition: transform 0.15s ease;
+    transition: transform 0.12s var(--dt-krutist);
   }
-  .klasy a:hover,
-  .klasy a:focus-visible {
-    transform: translateY(-3px);
+  a:active {
+    transform: scale(0.97);
   }
-  .klas-znachok {
-    font-size: 2.6rem;
-    line-height: 1.1;
+  a:focus-visible {
+    outline: 2px solid var(--sl-color-accent);
+    outline-offset: 0;
   }
-  .klas-nazva {
-    font-size: 1.15rem;
-    font-weight: 800;
+  /* Картинка ширша за місце в рядку: у неї поле під тінь. */
+  a :global(picture) {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 120%;
+    transform: translate(-50%, -50%) rotate(var(--kut));
+    pointer-events: none;
+  }
+  a :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .nomer {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 24.5%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    font-size: clamp(1rem, 4.4cqw, 1.5rem);
+    font-weight: 600;
     line-height: 1;
+    transition:
+      color 0.15s var(--dt-krutist),
+      background-color 0.15s var(--dt-krutist);
   }
-  .klas-nazva b {
-    font-size: 1.9rem;
-    font-weight: 800;
+  @media (hover: hover) {
+    a:hover .nomer {
+      background-color: #221d38;
+      color: #fff;
+    }
   }
-  /* Телефон: три класи в ряд, тож дев'ять класів поміщаються на одному екрані. */
-  @media (max-width: 36rem) {
+
+  /* Клас, який дитина обрала минулого разу, обведено ручкою (позначку ставить MiiKlas.astro). */
+  .obvedeno {
+    position: absolute;
+    inset: -9% -3% auto;
+    width: 106%;
+    overflow: visible;
+    fill: none;
+    stroke: var(--sl-color-accent);
+    stroke-width: 2.5;
+    stroke-linecap: round;
+    pointer-events: none;
+    visibility: hidden;
+  }
+  a[data-mii] .obvedeno {
+    visibility: visible;
+  }
+
+  .suma {
+    display: block;
+    /* Кожен знак — одна клітинка аркуша. */
+    width: calc(var(--znakiv) * var(--kl) * 0.75);
+    height: auto;
+    margin-top: 1.25rem;
+    fill: none;
+    stroke: var(--sl-color-accent);
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .halochka {
+    stroke: var(--dt-err);
+    stroke-width: 1.8;
+  }
+
+  /* Сова й олівець ростуть разом з аркушем, щоб ніколи не лягати на цукерки. */
+  .sova {
+    position: absolute;
+    top: max(-2.75rem, -8cqw);
+    right: max(-2.25rem, -6.5cqw);
+    width: min(13.25rem, 38.5cqw);
+    height: auto;
+    pointer-events: none;
+  }
+  /* За край аркуша олівець виступає лише настільки, скільки там поля до краю екрана (67.5rem — ширина сторінки). */
+  .olivets {
+    position: absolute;
+    right: clamp(-3.5rem, (67.5rem - 100vw) / 2, -1rem);
+    bottom: max(-4.25rem, -12.5cqw);
+    width: min(16rem, 46.5cqw);
+    height: auto;
+    pointer-events: none;
+  }
+
+  @media (max-width: 56rem) {
     .klasy {
-      grid-template-columns: repeat(3, 1fr);
-      gap: 0.75rem 0.6rem;
+      --kl: 1.25rem;
+      padding: 1rem 0.5rem 1rem;
     }
-    .klasy a {
-      padding: 0.7rem 0.25rem;
+    h2 {
+      top: 1rem;
+      left: 1rem;
+      font-size: 1.125rem;
     }
-    .klas-znachok {
-      font-size: 2rem;
+    .suma {
+      margin: 0.75rem 0 0 0.5rem;
     }
-    .klas-nazva {
-      font-size: 1rem;
+    /* Вузький телефон: напис не дістає до першої цукерки. */
+    .sova {
+      top: -1.5rem;
+      right: -0.75rem;
+      width: min(33cqw, 11rem);
     }
-    .klas-nazva b {
-      font-size: 1.6rem;
+    .olivets {
+      width: min(13rem, 46.5cqw);
+    }
+    /* Найвужчі телефони: напис не лізе на цукерку, а олівець — на галочку. */
+    @container (max-width: 19rem) {
+      h2 {
+        left: 0.75rem;
+        font-size: 0.9375rem;
+      }
+      .olivets {
+        width: 7rem;
+      }
     }
   }
 </style>

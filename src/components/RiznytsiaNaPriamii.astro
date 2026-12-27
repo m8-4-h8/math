@@ -68,7 +68,7 @@ const duha = `M ${xb} ${yL - 7} Q ${(xa + xb) / 2} ${yL - 58} ${xa} ${yL - 7}`;
           <g>
             <line x1={X(v)} y1={yL - (v === 0 ? 8 : 4)} x2={X(v)} y2={yL + (v === 0 ? 8 : 4)} stroke="var(--ill-ink)" stroke-width={v === 0 ? 2.5 : 1.2} />
             {v === 0 && (
-              <text x={X(v)} y={yL + 42} text-anchor="middle" font-size="12" font-weight="700" fill="var(--ill-muted)">
+              <text x={X(v)} y={yL + 42} text-anchor="middle" font-size="12" font-weight="600" fill="var(--ill-muted)">
                 0
               </text>
             )}
@@ -80,7 +80,7 @@ const duha = `M ${xb} ${yL - 7} Q ${(xa + xb) / 2} ${yL - 58} ${xa} ${yL - 7}`;
           <g>
             <path d={duha} fill="none" stroke={kolir} stroke-width="2.5" />
             <path d={`M ${xa} ${yL - 7} l ${r > 0 ? -10 : 10} -6 l ${r > 0 ? 2 : -2} 10 z`} fill={kolir} />
-            <text x={(xa + xb) / 2} y={yL - 40} text-anchor="middle" font-size="13" font-weight="700" fill={kolir}>
+            <text x={(xa + xb) / 2} y={yL - 40} text-anchor="middle" font-size="13" font-weight="600" fill={kolir}>
               {nazvy ? `${A} − ${B} = ${fmt(r)}` : `${r > 0 ? '+' : '−'}${fmt(Math.abs(r))}`}
             </text>
           </g>
@@ -88,7 +88,7 @@ const duha = `M ${xb} ${yL - 7} Q ${(xa + xb) / 2} ${yL - 58} ${xa} ${yL - 7}`;
       }
       <circle cx={xb} cy={yL} r="5.5" fill="var(--ill-1)" />
       <circle cx={xa} cy={yL} r="5.5" fill="var(--ill-2)" />
-      <g font-size="13" font-weight="700">
+      <g font-size="13" font-weight="600">
         <text x={xa} y={yL + 24} text-anchor={yakir(xa, xb)} fill="var(--ill-2)">{pidpysTochky(A, a)}</text>
         <text x={xb} y={yL + 24} text-anchor={yakir(xb, xa)} fill="var(--ill-1)">{pidpysTochky(B, b)}</text>
       </g>

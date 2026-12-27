@@ -1,44 +1,48 @@
 ---
-// Заголовок сторінки + кнопка «назад» над ним: з теми — до списку тем свого класу, з класу — до всіх класів.
-// Під заголовком теми — де вона в підручниках (поле `paragraf`): «📖 Істер § 4 · Мерзляк п. 9»
-// і кнопки-переходи до пояснення, прикладу, завдань і тренажера: сторінка теми довга.
+// Заголовок сторінки + посилання «назад» над ним: з теми — до списку тем свого класу, з класу — до всіх класів.
+// Поруч із назвою теми — її знак на клаптику зошита (поле `znak`), поруч із назвою класу — його цукерка з головної.
+// Під заголовком теми — де вона в підручниках (поле `paragraf`): «Істер § 4 · Мерзляк п. 9»
+// і переходи до пояснення, прикладу, завдань і тренажера: сторінка теми довга.
 import Default from '@astrojs/starlight/components/PageTitle.astro';
-import { znachokKlasu } from '../../klasy.mjs';
 import { SHPARHALKA } from '../../temy';
+import Ikona from '../Ikona.astro';
+import Klityna from '../Klityna.astro';
+import TsukerkaKlasu from '../TsukerkaKlasu.astro';
 
 const { id, entry, headings } = Astro.locals.starlightRoute;
-const { paragraf, title, ikonka } = entry.data;
+const { paragraf, title, znak } = entry.data;
 const baza = import.meta.env.BASE_URL.replace(/\/$/, '');
 const [papka, slug] = id.split('/');
 /** Скільки букв у найдовшому слові заголовка: від цього залежить розмір букв на телефоні (`h1#_top` у dytiacha-tema.css). */
 const naidovshe = Math.max(...title.split(/[\s-]+/).map((s) => s.length));
 const nomer = /^\d+-klas$/.test(papka) ? parseInt(papka, 10) : null;
+const storinkaKlasu = Boolean(nomer && !slug);
 
 // Розділи, що не є класами, — їхні сторінки зі списком лежать у src/pages.
 const ROZDILY: Record<string, string> = {
-  porady: '💡 Усі поради',
-  'vizualizatsiia-zadach': '✏️ Усі малюнки до задач',
+  porady: 'Усі поради',
+  'vizualizatsiia-zadach': 'Усі малюнки до задач',
 };
 
 let nazad: { tekst: string; shliakh: string } | undefined;
 // Плитки шпаргалки серед тем немає — вона має окрему кнопку вгорі сторінки класу.
 const yakir = slug === SHPARHALKA ? '' : `#${slug}`;
-if (slug && nomer) nazad = { tekst: `${znachokKlasu(nomer)} ${nomer} клас: усі теми`, shliakh: `/${papka}/${yakir}` };
+if (slug && nomer) nazad = { tekst: `${nomer} клас: усі теми`, shliakh: `/${papka}/${yakir}` };
 else if (slug && ROZDILY[papka]) nazad = { tekst: ROZDILY[papka], shliakh: `/${papka}/#${slug}` };
 else if (nomer) nazad = { tekst: 'Усі класи', shliakh: '/#klasy' };
-else if (!slug && id !== '404') nazad = { tekst: '🏠 Головна', shliakh: '/' };
+else if (!slug && id !== '404') nazad = { tekst: 'Головна', shliakh: '/' };
 
-// Кнопки-переходи шукаємо за заголовками другого рівня; якщо такого розділу в темі немає, немає й кнопки.
+// Переходи шукаємо за заголовками другого рівня; якщо такого розділу в темі немає, немає й переходу.
 const h2 = headings.filter((h) => h.depth === 2);
 const z = (pochatok: string) => h2.find((h) => h.text.startsWith(pochatok));
 const perekhody =
   nomer && slug && z('Перевір себе')
     ? [
         // Пояснення — перший розділ після розминки «Пригадай» (зазвичай «Що це таке»).
-        { znachok: '💡', tekst: 'Пояснення', h: h2[h2.findIndex((h) => h.text === 'Пригадай') + 1] },
-        { znachok: '✏️', tekst: 'Приклад', h: z('Приклад') },
-        { znachok: '⭐', tekst: 'Завдання', h: z('Перевір себе') },
-        { znachok: '🎮', tekst: 'Тренажер', h: z('Потренуйся') },
+        { tekst: 'Пояснення', h: h2[h2.findIndex((h) => h.text === 'Пригадай') + 1] },
+        { tekst: 'Приклад', h: z('Приклад') },
+        { tekst: 'Завдання', h: z('Перевір себе') },
+        { tekst: 'Тренажер', h: z('Потренуйся') },
       ].filter((p, i, usi) => p.h && usi.findIndex((x) => x.h === p.h) === i)
     : [];
 ---
@@ -46,28 +50,21 @@ const perekhody =
 {
   nazad && (
     <a class="nazad" href={`${baza}${nazad.shliakh}`}>
-      <span aria-hidden="true">←</span> {nazad.tekst}
+      <Ikona nazva="nazad" />
+      {nazad.tekst}
     </a>
   )
 }
-{
-  nomer && !slug ? (
-    <div class="zaholovok-klasu" style={`--naidovshe: ${naidovshe}`}>
-      <span class="zaholovok-znachok" aria-hidden="true">
-        {znachokKlasu(nomer)}
-      </span>
-      <Default />
-    </div>
-  ) : (
-    <div style={`--naidovshe: ${naidovshe}`}>
-      <Default />
-    </div>
-  )
-}
+<div class:list={['zaholovok', { 'zi-znakom': znak && !storinkaKlasu }]} style={`--naidovshe: ${naidovshe}`}>
+  {storinkaKlasu && <TsukerkaKlasu nomer={nomer!} />}
+  {znak && !storinkaKlasu && <Klityna znak={znak} velyka />}
+  <Default />
+</div>
 {
   paragraf && (
     <p class="paragraf">
-      <span aria-hidden="true">📖</span> {paragraf}
+      <Ikona nazva="knyha" />
+      {paragraf}
     </p>
   )
 }
@@ -75,14 +72,12 @@ const perekhody =
   perekhody.length > 1 && (
     <nav class="perekhody" aria-label="Перейти до частини теми">
       {perekhody.map((p) => (
-        <a href={`#${p.h?.slug}`}>
-          <span aria-hidden="true">{p.znachok}</span> {p.tekst}
-        </a>
+        <a href={`#${p.h?.slug}`}>{p.tekst}</a>
       ))}
     </nav>
   )
 }
-{nomer && slug && slug !== SHPARHALKA && <span id="tsia-tema" hidden data-klas={nomer} data-nazva={title} data-ikonka={ikonka} />}
+{nomer && slug && slug !== SHPARHALKA && <span id="tsia-tema" hidden data-klas={nomer} data-nazva={title} />}
 
 <script>
   // Запам'ятовуємо відкриту тему, щоб головна й сторінка класу могли запропонувати «Продовжити».
@@ -93,7 +88,6 @@ const perekhody =
     zapamiatatyTemu(tema.klas, {
       shliakh: location.pathname.replace(/\/?$/, '/'),
       nazva: tema.nazva || '',
-      ikonka: tema.ikonka || '📘',
     });
   }
 </script>
@@ -102,90 +96,96 @@ const perekhody =
   .nazad {
     display: inline-flex;
     align-items: center;
-    gap: 0.35rem;
-    margin-top: 0.5rem;
-    padding: 0.45rem 0.9rem;
-    border-radius: 999px;
-    background: var(--sl-color-accent-low);
-    color: var(--sl-color-text-accent);
-    font-weight: 800;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    color: var(--sl-color-gray-2);
+    font-weight: 500;
+    line-height: 1.5rem;
     text-decoration: none;
   }
   .nazad:hover {
-    background: color-mix(in srgb, var(--sl-color-accent) 22%, transparent);
+    color: var(--sl-color-white);
   }
-  .zaholovok-klasu {
+  .zaholovok {
     display: flex;
     align-items: center;
-    gap: 0.75rem;
-    margin-top: 1rem;
+    gap: 1rem;
+    margin-top: 0.75rem;
   }
-  .zaholovok-klasu :global(h1) {
+  .zaholovok :global(h1) {
+    min-width: 0;
     margin-top: 0;
   }
-  .zaholovok-znachok {
-    font-size: 2.75rem;
-    line-height: 1;
-  }
   .paragraf {
-    margin: 0.35rem 0 0;
+    display: flex;
+    gap: 0.5rem;
+    margin: 0.75rem 0 0;
     color: var(--sl-color-gray-3);
-    font-size: var(--sl-text-sm);
-    font-weight: 700;
+    font-size: 0.9375rem;
+    line-height: 1.5rem;
+  }
+  .paragraf :global(.ik) {
+    margin-top: 0.25rem;
   }
 
+  /* Одна смужка з чотирьох частин, а не чотири кнопки: це зміст сторінки, а не вибір. */
   .perekhody {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
-    margin-top: 1rem;
+    display: inline-flex;
+    margin-top: 1.25rem;
+    overflow: hidden;
+    border: 1px solid var(--dt-line-2);
+    border-radius: var(--dt-r);
+    background: var(--dt-card);
   }
   .perekhody a {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.4rem;
+    display: grid;
+    place-items: center;
     min-height: 2.75rem;
-    padding: 0.35rem 1rem;
-    border: 2px solid var(--dt-card-border);
-    border-radius: 1rem;
-    background: var(--dt-card);
-    color: var(--sl-color-white);
-    font-weight: 800;
-    line-height: 1.2;
+    padding: 0.25rem 1.25rem;
+    color: var(--sl-color-gray-2);
+    font-weight: 500;
+    line-height: 1.25rem;
     text-decoration: none;
   }
-  .perekhody a:hover {
-    border-color: var(--sl-color-accent);
+  .perekhody a + a {
+    border-inline-start: 1px solid var(--dt-line);
   }
-  /* На телефоні — в один ряд: значок над словом, як у застосунках. */
+  .perekhody a:hover {
+    background: var(--dt-raised);
+    color: var(--sl-color-white);
+  }
+  .perekhody a:focus-visible {
+    outline-offset: -2px;
+  }
+
+  @media (max-width: 50rem) {
+    /* Знак теми — в одному рядку з «назад»: заголовок має всю ширину екрана. */
+    .zi-znakom {
+      position: relative;
+      margin-top: 0.5rem;
+    }
+    .zi-znakom > :global(.klityna) {
+      --bik: 2.75rem;
+      position: absolute;
+      right: 0;
+      bottom: calc(100% + 0.5rem);
+    }
+  }
   @media (max-width: 36rem) {
     .perekhody {
       display: grid;
-      grid-auto-flow: column;
       grid-auto-columns: 1fr;
-      gap: 0.4rem;
+      grid-auto-flow: column;
     }
     .perekhody a {
-      flex-direction: column;
-      justify-content: center;
-      gap: 0.1rem;
-      padding: 0.45rem 0.15rem;
-      font-size: 0.8rem;
-    }
-    .perekhody a span {
-      font-size: 1.35rem;
+      padding-inline: 0.125rem;
+      font-size: 0.9375rem;
     }
   }
-  /* Зовсім вузький екран: по дві кнопки в ряд, інакше слова не влазять. */
+  /* Зовсім вузький екран: інакше слова не влазять. */
   @media (max-width: 22rem) {
-    .perekhody {
-      grid-auto-flow: row;
-      grid-template-columns: 1fr 1fr;
-    }
     .perekhody a {
-      flex-direction: row;
-      gap: 0.4rem;
-      font-size: 0.95rem;
+      font-size: 0.8125rem;
     }
   }
 </style>

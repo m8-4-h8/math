@@ -1,6 +1,6 @@
 ---
 title: Прості і складені числа
-ikonka: 💎
+znak: '2\,3\,5'
 description: Які числа прості, а які складені, і як розкласти число на прості множники стовпчиком.
 rozdil: Додаткові теми
 paragraf: "Поза підручником · Істер § 29–30"
@@ -9,6 +9,7 @@ sidebar:
 ---
 
 import Pravylo from '../../../components/Pravylo.astro';
+import Kvadratyky from '../../../components/Kvadratyky.astro';
 import RozkladNaProsti from '../../../components/RozkladNaProsti.astro';
 import Zavdannia from '../../../components/Zavdannia.astro';
 import Trenazher from '../../../components/Trenazher.astro';
@@ -44,9 +45,9 @@ import Trenazher from '../../../components/Trenazher.astro';
 
 **Тепер — малюнок.**
 
-🟦🟦🟦🟦🟦🟦🟦 — $7 = 1 \cdot 7$, інакше не складеш.
+<Kvadratyky skladeni={[[1, 7]]} pidpys="7 = 1 · 7, інакше не складеш" />
 
-🟩🟩🟩🟩<br />🟩🟩🟩🟩<br />🟩🟩🟩🟩 — $12 = 3 \cdot 4$, а ще можна $2 \cdot 6$.
+<Kvadratyky skladeni={[[3, 4], [2, 6]]} kolir={3} pidpys="12 = 3 · 4, а ще можна 2 · 6" />
 
 **І лише тепер — правило** — у рамці вгорі. Прості числа до $50$ варто знати напам'ять:
 
@@ -103,7 +104,7 @@ $2, 3, 5, 7, \dots$ Як помітити: перевір кожен множн�
 
 ## Перевір себе
 
-Натисни на відповідь або впиши. За кожну правильну відповідь — зірочка ⭐
+Натисни на відповідь або впиши. За кожну правильну відповідь — зірочка.
 
 <Zavdannia vidpovid="просте" varianty={['просте', 'складене', 'ні те, ні те']}>
   Яке число $29$?

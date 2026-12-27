@@ -33,7 +33,7 @@ const vDuzhka = (x: number, a1: number, a2: number) => {
   const m = (a1 + a2) / 2;
   return `M ${x} ${a1} Q ${x + 8} ${a1} ${x + 8} ${a1 + 8} V ${m - 8} Q ${x + 8} ${m} ${x + 16} ${m} Q ${x + 8} ${m} ${x + 8} ${m + 8} V ${a2 - 8} Q ${x + 8} ${a2} ${x} ${a2}`;
 };
-const textProps = { 'text-anchor': 'middle', 'dominant-baseline': 'central', 'font-size': '14', 'font-weight': '700', fill: 'var(--ill-ink)' };
+const textProps = { 'text-anchor': 'middle', 'dominant-baseline': 'central', 'font-size': '14', 'font-weight': '600', fill: 'var(--ill-ink)' };
 ---
 
 <figure class="ill not-content">
@@ -83,11 +83,11 @@ const textProps = { 'text-anchor': 'middle', 'dominant-baseline': 'central', 'fo
       }
       {
         shukaty === 'druhe' ? (
-          <text x={xMax + 12} y={y2 + bh / 2} dominant-baseline="central" font-size="16" font-weight="700" fill="var(--ill-ink)">?</text>
+          <text x={xMax + 12} y={y2 + bh / 2} dominant-baseline="central" font-size="16" font-weight="600" fill="var(--ill-ink)">?</text>
         ) : (
           <>
             <path d={vDuzhka(xMax + 8, y1, y2 + bh)} fill="none" stroke="var(--ill-line)" stroke-width="1.5" />
-            <text x={xMax + 30} y={(y1 + y2 + bh) / 2} dominant-baseline="central" font-size="16" font-weight="700" fill="var(--ill-ink)">?</text>
+            <text x={xMax + 30} y={(y1 + y2 + bh) / 2} dominant-baseline="central" font-size="16" font-weight="600" fill="var(--ill-ink)">?</text>
           </>
         )
       }

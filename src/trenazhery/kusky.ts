@@ -177,13 +177,13 @@ export function hrafikKuskiv(v: Vikno, o: HrafikKuskivOpts) {
     if (t.punktyr === 'x' || t.punktyr === 'oby') s += `<line x1="${r1(px)}" y1="${r1(py)}" x2="${r1(px)}" y2="${r1(Y(0))}" stroke="${kt}" stroke-width="1.7" stroke-dasharray="4 3"/>`;
     if (t.punktyr === 'y' || t.punktyr === 'oby') s += `<line x1="${r1(px)}" y1="${r1(py)}" x2="${r1(X(0))}" y2="${r1(py)}" stroke="${kt}" stroke-width="1.7" stroke-dasharray="4 3"/>`;
     s += `<circle cx="${r1(px)}" cy="${r1(py)}" r="5" fill="${kt}" stroke="var(--ill-paper)" stroke-width="1.5"/>`;
-    if (t.naX) s += `<text x="${r1(px)}" y="${r1(Y(0) + (py > Y(0) + 1 ? -8 : 17))}" text-anchor="middle" font-size="14" font-style="italic" font-weight="700" fill="${kt}" ${TLO}>${t.naX}</text>`;
-    if (t.naY) s += `<text x="${r1(X(0) + (px < X(0) - 1 ? 8 : -8))}" y="${r1(py + 5)}" text-anchor="${px < X(0) - 1 ? 'start' : 'end'}" font-size="14" font-style="italic" font-weight="700" fill="${kt}" ${TLO}>${t.naY}</text>`;
+    if (t.naX) s += `<text x="${r1(px)}" y="${r1(Y(0) + (py > Y(0) + 1 ? -8 : 17))}" text-anchor="middle" font-size="14" font-style="italic" font-weight="600" fill="${kt}" ${TLO}>${t.naX}</text>`;
+    if (t.naY) s += `<text x="${r1(X(0) + (px < X(0) - 1 ? 8 : -8))}" y="${r1(py + 5)}" text-anchor="${px < X(0) - 1 ? 'start' : 'end'}" font-size="14" font-style="italic" font-weight="600" fill="${kt}" ${TLO}>${t.naY}</text>`;
     if (t.pidpys) {
       const w = 7.4 * t.pidpys.length;
       const pravoruch = !t.livoruch && px + 9 + w <= W - 2;
       const vgori = py - 22 > 0;
-      s += `<text x="${r1(px + (pravoruch ? 8 : -8))}" y="${r1(py + (vgori ? -8 - (t.pidniaty ?? 0) : 20))}" text-anchor="${pravoruch ? 'start' : 'end'}" font-size="13" font-weight="700" fill="${kt}" ${TLO}>${t.pidpys}</text>`;
+      s += `<text x="${r1(px + (pravoruch ? 8 : -8))}" y="${r1(py + (vgori ? -8 - (t.pidniaty ?? 0) : 20))}" text-anchor="${pravoruch ? 'start' : 'end'}" font-size="13" font-weight="600" fill="${kt}" ${TLO}>${t.pidpys}</text>`;
     }
   }
   // Підписи ліворуч від осі y («120», «f(x₁)») бувають ширші, ніж місце до краю: тоді додаємо поле, а малюнок трохи зменшуємо.

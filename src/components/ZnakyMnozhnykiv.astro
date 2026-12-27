@@ -14,7 +14,7 @@ const { spochatku = -3, pidpys } = Astro.props;
 ---
 
 <figure class="ill not-content zmn" data-zmn>
-  <fieldset class="zmn-vybir">
+  <fieldset class="ill-vybir zmn-vybir">
     <legend>Обери вираз</legend>
     {
       VYRAZY.map((v, i) => (
@@ -59,53 +59,6 @@ const { spochatku = -3, pidpys } = Astro.props;
     max-width: 100%;
     height: auto;
   }
-  .zmn-vybir {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: center;
-    gap: 0.45rem;
-    margin: 0 0 0.6rem;
-    padding: 0;
-    border: 0;
-  }
-  .zmn-vybir legend {
-    margin: 0 auto 0.5rem;
-    padding: 0;
-    font-weight: 600;
-  }
-  .zmn-vybir label {
-    position: relative;
-    margin: 0;
-    cursor: pointer;
-  }
-  .zmn-vybir input {
-    position: absolute;
-    inset: 0;
-    margin: 0;
-    opacity: 0;
-    cursor: pointer;
-  }
-  .zmn-vybir label > span {
-    display: block;
-    padding: 0.5rem 0.8rem;
-    border: 2px solid var(--ill-line);
-    border-radius: 1.2rem;
-    font-size: var(--sl-text-sm);
-    font-weight: 700;
-    line-height: 1.25;
-    text-align: center;
-    white-space: nowrap;
-  }
-  .zmn-vybir input:checked + span {
-    border-color: var(--ill-1);
-    background: var(--ill-1);
-    color: var(--ill-paper);
-  }
-  .zmn-vybir input:focus-visible + span {
-    outline: 3px solid var(--ill-2);
-    outline-offset: 2px;
-  }
   .zmn-vybir :global(sup) {
     font-size: 0.72em;
     line-height: 0;
@@ -122,7 +75,7 @@ const { spochatku = -3, pidpys } = Astro.props;
     display: grid;
     justify-items: center;
     width: min(100%, 20rem);
-    margin: 0.4rem auto 0;
+    margin: 0.5rem auto 0;
     font-weight: 600;
   }
   .zmn-povzunok input {
@@ -135,7 +88,7 @@ const { spochatku = -3, pidpys } = Astro.props;
   .zmn-vysnovok {
     max-width: 34rem;
     min-height: 3.2em;
-    margin: 0.2rem auto 0;
+    margin: 0.25rem auto 0;
     text-align: center;
     font-size: var(--sl-text-base);
   }

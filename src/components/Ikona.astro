@@ -1,0 +1,12 @@
+---
+// Іконка поруч з написом: `<Ikona nazva="lampa" />`. Для читачів екрана її немає — усе каже сам напис.
+import { ikonka, type NazvaIkonky } from '../ikonky';
+
+interface Props {
+  nazva: NazvaIkonky;
+  klas?: string;
+}
+const { nazva, klas } = Astro.props;
+---
+
+<Fragment set:html={ikonka(nazva, klas)} />

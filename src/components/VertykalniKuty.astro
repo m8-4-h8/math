@@ -57,10 +57,10 @@ const opys = `Дві прямі перетинаються в точці O. ${ku
         const n = tochka((k.vid + k.do) / 2, shyryna < 45 ? 50 : 21);
         return (
           <>
-            <text x={f(n.x)} y={f(n.y)} font-size="12" font-weight="700" fill="var(--ill-ink)" text-anchor="middle" dominant-baseline="central">
+            <text x={f(n.x)} y={f(n.y)} font-size="12" font-weight="600" fill="var(--ill-ink)" text-anchor="middle" dominant-baseline="central">
               {k.n}
             </text>
-            <text x={f(p.x)} y={f(p.y)} font-size="14" font-weight="700" fill={k.kolir} text-anchor="middle" dominant-baseline="central">
+            <text x={f(p.x)} y={f(p.y)} font-size="14" font-weight="600" fill={k.kolir} text-anchor="middle" dominant-baseline="central">
               {vidomi.includes(k.n) ? `${k.g}°` : '?'}
             </text>
           </>

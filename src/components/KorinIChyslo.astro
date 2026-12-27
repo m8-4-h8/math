@@ -19,7 +19,7 @@ const ZNAKY: { z: ZnakModeli; slovamy: string }[] = [
 ---
 
 <figure class="ill not-content kch" data-kch>
-  <fieldset class="kch-vybir">
+  <fieldset class="ill-vybir">
     <legend>Обери нерівність</legend>
     {
       ZNAKY.map(({ z, slovamy }) => (
@@ -64,56 +64,11 @@ const ZNAKY: { z: ZnakModeli; slovamy: string }[] = [
     max-width: 100%;
     height: auto;
   }
-  .kch-vybir {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 0.45rem;
-    margin: 0 0 0.6rem;
-    padding: 0;
-    border: 0;
-  }
-  .kch-vybir legend {
-    margin: 0 auto 0.5rem;
-    padding: 0;
-    font-weight: 600;
-  }
-  .kch-vybir label {
-    position: relative;
-    margin: 0;
-    cursor: pointer;
-  }
-  .kch-vybir input {
-    position: absolute;
-    inset: 0;
-    margin: 0;
-    opacity: 0;
-    cursor: pointer;
-  }
-  .kch-vybir label > span {
-    display: block;
-    padding: 0.55rem 0.9rem;
-    border: 2px solid var(--ill-line);
-    border-radius: 999px;
-    font-size: var(--sl-text-base);
-    font-weight: 700;
-    line-height: 1.2;
-    white-space: nowrap;
-  }
-  .kch-vybir input:checked + span {
-    border-color: var(--ill-1);
-    background: var(--ill-1);
-    color: var(--ill-paper);
-  }
-  .kch-vybir input:focus-visible + span {
-    outline: 3px solid var(--ill-2);
-    outline-offset: 2px;
-  }
   .kch-povzunok {
     display: grid;
     justify-items: center;
     width: min(100%, 20rem);
-    margin: 0.4rem auto 0;
+    margin: 0.5rem auto 0;
     font-weight: 600;
   }
   .kch-povzunok input {
@@ -126,7 +81,7 @@ const ZNAKY: { z: ZnakModeli; slovamy: string }[] = [
   .kch-vysnovok {
     max-width: 34rem;
     min-height: 4.8em;
-    margin: 0.2rem auto 0;
+    margin: 0.25rem auto 0;
     text-align: center;
     font-size: var(--sl-text-base);
   }

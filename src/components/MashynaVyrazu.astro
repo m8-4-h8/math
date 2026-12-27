@@ -39,7 +39,7 @@ const xVykhid = W - 6 - vW;
   <div class="ill-scroll">
     <svg viewBox={`0 0 ${W} ${H}`} width={W} height={H} role="img" aria-label={`Вираз ${vyraz}: замість ${bukva} підставляємо ${vkhody.join(', ')}`}>
       <text x={xVkhid} y="16" text-anchor="start" font-size="12" fill="var(--ill-muted)">значення {bukva}</text>
-      <text x={xMash + mW / 2} y="16" text-anchor="middle" font-size="14" font-weight="800" fill="var(--ill-1)">{vyraz}</text>
+      <text x={xMash + mW / 2} y="16" text-anchor="middle" font-size="14" font-weight="600" fill="var(--ill-1)">{vyraz}</text>
       <text x={xVykhid + vW} y="16" text-anchor="end" font-size="12" fill="var(--ill-muted)">значення виразу</text>
       <rect x={xMash} y={top - 4} width={mW} height={vkhody.length * riadH} rx="10" fill="var(--ill-1)" fill-opacity="0.1" stroke="var(--ill-1)" stroke-width="1.6" />
       {
@@ -58,7 +58,7 @@ const xVykhid = W - 6 - vW;
               <line x1={xMash + mW + 4} y1={c} x2={xVykhid - 6} y2={c} stroke="var(--ill-muted)" stroke-width="1.4" />
               <path d={`M ${xVykhid - 6} ${c} l -6 -4 v 8 z`} fill="var(--ill-muted)" />
               <rect x={xVykhid} y={y} width={vW} height={riadH - 8} rx="6" fill="var(--ill-3)" fill-opacity="0.2" stroke="var(--ill-3)" stroke-width="1.3" />
-              <text x={xVykhid + vW / 2} y={c} text-anchor="middle" dominant-baseline="central" font-size="15" font-weight="800" fill="var(--ill-ink)">{bez_vidpovidi ? '?' : f(x)}</text>
+              <text x={xVykhid + vW / 2} y={c} text-anchor="middle" dominant-baseline="central" font-size="15" font-weight="600" fill="var(--ill-ink)">{bez_vidpovidi ? '?' : f(x)}</text>
             </g>
           );
         })

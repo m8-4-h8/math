@@ -1,3 +1,4 @@
+import { ikonkaEl } from '../../ikonky.ts';
 import { konflikty, nastupnyiKrok } from '../sudoku.ts';
 import { blymnuty, el, knopka, type Ekran } from './dopomoha.ts';
 
@@ -13,11 +14,13 @@ export const ekranSudoku: Ekran<'sudoku'> = (pole, z, s) => {
     }),
   );
   const sitka = el('div', { class: 'zd-sud', style: `--n: ${n}`, role: 'group', 'aria-label': 'Поле судоку' }, ...klitynky);
+  const sterty = knopka('', () => vpysaty(0), { class: 'zd-klavisha', 'aria-label': 'Стерти цифру' });
+  sterty.append(ikonkaEl('sterty'));
   const tsyfry = el(
     'div',
     { class: 'zd-klaviatura', role: 'group', 'aria-label': 'Цифри' },
     ...Array.from({ length: n }, (_, k) => knopka(`${k + 1}`, () => vpysaty(k + 1), { class: 'zd-klavisha' })),
-    knopka('⌫', () => vpysaty(0), { class: 'zd-klavisha tykha', 'aria-label': 'Стерти цифру' }),
+    sterty,
   );
   pole.append(sitka, tsyfry);
 

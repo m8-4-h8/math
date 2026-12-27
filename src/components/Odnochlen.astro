@@ -47,16 +47,16 @@ const nevydymyi = koef === 1 || koef === -1;
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
-    gap: 0.4rem;
+    gap: 0.5rem;
   }
   .odn-chastyna {
     display: flex;
     flex-direction: column;
     align-items: center;
     min-width: 4.2rem;
-    padding: 0.35rem 0.5rem;
+    padding: 0.25rem 0.5rem;
     border: 2px solid;
-    border-radius: 0.6rem;
+    border-radius: var(--dt-r);
   }
   .odn-chastyna.k {
     border-color: var(--ill-1);
@@ -68,7 +68,7 @@ const nevydymyi = koef === 1 || koef === -1;
   }
   .odn-znach {
     font-size: 1.6rem;
-    font-weight: 800;
+    font-weight: 600;
     font-style: italic;
     color: var(--ill-ink);
     font-variant-numeric: tabular-nums;
@@ -78,6 +78,6 @@ const nevydymyi = koef === 1 || koef === -1;
   }
   .odn-pidpys {
     font-size: 0.78rem;
-    font-weight: 700;
+    font-weight: 600;
   }
 </style>

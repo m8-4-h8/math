@@ -1,0 +1,54 @@
+---
+// Квадратики, складені в прямокутники: якими способами можна скласти число. Рядки й стовпці — як у множенні: [3, 4] — це 3 · 4.
+//   <Kvadratyky skladeni={[[1, 7]]} pidpys="7 = 1 · 7, інакше не складеш" />
+//   <Kvadratyky skladeni={[[3, 4], [2, 6]]} kolir={3} pidpys="12 = 3 · 4 = 2 · 6" />
+// Порожні клітинки — номери з одиниці, зліва направо й згори вниз: porozhni={[5]}.
+interface Props {
+  skladeni: [number, number][];
+  porozhni?: number[];
+  /** Номер кольору з палітри ілюстрацій: 1–4. */
+  kolir?: 1 | 2 | 3 | 4;
+  pidpys?: string;
+  /** Опис для тих, хто слухає сторінку. Без нього — розміри прямокутників. */
+  opys?: string;
+}
+const { skladeni, porozhni = [], kolir = 1, pidpys, opys } = Astro.props;
+
+const krok = 26;
+const bik = 22;
+const mizh = 34; // між прямокутниками
+const shyryna = (stovptsi: number) => stovptsi * krok - (krok - bik);
+const W = skladeni.reduce((s, [, st]) => s + shyryna(st), mizh * (skladeni.length - 1)) + 2;
+const H = Math.max(...skladeni.map(([r]) => shyryna(r))) + 2;
+const zmishchennia = skladeni.map((_, i) => 1 + skladeni.slice(0, i).reduce((s, [, st]) => s + shyryna(st) + mizh, 0));
+const napys = opys ?? `Квадратики: ${skladeni.map(([r, s]) => `${r} на ${s}`).join(' або ')}`;
+---
+
+<figure class="ill not-content">
+  <div class="ill-scroll">
+    <svg viewBox={`0 0 ${W} ${H}`} width={W} height={H} role="img" aria-label={napys} style="margin: 0 auto">
+      {
+        skladeni.map(([riadky, stovptsi], p) =>
+          Array.from({ length: riadky * stovptsi }, (_, i) => {
+            const porozhnia = porozhni.includes(i + 1);
+            return (
+              <rect
+                x={zmishchennia[p] + (i % stovptsi) * krok}
+                y={1 + Math.floor(i / stovptsi) * krok}
+                width={bik}
+                height={bik}
+                rx="4"
+                fill={porozhnia ? 'none' : `var(--ill-${kolir})`}
+                fill-opacity={porozhnia ? undefined : 0.7}
+                stroke={porozhnia ? 'var(--ill-line)' : `var(--ill-${kolir})`}
+                stroke-width="1.5"
+                stroke-dasharray={porozhnia ? '3 3' : undefined}
+              />
+            );
+          })
+        )
+      }
+    </svg>
+  </div>
+  {pidpys && <p class="ill-caption">{pidpys}</p>}
+</figure>

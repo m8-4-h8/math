@@ -1,23 +1,27 @@
 ---
 // Картка «Задача дня» на головній. Яка сьогодні гра і чи її вже розв'язано, дописує браузер: сайт збирається не щодня.
+import '../../styles/maliunky.css';
+import Ikona from '../Ikona.astro';
+
 const baza = import.meta.env.BASE_URL.replace(/\/$/, '');
 ---
 
-<a class="zd-kartka-holovna not-content" id="zadacha-dnia-kartka" href={`${baza}/zadacha-dnia/`}>
-  <span class="zk-znachok" aria-hidden="true">🧩</span>
+<a class="zadacha-kartka not-content" id="zadacha-dnia-kartka" href={`${baza}/zadacha-dnia/`}>
+  <span class="zk-papir" aria-hidden="true"></span>
   <span class="zk-tilo">
     <span class="zk-verkh">Задача дня</span>
-    <b class="zk-nazva">Нова головоломка</b>
-    <span class="zk-tekst">Щодня інша: розминка для дитини, виклик для дорослого.</span>
+    <span class="zk-nazva">Нова головоломка</span>
+    <span class="zk-tekst">Щодня інша: розминка для дитини, виклик для дорослого</span>
+    <span class="zk-stan"><span class="zk-slovo">Розв'язати</span><Ikona nazva="strilka" /></span>
   </span>
-  <span class="zk-stan"></span>
 </a>
 
 <script>
-  import { siohodni } from '../../zadacha-dnia/dni';
+  import { ikonka } from '../../ikonky';
+  import { denTyzhnia, siohodni } from '../../zadacha-dnia/dni';
+  import { maliunokVydu } from '../../zadacha-dnia/maliunky';
   import { rozviazaniDni } from '../../zadacha-dnia/pamiat';
   import { VYDY } from '../../zadacha-dnia/vydy';
-  import { denTyzhnia } from '../../zadacha-dnia/dni';
 
   const kartka = document.getElementById('zadacha-dnia-kartka');
   if (kartka) {
@@ -25,80 +29,100 @@ const baza = import.meta.env.BASE_URL.replace(/\/$/, '');
     const vyd = VYDY[denTyzhnia(den)];
     const zirok = rozviazaniDni()[den]?.length ?? 0;
     const $ = (s: string) => kartka.querySelector<HTMLElement>(s)!;
-    $('.zk-znachok').textContent = vyd.znachok;
+    $('.zk-papir').innerHTML = maliunokVydu(vyd.id);
     $('.zk-nazva').textContent = vyd.nazva;
     $('.zk-tekst').textContent = vyd.korotko;
-    $('.zk-stan').textContent = zirok ? '⭐'.repeat(zirok) : 'Грати';
+    if (zirok) $('.zk-stan').innerHTML = `Розв'язано ${ikonka('zirka', 'ik-zirka').repeat(zirok)}`;
     kartka.classList.toggle('hrano', zirok > 0);
   }
 </script>
 
 <style>
-  .zd-kartka-holovna {
+  .zadacha-kartka {
     display: flex;
-    align-items: center;
-    gap: 1rem;
-    margin: 1rem 0;
-    padding: 1.1rem 1.4rem;
-    border-radius: calc(var(--dt-radius) * 1.2);
-    background: linear-gradient(100deg, #6d28d9, #be185d);
-    color: #fff;
-    line-height: 1.35;
+    flex-direction: column;
+    overflow: hidden;
+    border: 1px solid var(--dt-line);
+    border-radius: var(--dt-r-kartka);
+    background: var(--dt-card);
+    box-shadow: var(--dt-tin);
+    color: var(--sl-color-gray-2);
     text-decoration: none;
-    box-shadow: var(--dt-shadow);
-    transition: transform 0.15s ease;
   }
-  .zd-kartka-holovna:hover,
-  .zd-kartka-holovna:focus-visible {
-    transform: translateY(-2px);
+  .zadacha-kartka:hover {
+    border-color: var(--dt-line-2);
   }
-  .zk-znachok {
-    flex: none;
-    font-size: 2.6rem;
-    line-height: 1;
+  /* Малюнок лежить на смузі зошита на всю ширину картки. Місце під нього є ще до скрипта, тож картка не стрибає. */
+  .zk-papir {
+    flex: 1;
+    display: grid;
+    place-items: center;
+    min-height: 12rem;
+    border-bottom: 1px solid var(--dt-line);
+    background-color: var(--dt-arkush);
+    background-image:
+      linear-gradient(var(--dt-klityna) 1px, transparent 1px), linear-gradient(90deg, var(--dt-klityna) 1px, transparent 1px);
+    background-size: 1.125rem 1.125rem;
+    background-position: center;
+  }
+  /* Клітинка малюнка — десята частина його ширини, як у зошита під ним. */
+  .zk-papir :global(.zd-maliunok) {
+    width: 11.25rem;
+    background: none;
+    box-shadow: none;
   }
   .zk-tilo {
-    flex: 1;
-    min-width: 0;
+    display: grid;
+    padding: 1.25rem 1.5rem 1.5rem;
   }
   .zk-verkh {
-    display: block;
-    font-size: 0.85rem;
-    font-weight: 800;
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
+    color: var(--sl-color-gray-3);
+    font-size: 0.875rem;
+    line-height: 1.25rem;
   }
   .zk-nazva {
-    display: block;
-    font-size: 1.35rem;
-    font-weight: 800;
+    margin-top: 0.25rem;
+    color: var(--sl-color-white);
+    font-size: 1.375rem;
+    font-weight: 600;
+    line-height: 1.75rem;
   }
   .zk-tekst {
-    display: block;
+    margin-top: 0.25rem;
+    font-size: 1rem;
+    line-height: 1.5rem;
   }
   .zk-stan {
-    flex: none;
-    font-weight: 800;
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+    margin-top: 1rem;
+    color: var(--sl-color-text-accent);
+    font-weight: 600;
+    line-height: 1.5rem;
   }
-  .zk-stan:not(:empty) {
-    padding: 0.5rem 1.1rem;
-    border-radius: 999px;
-    background: #fff;
-    color: #6d28d9;
+  .zk-stan :global(.ik) {
+    transition: transform 0.15s var(--dt-krutist);
+  }
+  .zadacha-kartka:hover .zk-stan :global(.ik:not(.ik-zirka)) {
+    transform: translateX(3px);
   }
   .hrano .zk-stan {
-    background: rgba(255, 255, 255, 0.2);
+    color: var(--sl-color-gray-2);
   }
-  @media (max-width: 36rem) {
-    .zd-kartka-holovna {
-      gap: 0.75rem;
-      padding: 1rem;
+  .hrano .zk-stan :global(.ik-zirka) {
+    color: var(--dt-star);
+  }
+  @media (max-width: 50rem) {
+    .zk-papir {
+      min-height: 10rem;
+      background-size: 1rem 1rem;
     }
-    .zk-znachok {
-      font-size: 2.1rem;
+    .zk-papir :global(.zd-maliunok) {
+      width: 10rem;
     }
-    .zk-stan:not(:empty) {
-      padding: 0.45rem 0.8rem;
+    .zk-tilo {
+      padding: 1rem 1.25rem 1.25rem;
     }
   }
 </style>

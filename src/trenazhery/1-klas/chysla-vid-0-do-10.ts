@@ -1,16 +1,17 @@
 // Числа від 0 до 10: лічба, наступне й попереднє число, порівняння, пропуски в ряду.
 import type { Henerator, Vypadok, TrenZavdannia } from '../dopomoha.ts';
+import { tsukerky, type Smak } from '../malunky.ts';
 
-const ZNACHKY = ['⭐', '🍎', '🐟', '🌸', '🎈', '🐞', '🍓', '⚽'];
+const SMAKY: Smak[] = [1, 2, 3, 4];
 
 function lichba(r: Vypadok, mezha: number): TrenZavdannia {
   const n = r.chyslo(1, mezha);
   return {
-    pytannia: 'Скільки тут предметів? Порахуй по одному.',
-    vyraz: r.vybir(ZNACHKY).repeat(n),
+    malunok: tsukerky(n, r.vybir(SMAKY)),
+    pytannia: 'Скільки тут цукерок? Порахуй по одній.',
     vidpovid: n,
-    pidkazka: 'Торкайся кожного по черзі й називай: один, два, три…',
-    rozviazok: n > 5 ? `П'ять і ще ${n - 5} — це ${n}.` : `Рахуємо по одному: ${Array.from({ length: n }, (_, i) => i + 1).join(', ')}.`,
+    pidkazka: 'Торкайся кожної по черзі й називай: одна, дві, три…',
+    rozviazok: n > 5 ? `П'ять у верхньому рядку і ще ${n - 5} — це ${n}.` : `Рахуємо по одній: ${Array.from({ length: n }, (_, i) => i + 1).join(', ')}.`,
   };
 }
 

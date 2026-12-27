@@ -20,10 +20,10 @@ export interface Roboty {
 }
 
 export const ROBOTY = [
-  { nazva: 'Червоний', rodovyi: 'Червоного', kolir: 'var(--dt-err)' },
-  { nazva: 'Синій', rodovyi: 'Синього', kolir: 'var(--dt-5)' },
-  { nazva: 'Зелений', rodovyi: 'Зеленого', kolir: 'var(--dt-3)' },
-  { nazva: 'Жовтий', rodovyi: 'Жовтого', kolir: 'var(--dt-6)' },
+  { nazva: 'Червоний', rodovyi: 'Червоного', kolir: 'var(--ill-4)' },
+  { nazva: 'Синій', rodovyi: 'Синього', kolir: 'var(--ill-1)' },
+  { nazva: 'Зелений', rodovyi: 'Зеленого', kolir: 'var(--ill-3)' },
+  { nazva: 'Жовтий', rodovyi: 'Жовтого', kolir: 'var(--dt-star)' },
 ];
 
 /** Чи правдиве твердження, якщо відомо про всіх. */

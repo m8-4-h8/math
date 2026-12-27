@@ -24,7 +24,7 @@ export function malunokKorenia(a: number, znak: ZnakModeli) {
   const bilshe = znak === '>';
   // Підпис прямої — ліворуч від графіка, над нею; для a = −1 там числа на осі, тож під нею.
   const { X, Y } = masshtab(VIKNO);
-  const pidpys = `<text x="${X(VIKNO.xMin - 0.4).toFixed(1)}" y="${(Y(a) + (a === -1 ? 15 : -6)).toFixed(1)}" font-size="13" font-weight="700" fill="var(--ill-2)" stroke="var(--ill-paper)" stroke-width="3" paint-order="stroke">y = ${chysloP(a)}</text>`;
+  const pidpys = `<text x="${X(VIKNO.xMin - 0.4).toFixed(1)}" y="${(Y(a) + (a === -1 ? 15 : -6)).toFixed(1)}" font-size="13" font-weight="600" fill="var(--ill-2)" stroke="var(--ill-paper)" stroke-width="3" paint-order="stroke">y = ${chysloP(a)}</text>`;
   const svg = hrafikKuskiv(VIKNO, {
     kusky: [
       ...(x0 === null ? [chastyna(-B, null, bilshe)] : [chastyna(-B, x0, !bilshe), chastyna(x0, null, bilshe)]),

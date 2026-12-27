@@ -37,12 +37,12 @@ const persha = dilene < p5;
         ))
       }
       {[0, 5, 10].map((k) => (
-        <text x={x(k)} y={yL + 54} text-anchor="middle" font-size="13" font-weight="700" fill="var(--ill-ink)">
+        <text x={x(k)} y={yL + 54} text-anchor="middle" font-size="13" font-weight="600" fill="var(--ill-ink)">
           {k === 0 ? '0' : `${dilnyk} · ${k} = ${fmt(dilnyk * k)}`}
         </text>
       ))}
       <path d={`M ${xD} ${yL - 12} l -7 -12 h 14 z`} fill="var(--ill-4)" />
-      <text x={xD} y={yL - 32} text-anchor="middle" font-size="15" font-weight="700" fill="var(--ill-4)">
+      <text x={xD} y={yL - 32} text-anchor="middle" font-size="15" font-weight="600" fill="var(--ill-4)">
         {fmt(dilene)}
       </text>
     </svg>

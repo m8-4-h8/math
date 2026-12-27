@@ -1,0 +1,49 @@
+---
+// Знак теми на клаптику зошита в клітинку: ¾, ∠, √, x²… Стоїть біля назви теми на сторінці класу й на самій темі.
+// Знак — поле `znak` у шапці теми, записане в TeX: `znak: '\frac{3}{4}'`. Малюється під час збирання сайту.
+import katex from 'katex';
+import { rozmirZnaka } from '../znak';
+
+interface Props {
+  znak?: string;
+  /** Більший клаптик — біля заголовка сторінки. */
+  velyka?: boolean;
+}
+const { znak = '', velyka = false } = Astro.props;
+const html = znak && katex.renderToString(znak, { output: 'html', throwOnError: true, strict: false });
+---
+
+<span class:list={['klityna', { velyka }]} style={znak && `--chastka: ${rozmirZnaka(znak).toFixed(2)}`} aria-hidden="true" set:html={html} />
+
+<style>
+  .klityna {
+    --bik: 2.5rem;
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: var(--bik);
+    height: var(--bik);
+    overflow: hidden;
+    border-radius: 0.25rem;
+    background-color: var(--dt-arkush);
+    background-image:
+      linear-gradient(var(--dt-klityna) 1px, transparent 1px), linear-gradient(90deg, var(--dt-klityna) 1px, transparent 1px);
+    background-size: calc(var(--bik) / 4) calc(var(--bik) / 4);
+    background-position: -1px -1px;
+    box-shadow: 0 0 0 1px var(--dt-line);
+    color: var(--sl-color-white);
+    line-height: 1;
+    white-space: nowrap;
+  }
+  .klityna.velyka {
+    --bik: 3.5rem;
+  }
+  .klityna :global(.katex) {
+    font-size: calc(var(--bik) * var(--chastka));
+    line-height: 1;
+  }
+  .klityna :global(.cyrillic_fallback) {
+    font-family: var(--sl-font);
+    font-weight: 500;
+  }
+</style>

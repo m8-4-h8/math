@@ -33,18 +33,18 @@ export function krokySvg({ vuzly, kroky, hrupy = [], vydil = [], opys }: KrokyOp
     const [a, b] = [X(i) + 5, X(i + 1) - 5];
     s += `<path d="M ${r1(a)} ${verkh - 3} Q ${r1((a + b) / 2)} ${verkh - 32} ${r1(b)} ${verkh - 4}" fill="none" stroke="var(--ill-1)" stroke-width="2"/>`;
     s += `<path d="M ${r1(b)} ${verkh - 2} l -7.5 -4 l 6 -5 z" fill="var(--ill-1)"/>`;
-    s += `<text x="${r1((a + b) / 2)}" y="${verkh - 23}" text-anchor="middle" font-size="14" font-weight="700" fill="var(--ill-1)">${p}</text>`;
+    s += `<text x="${r1((a + b) / 2)}" y="${verkh - 23}" text-anchor="middle" font-size="14" font-weight="600" fill="var(--ill-1)">${p}</text>`;
   });
   vuzly.forEach((v, i) => {
     const y = vydil.includes(i);
     s += `<rect x="${r1(X(i) - shyr / 2)}" y="${verkh}" width="${shyr}" height="${vys}" rx="8" fill="${y ? 'var(--ill-2)' : 'var(--ill-1)'}" fill-opacity="${y ? 0.24 : 0.12}" stroke="${y ? 'var(--ill-2)' : 'var(--ill-1)'}" stroke-width="1.6"/>`;
-    if (v) s += `<text x="${r1(X(i))}" y="${verkh + vys / 2 + 5}" text-anchor="middle" font-size="${v.length > 4 ? 12 : 15}" font-weight="700" fill="var(--ill-ink)">${v}</text>`;
+    if (v) s += `<text x="${r1(X(i))}" y="${verkh + vys / 2 + 5}" text-anchor="middle" font-size="${v.length > 4 ? 12 : 15}" font-weight="600" fill="var(--ill-ink)">${v}</text>`;
   });
   for (const { vid, do_, pidpys } of hrupy) {
     const [a, b] = [X(vid) + 5, X(do_) - 5];
     s += `<path d="M ${r1(a)} ${nyz + 3} Q ${r1((a + b) / 2)} ${nyz + 34} ${r1(b)} ${nyz + 4}" fill="none" stroke="var(--ill-2)" stroke-width="2.4"/>`;
     s += `<path d="M ${r1(b)} ${nyz + 2} l -8 3 l 6 6 z" fill="var(--ill-2)"/>`;
-    s += `<text x="${r1((a + b) / 2)}" y="${nyz + 36}" text-anchor="middle" font-size="14" font-weight="700" fill="var(--ill-2)">${pidpys}</text>`;
+    s += `<text x="${r1((a + b) / 2)}" y="${nyz + 36}" text-anchor="middle" font-size="14" font-weight="600" fill="var(--ill-2)">${pidpys}</text>`;
   }
   return `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${opys}">${s}</svg>`;
 }

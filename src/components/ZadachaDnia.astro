@@ -1,25 +1,33 @@
 ---
 // «Задача дня»: щодня інша головоломка, однакова для всіх, на двох рівнях. Яка саме — рахує браузер за датою
 // (src/zadacha-dnia/), тож сайт не треба перезбирати щодня. Екран кожного виду — у src/zadacha-dnia/ekran/.
+import '../styles/maliunky.css';
 import '../styles/zadacha-dnia.css';
+import Ikona from './Ikona.astro';
 ---
 
 <math-zadacha-dnia class="zd not-content">
-  <div class="zd-tyzhden" role="group" aria-label="Останні сім днів"></div>
+  <div class="zd-tyzhden peremykach" role="group" aria-label="Останні сім днів"></div>
   <div class="zd-kartka">
-    <p class="zd-den"></p>
-    <p class="zd-nazva" role="heading" aria-level="2"></p>
-    <div class="zd-rivni" role="group" aria-label="Рівень">
-      <button type="button" data-riven="1">🌱 Розминка <span class="zd-zirka" aria-hidden="true">⭐</span></button>
-      <button type="button" data-riven="2">🌳 Виклик <span class="zd-zirka" aria-hidden="true">⭐</span></button>
+    <div class="zd-verh">
+      <div>
+        <p class="zd-den"></p>
+        <p class="zd-nazva" role="heading" aria-level="2"></p>
+      </div>
+      <div class="peremykach zd-rivni" role="group" aria-label="Рівень">
+        <button type="button" data-riven="1">Розминка <Ikona nazva="zirka" /></button>
+        <button type="button" data-riven="2">Виклик <Ikona nazva="zirka" /></button>
+      </div>
     </div>
     <p class="zd-pravyla"></p>
-    <div class="zd-pole"></div>
-    <p class="zd-vidhuk" aria-live="polite"></p>
+    <div class="zd-doshka">
+      <div class="zd-pole"></div>
+      <p class="zd-vidhuk" aria-live="polite"></p>
+    </div>
     <div class="zd-knopky">
-      <button type="button" class="zd-knopka" data-diia="pidkazka">💡 Підказка</button>
-      <button type="button" class="zd-knopka" data-diia="spochatku">↺ Спочатку</button>
-      <button type="button" class="zd-tykho" data-diia="rozviazok" disabled></button>
+      <button type="button" class="kn kn-zvychaina" data-diia="pidkazka"><Ikona nazva="lampa" />Підказка</button>
+      <button type="button" class="kn kn-zvychaina" data-diia="spochatku"><Ikona nazva="spochatku" />Спочатку</button>
+      <button type="button" class="kn kn-tykha" data-diia="rozviazok" disabled></button>
     </div>
     <div class="zd-kinets" hidden></div>
   </div>
@@ -27,6 +35,7 @@ import '../styles/zadacha-dnia.css';
 </math-zadacha-dnia>
 
 <script>
+  import { ikonka, ikonkaEl } from '../ikonky';
   import { pokhvala, salut } from '../scripts/zirky';
   import { nerozryvno } from '../scripts/nerozryvno';
   import { cherezDniv, DNI, DNI_KOROTKO, denTyzhnia, pidpysDnia, siohodni } from '../zadacha-dnia/dni';
@@ -71,7 +80,7 @@ import '../styles/zadacha-dnia.css';
       const rozviazano = (d: string) => new Set([...(rozviazaniDni()[d] ?? []), ...(narazi[d] ?? [])]);
 
       const skazaty = (tekst: string, vyd = '') => {
-        vidhuk.textContent = tekst && `${vyd === 'pidkazka' ? '💡 ' : ''}${nerozryvno(tekst)}`;
+        vidhuk.replaceChildren(...(vyd === 'pidkazka' ? [ikonkaEl('lampa')] : []), nerozryvno(tekst));
         vidhuk.dataset.vyd = vyd;
       };
 
@@ -85,11 +94,9 @@ import '../styles/zadacha-dnia.css';
               'aria-pressed': d === den ? 'true' : 'false',
               'aria-label': `${pidpysDnia(d)}: ${vyd.nazva}, зірочок: ${zirok} з 2`,
             });
-            kn.append(
-              el('span', { class: 'zd-dt' }, d === siohodnishnii ? 'Нині' : DNI_KOROTKO[denTyzhnia(d)]),
-              el('span', { class: 'zd-dz' }, vyd.znachok),
-              el('span', { class: 'zd-ds' }, zirok ? '⭐'.repeat(zirok) : '·'),
-            );
+            const zirky = el('span', { class: 'zd-ds' });
+            zirky.append(...[0, 1].map((i) => ikonkaEl('zirka', i < zirok ? 'ik-zirka' : '')));
+            kn.append(el('span', { class: 'zd-dt' }, d === siohodnishnii ? 'Нині' : DNI_KOROTKO[denTyzhnia(d)]), ikonkaEl(vyd.ikonka), zirky);
             return kn;
           }),
         );
@@ -110,7 +117,7 @@ import '../styles/zadacha-dnia.css';
         if (vyhrano) {
           (narazi[den] ??= []).push(riven);
           zapamiatatyDen(den, riven);
-          vidhuk.textContent = `⭐ ${tekst ?? pokhvala()}`;
+          vidhuk.replaceChildren(ikonkaEl('zirka', 'ik-zirka'), tekst ?? pokhvala());
           vidhuk.dataset.vyd = 'dobre';
           salut(vidhuk);
         } else skazaty('Ось розв\'язок. Розбери його й спробуй ще раз: кнопка «Спочатку» поверне задачу.');
@@ -118,13 +125,13 @@ import '../styles/zadacha-dnia.css';
 
         const zavtra = vydDnia(cherezDniv(siohodnishnii, 1));
         const dali = el('div', { class: 'zd-dali' });
-        if (riven === 1) dali.append(knopka('🌳 Спробувати виклик', () => pochaty(den, 2), { class: 'zd-holovna' }));
-        else if (!rozviazano(den).has(1)) dali.append(knopka('🌱 Розв\'язати розминку', () => pochaty(den, 1), { class: 'zd-holovna' }));
-        dali.append(el('p', {}, `Завтра тут буде ${zavtra.znachok} «${zavtra.nazva}».`));
+        if (riven === 1) dali.append(knopka('Спробувати виклик', () => pochaty(den, 2), { class: 'kn kn-holovna' }));
+        else if (!rozviazano(den).has(1)) dali.append(knopka('Розв\'язати розминку', () => pochaty(den, 1), { class: 'kn kn-holovna' }));
+        dali.append(el('p', {}, `Завтра тут буде «${zavtra.nazva}»`));
         kinets.replaceChildren(
           el('p', { class: 'zd-kinets-nazva' }, 'Як міркувати'),
           ...hra.poiasnennia().map((p) => (typeof p === 'string' ? el('p', {}, nerozryvno(p)) : p)),
-          el('p', { class: 'zd-porada' }, `💡 ${nerozryvno(vyd.porada)}`),
+          el('p', { class: 'zd-porada' }, nerozryvno(vyd.porada)),
           dali,
         );
         kinets.hidden = false;
@@ -136,7 +143,7 @@ import '../styles/zadacha-dnia.css';
         riven = r;
         const vyd = vydDnia(den);
         $('.zd-den').textContent = `${den === siohodnishnii ? 'Сьогодні, ' : ''}${pidpysDnia(den)}`;
-        $('.zd-nazva').textContent = `${vyd.znachok} ${vyd.nazva}`;
+        $('.zd-nazva').textContent = vyd.nazva;
         const z = zadachaDnia(den, riven);
         const zmist = el('div');
         hra = (EKRANY[z.vyd] as Ekran<any>)(zmist, z.dani, {
@@ -151,7 +158,7 @@ import '../styles/zadacha-dnia.css';
         pole.replaceChildren(zmist);
         $('.zd-pravyla').textContent = nerozryvno(hra.pravyla);
         rozviazok.disabled = true;
-        rozviazok.textContent = '🔒 Розв\'язок — після твоєї спроби';
+        rozviazok.innerHTML = `${ikonka('zamok')}Розв'язок — після твоєї спроби`;
         zanovo();
         maliuvatyDni();
       };

@@ -47,10 +47,10 @@ const [A, O, Bn] = [nazva[0], nazva[1], nazva[2]];
       <line x1={cx} y1={cy} x2={cx + R + 12} y2={cy} stroke="var(--ill-ink)" stroke-width="3" />
       <line x1={cx} y1={cy} x2={B.x} y2={B.y} stroke="var(--ill-2)" stroke-width="3" />
       <circle cx={cx} cy={cy} r="4" fill="var(--ill-ink)" />
-      <text x={cx} y={cy + 20} text-anchor="middle" font-size="14" font-weight="700" fill="var(--ill-ink)">{O}</text>
-      <text x={cx + R + 4} y={cy + 20} font-size="14" font-weight="700" fill="var(--ill-ink)">{A}</text>
-      <text x={B.x + (hradusy > 90 ? -14 : 8)} y={B.y - 6} font-size="14" font-weight="700" fill="var(--ill-2)">{Bn}</text>
-      {!bez_hradusiv && <text x={tochka(hradusy / 2, 66).x} y={tochka(hradusy / 2, 66).y} text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="700" fill="var(--ill-2)">{hradusy}°</text>}
+      <text x={cx} y={cy + 20} text-anchor="middle" font-size="14" font-weight="600" fill="var(--ill-ink)">{O}</text>
+      <text x={cx + R + 4} y={cy + 20} font-size="14" font-weight="600" fill="var(--ill-ink)">{A}</text>
+      <text x={B.x + (hradusy > 90 ? -14 : 8)} y={B.y - 6} font-size="14" font-weight="600" fill="var(--ill-2)">{Bn}</text>
+      {!bez_hradusiv && <text x={tochka(hradusy / 2, 66).x} y={tochka(hradusy / 2, 66).y} text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="600" fill="var(--ill-2)">{hradusy}°</text>}
     </svg>
   </div>
   <ol class="ill-steps">
