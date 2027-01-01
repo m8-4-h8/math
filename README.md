@@ -27,6 +27,10 @@
 - Клас дитини, остання тема, зірочки, карта тем, розв'язані задачі дня й загадки зберігаються лише в її браузері
   (`src/scripts/mistse.ts`, `src/scripts/zirky.ts`, `src/scripts/karta-znan.ts`, `src/zadacha-dnia/pamiat.ts`,
   `src/scripts/zahadka.ts`).
+- **Статистика відвідувань** — [GoatCounter](https://m8-4-h8.goatcounter.com), без cookies: які сторінки відкривають,
+  звідки приходять, з яких пристроїв. Скрипт лічильника додає на всі сторінки поле `head` в `astro.config.mjs`; відкриття
+  з `localhost` він не рахує. Щоб не рахувати й себе, відкрий у своєму браузері
+  https://m8-4-h8.github.io/math/#toggle-goatcounter.
 
 ## Як додавати матеріали
 

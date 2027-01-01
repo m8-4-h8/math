@@ -36,6 +36,13 @@ export default defineConfig({
     starlight({
       title: 'Математика',
       logo: { src: './src/assets/sova.svg' },
+      // Лічильник відвідувань GoatCounter, без cookies. Статистика: https://m8-4-h8.goatcounter.com
+      head: [
+        {
+          tag: 'script',
+          attrs: { 'data-goatcounter': 'https://m8-4-h8.goatcounter.com/count', async: true, src: 'https://gc.zgo.at/count.js' },
+        },
+      ],
       defaultLocale: 'root',
       locales: { root: { label: 'Українська', lang: 'uk' } },
       // Свої варіанти деяких частин Starlight — простіше для дітей на телефоні.
